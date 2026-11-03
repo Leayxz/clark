@@ -1,142 +1,157 @@
 {% load static %}
-<link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
 
-<link rel="stylesheet" href="{% static 'dashboard.css' %}">
-<link rel="stylesheet" href="{% static 'sidebar.css' %}">
+<!DOCTYPE html>
+<html lang="pt-BR">
 
-<div class="clark-app">
-    {% csrf_token %}
-    {% include "sidebar.html" %}
-
-
-    <!-- -------------------------------------------- Main Content -------------------------------------------- -->
-
-    <main class="clark-main">
-
-        <div class="container_header">
-            <div class="clark-brand">Clark <span class="clark-brand__mark">丰</span></div>
-        </div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clark — Dashboard</title>
+    <link rel="stylesheet" href="{% static 'active_automations.css' %}">
+    <link rel="stylesheet" href="{% static 'dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'sidebar.css' %}">
+    <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
+</head>
 
 
-        <!-- Hero Metrics -->
-        <section class="clark-hero">
-            <div class="clark-hero-card is-loading">
-                <div class="clark-hero-label">Patrimônio Acumulado</div>
-                <div class="clark-hero-value" id="total_patrimony">N/A</div>
-                <div class="clark-hero-sub" id="usd_patrimony">N/A</div>
+<body>
+
+    <div class="clark-app">
+        {% csrf_token %}
+        {% include "sidebar.html" %}
+        {% include "active_automations.html" %}
+
+        <!-- -------------------------------------------- Main Content -------------------------------------------- -->
+
+        <main class="clark-main">
+
+            <div class="container_header">
+                <div class="clark-brand">Clark <span class="clark-brand__mark">丰</span></div>
             </div>
 
 
-            <div class="clark-hero-card is-loading">
-                <div class="clark-hero-label">Resultado Acumulado</div>
-                <div class="clark-hero-value" id="resultado_acumulado">N/A</div>
-                <div class="clark-hero-sub" id="resultado_acumulado_usd">N/A</div>
-            </div>
-        </section>
+            <!-- Hero Metrics -->
+            <section class="clark-hero">
+                <div class="clark-hero-card is-loading">
+                    <div class="clark-hero-label">Patrimônio Acumulado</div>
+                    <div class="clark-hero-value" id="total_patrimony">N/A</div>
+                    <div class="clark-hero-sub" id="usd_patrimony">N/A</div>
+                </div>
 
 
-        <!-- ------------------------ Period Tabs ------------------------ -->
-
-        <div class="container_periodo">
-            <button class="clark-tab active" id="info_today">Hoje</button>
-            <button class="clark-tab" id="info_month">30 Dias</button>
-            <button class="clark-tab" id="info_all_period">Desde o início</button>
-        </div>
-
-
-        <!-- ---------------------------------------------- Goal Progress ---------------------------------------------- -->
-
-        <div class="clark-goal is-loading" id="goal-progress">
-
-            <div class="clark-goal-head">
-                <span class="clark-goal-label">Objetivo</span>
-                <button class="clark-goal-change" id="change-goal" type="button">Alterar Objetivo</button>
-            </div>
-
-            <div class="clark-goal-target" id="goal_target">N/A</div>
-            <div class="clark-goal-current" id="current_goal_state">N/A</div>
-
-            <div class="clark-goal-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="24.96">
-                <div class="clark-goal-fill" id="goal_progress_bar" style="width: 0%;"></div>
-            </div>
-
-            <div class="clark-goal-remaining" id="goal_remaining">Sats Remaining</div>
-        </div>
+                <div class="clark-hero-card is-loading">
+                    <div class="clark-hero-label">Resultado Acumulado</div>
+                    <div class="clark-hero-value" id="resultado_acumulado">N/A</div>
+                    <div class="clark-hero-sub" id="resultado_acumulado_usd">N/A</div>
+                </div>
+            </section>
 
 
-        <!-- ------------------------------------- Key Stats ------------------------------------- -->
+            <!-- ------------------------ Period Tabs ------------------------ -->
 
-        <div class="clark-stats">
-            
-            <div class="clark-stat is-loading">
-                <div class="clark-stat-label">Operações Realizadas</div>
-                <div class="clark-stat-value" id="total_operations">N/A</div>
+            <div class="container_periodo">
+                <button class="clark-tab active" id="info_today">Hoje</button>
+                <button class="clark-tab" id="info_month">30 Dias</button>
+                <button class="clark-tab" id="info_all_period">Desde o início</button>
             </div>
 
 
-            <div class="clark-stat is-loading">
-                <div class="clark-stat-label">Ordens Abertas</div>
-                <div class="clark-stat-value" id="open_orders">N/A</div>
+            <!-- ---------------------------------------------- Goal Progress ---------------------------------------------- -->
+
+            <div class="clark-goal is-loading" id="goal-progress">
+
+                <div class="clark-goal-head">
+                    <span class="clark-goal-label">Objetivo</span>
+                    <button class="clark-goal-change" id="change-goal" type="button">Alterar Objetivo</button>
+                </div>
+
+                <div class="clark-goal-target" id="goal_target">N/A</div>
+                <div class="clark-goal-current" id="current_goal_state">N/A</div>
+
+                <div class="clark-goal-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="24.96">
+                    <div class="clark-goal-fill" id="goal_progress_bar" style="width: 0%;"></div>
+                </div>
+
+                <div class="clark-goal-remaining" id="goal_remaining">Sats Remaining</div>
             </div>
 
 
-            <div class="clark-stat is-loading">
-                <div class="clark-stat-label">Taxas</div>
-                <div class="clark-stat-value" id="total_fees"> N/A </div>
-                <div class="clark-stat-sub" id="total_fees_usd">N/A</div>
-            </div>
+            <!-- ------------------------------------- Key Stats ------------------------------------- -->
 
-            <div class="clark-stat is-loading">
-                <div class="clark-stat-label">Margem Exposta</div>
-                <div class="clark-stat-value" id="total_margin_used"> N/A </div>
-                <div class="clark-stat-sub" id="total_margin_used_usd">N/A</div>
-            </div>
-
-        </div>
-
-        <!-- --------------------------------------- Latest Operations --------------------------------------- -->
-
-        <div class="clark-section-title">Ultimas Operações</div>
-
-        <template id="op-template">
-            <div class="clark-op">
+            <div class="clark-stats">
                 
-                <div class="clark-op-icon">
-                    <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.5 9.2c0-1.2 1.1-2 2.5-2s2.5.8 2.5 2-1.1 1.8-2.5 1.8-2.5.8-2.5 2 1.1 2 2.5 2 2.5-.8 2.5-2"/></svg>
+                <div class="clark-stat is-loading">
+                    <div class="clark-stat-label">Operações Realizadas</div>
+                    <div class="clark-stat-value" id="total_operations">N/A</div>
                 </div>
 
-                <div class="clark-op-main">
-                    <div class="clark-op-type"></div>
-                    <div class="clark-op-time"></div>
+
+                <div class="clark-stat is-loading">
+                    <div class="clark-stat-label">Ordens Abertas</div>
+                    <div class="clark-stat-value" id="open_orders">N/A</div>
                 </div>
 
-                <div class="clark-op-result"></div>
+
+                <div class="clark-stat is-loading">
+                    <div class="clark-stat-label">Taxas</div>
+                    <div class="clark-stat-value" id="total_fees"> N/A </div>
+                    <div class="clark-stat-sub" id="total_fees_usd">N/A</div>
+                </div>
+
+                <div class="clark-stat is-loading">
+                    <div class="clark-stat-label">Margem Exposta</div>
+                    <div class="clark-stat-value" id="total_margin_used"> N/A </div>
+                    <div class="clark-stat-sub" id="total_margin_used_usd">N/A</div>
+                </div>
 
             </div>
-        </template>
 
-        <div class="clark-ops" id="last_operations"></div>
-    </main>
-</div>
+            <!-- --------------------------------------- Latest Operations --------------------------------------- -->
 
+            <div class="clark-section-title">Ultimas Operações</div>
 
-<!-- ------------------------------------------------- Goal Modal ------------------------------------------------- -->
+            <template id="op-template">
+                <div class="clark-op">
+                    
+                    <div class="clark-op-icon">
+                        <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.5 9.2c0-1.2 1.1-2 2.5-2s2.5.8 2.5 2-1.1 1.8-2.5 1.8-2.5.8-2.5 2 1.1 2 2.5 2 2.5-.8 2.5-2"/></svg>
+                    </div>
 
-<div id="modal-goal" class="clark-modal">
-    <div class="clark-modal-content">
+                    <div class="clark-op-main">
+                        <div class="clark-op-type"></div>
+                        <div class="clark-op-time"></div>
+                    </div>
 
-        <h3 class="clark-modal-title">Alterar objetivo</h3>
-        <p class="clark-modal-text">Defina o valor da sua meta de lucro acumulado em sats.</p>
-        <input id="goal-input" class="clark-modal-input" type="number" min="1" step="1" placeholder="ex: 50000" inputmode="numeric">
-        <p id="goal-error" class="clark-modal-error" hidden>Informe um valor maior que zero.</p>
+                    <div class="clark-op-result"></div>
 
-        <div class="clark-modal-actions">
-            <button id="goal-save" class="clark-btn" type="button">Salvar</button>
-            <button id="goal-cancel" class="clark-btn clark-btn-ghost" type="button">Cancelar</button>
-        </div>
+                </div>
+            </template>
 
+            <div class="clark-ops" id="last_operations"></div>
+        </main>
     </div>
-</div>
 
-<script type="module" src="{% static 'javascript/dashboard.js' %}"></script>
-<script type="module" src="{% static 'javascript/sidebar.js' %}"></script>
+
+    <!-- ------------------------------------------------- Goal Modal ------------------------------------------------- -->
+
+    <div id="modal-goal" class="clark-modal">
+        <div class="clark-modal-content">
+
+            <h3 class="clark-modal-title">Alterar objetivo</h3>
+            <p class="clark-modal-text">Defina o valor da sua meta de lucro acumulado em sats.</p>
+            <input id="goal-input" class="clark-modal-input" type="number" min="1" step="1" placeholder="ex: 50000" inputmode="numeric">
+            <p id="goal-error" class="clark-modal-error" hidden>Informe um valor maior que zero.</p>
+
+            <div class="clark-modal-actions">
+                <button id="goal-save" class="clark-btn" type="button">Salvar</button>
+                <button id="goal-cancel" class="clark-btn clark-btn-ghost" type="button">Cancelar</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script type="module" src="{% static 'javascript/dashboard.js' %}"></script>
+    <script type="module" src="{% static 'javascript/sidebar.js' %}"></script>
+
+</body>
+</html>

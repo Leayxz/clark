@@ -1,0 +1,23 @@
+/* ------------------------------ Card premium fixo (bottom-right) ------------------------------ */
+
+.premium-float-card {
+  position: fixed; right: 20px; bottom: 20px; z-index: 50;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04);
+  font-family: var(--math); font-size: 12px; letter-spacing: .06em;
+}
+.premium-float-card__dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--up);
+  box-shadow: 0 0 0 3px rgba(52,192,124,.18);
+  animation: premiumDotPulse 1.6s ease-in-out infinite;
+}
+@keyframes premiumDotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .4; transform: scale(1.35); }
+}
+.premium-float-card__count { font-weight: 700; color: var(--text); }
+.premium-float-card__label { color: var(--muted); text-transform: uppercase; }

@@ -74,7 +74,7 @@
     display: flex;
     justify-content: space-between;
     line-height: 1.4;
-    margin-bottom: 8px;                        /* respiração */
+    margin-bottom: -5%;                        /* respiração */
 }
 
 .clark-automation-label.inactive {
@@ -125,7 +125,8 @@
 .clark-automation-meta {
     display: flex;
     flex-direction: column;
-    gap: 6px;                                 /* v3: 10→6 compactado */
+    gap: 0px;                                 /* v3: 10→6 compactado */
+    margin: 3% 0% 0% 0%;
 }
 
 .clark-meta-row {

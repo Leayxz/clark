@@ -13,15 +13,15 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="{% static 'sidebar.css' %}">
     <link rel="stylesheet" href="{% static 'affiliate_dashboard.css' %}">
+    <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
+<link rel="stylesheet" href="{% static 'active_automations.css' %}">
 </head>
 
 <body>
+    {% include "sidebar.html" %}
+    {% include "active_automations.html" %}
+
     <div class="clark-app">
-
-        <!-- Sidebar -->
-        {% include "sidebar.html" %}
-
-        <!-- Main Content -->
         <main class="clark-main">
 
             <!-- 01 BRAND STRIP -->
@@ -39,28 +39,27 @@
                             <svg class="clark-stat-icon" viewBox="0 0 24 24" aria-hidden="true">
                                 <text x="1" y="19" font-size="18" font-weight="700" fill="currentColor">R$</text>
                             </svg>
-                            <span class="clark-stat-value" id="stat_commissions">—</span>
+                            <span class="clark-stat-value" id="stat_commissions">N/A</span>
                         </div>
                     </div>
-
 
                     <div class="clark-stat-card">
                         <div class="clark-stat-label">Tier Atual</div>
                         <div class="clark-stat-row">
                             <svg class="clark-stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" /> </svg>
-                            <span class="clark-stat-placeholder" id="stat_tier">—</span>
+                            <span class="clark-stat-placeholder" id="stat_tier">N/A</span>
                             <span class="clark-stat-pct" id="stat_tier_pct"></span>
                         </div>
                     </div>
-
 
                     <div class="clark-stat-card">
                         <div class="clark-stat-label">Cupom Ativo</div>
                         <div class="clark-stat-row">
                             <svg class="clark-stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <path d="M13 2L3 14h6v6l10-10V6l-6-4z" /> </svg>
-                            <span class="clark-stat-value clark-stat-mono" id="stat_coupon">—</span>
+                            <span class="clark-stat-value clark-stat-mono" id="stat_coupon">N/A</span>
                         </div>
                     </div>
+
                     <div class="clark-stat-card">
                         <div class="clark-stat-label">Usuários Pagantes</div>
                         <div class="clark-stat-row">
@@ -68,6 +67,7 @@
                             <span class="clark-stat-value"><span id="stat_paying">0</span> <span class="clark-stat-sub" id="stat_paying_threshold"></span></span>
                         </div>
                     </div>
+
                 </div>
             </section>
 
@@ -78,13 +78,13 @@
                     <span class="clark-tier-label" id="tier-title">Progresso como parceiro</span>
 
                     <p class="clark-tier-hero">
-                        <span class="clark-tier-hero-tier" id="tier_hero">—</span>
+                        <span class="clark-tier-hero-tier" id="tier_hero">N/A</span>
                         <span class="clark-tier-hero-sep">·</span>
                         <span class="clark-tier-hero-pct" id="tier_hero_pct"></span>
                     </p>
 
                     <p class="clark-tier-context">
-                        <span class="clark-tier-cta" id="tier_cta">—</span>
+                        <span class="clark-tier-cta" id="tier_cta">N/A</span>
                         <span class="clark-tier-sep">·</span>
                         <span class="clark-tier-reward" id="tier_reward"></span>
                     </p>
@@ -118,14 +118,17 @@
 
             <!-- 05 CUPOM -->
             <section class="clark-coupon clark-section clark-section--delay-4" aria-labelledby="coupon-title">
+
                 <div class="clark-section-heading">
                     <span class="clark-eyebrow">ATRIBUIÇÃO</span>
                     <h2 id="coupon-title" class="clark-section-title">Seu cupom de indicação</h2>
                 </div>
+                
                 <div class="clark-coupon-box">
-                    <div class="clark-coupon-code" id="coupon_code">—</div>
+                    <div class="clark-coupon-code" id="coupon_code">N/A</div>
                     <p class="clark-coupon-desc">Compartilhe este cupom com sua audiência. Cada uso gera sua comissão. Sem cupom, sem comissão.</p>
                 </div>
+
             </section>
 
             <!-- 06 CONTATO + CTA -->
@@ -157,5 +160,4 @@
     </div>
 
 </body>
-
 </html>

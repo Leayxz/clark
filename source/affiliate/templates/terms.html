@@ -13,9 +13,13 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'affiliate_terms.css' %}">
+    <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
+    <link rel="stylesheet" href="{% static 'active_automations.css' %}">
 </head>
 
 <body class="clark-app terms-page">
+
+    {% include "active_automations.html" %}
 
     <!-- ----------------------------------------------- Topbar ----------------------------------------------- -->
     <header class="topbar">
@@ -142,6 +146,6 @@
         </footer>
 
     </main>
-</body>
 
+</body>
 </html>

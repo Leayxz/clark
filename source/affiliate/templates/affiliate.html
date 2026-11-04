@@ -14,13 +14,16 @@
     <link rel="stylesheet" href="{% static 'sidebar.css' %}">
     <link rel="stylesheet" href="{% static 'affiliate.css' %}">
     <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
+    <link rel="stylesheet" href="{% static 'active_automations.css' %}">
 </head>
 
 <body>
+    {% include "sidebar.html" %}
+    {% include "active_automations.html" %}
+
     <div class="clark-app">
 
         <!-- Sidebar -->
-        {% include "sidebar.html" %}
 
         <!-- Main Content -->
         <main class="clark-main">
@@ -411,16 +414,12 @@
         </main>
     </div>
 
-    <!-- Scripts -->
-    <script type="module" src="{% static 'javascript/sidebar.js' %}"></script>
+    <!-- ------------------------------------- Modal de Confirmação ------------------------------------- -->
 
-    <!-- Modal de Confirmação -->
     <div class="clark-modal-overlay" id="clark-modal-overlay" hidden>
         <div class="clark-modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo" aria-describedby="modal-msg">
             <div class="clark-modal-icon">
-                <svg class="clark-success-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12" />
-                </svg>
+                <svg class="clark-success-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <polyline points="20 6 9 17 4 12" /> </svg>
             </div>
             <h3 id="modal-titulo" class="clark-modal-titulo">Solicitação enviada</h3>
             <p id="modal-msg" class="clark-modal-msg">Sua candidatura foi recebida. Em até 48h, será avaliada e confirmada por email e Telegram caso esteja cadastrado.</p>
@@ -428,7 +427,10 @@
         </div>
     </div>
 
-    <script src="{% static 'javascript/affiliate.js' %}"></script>
-</body>
+    <!-- ------------------------------------- Scripts ------------------------------------- -->
 
+    <script type="module" src="{% static 'javascript/sidebar.js' %}"></script>
+    <script src="{% static 'javascript/affiliate.js' %}"></script>
+
+</body>
 </html>

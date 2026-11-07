@@ -127,7 +127,7 @@ class HPLService:
             new_order = await self._client.open_purchase_order(user_id, credentials, configuration, current_price)
 
         if new_order:
-            self._repository.add_buy_order(user_id, new_order)
+            await self._repository.save_new_buy_order(user_id, new_order)
             self._repository.update_references(user_id, configuration, new_order.entry_price, buy=True)
             await self._repository.update_user_balance(user_id, margin_used=new_order.margin_used, BUY=True)
             await self._repository.update_dashboard_overview(user_id, True)
@@ -149,4 +149,4 @@ class HPLService:
 
 
     async def _user_should_have_margin(self, configuration: ConfigurationDTO, current_price: Decimal, wallet_balance: Decimal) -> bool:
-        return configuration.margin_usd <= wallet_balance
+        return wallet_balance >= Decimal("2.1") and configuration.margin_usd <= wallet_balance

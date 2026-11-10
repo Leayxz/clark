@@ -30,7 +30,6 @@ def overview(request):
         }, status.HTTP_200_OK)
 
 
-
 @api_view(["GET"])
 @authenticated
 def get_sidebar_data(request):
@@ -45,8 +44,9 @@ def get_sidebar_data(request):
         "status_telegram": sidebar.status_telegram,
         "leverage": sidebar.leverage,
         "percentage_profit": sidebar.percentage_profit,
+        "access_status": sidebar.access_status,
+        "trial_days_left": sidebar.trial_days_left,
         }, status.HTTP_200_OK)
-
 
 
 @api_view(["GET"])
@@ -66,7 +66,6 @@ def overview_period(request):
         "total_operations": overview_period.total_operations,
         "total_fees": overview_period.total_fees,
         }, status.HTTP_200_OK)
-
 
 
 @api_view(["PATCH"])

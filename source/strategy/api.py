@@ -13,7 +13,7 @@ from ..dtos import ConfigurationDTO, ApiDTO
 
 @api_view(["GET"])
 @authenticated
-def automation_dashboard(request):
+def strategy_dashboard(request):
 
     exchange = request.query_params.get("exchange", "lnmarkets")
     configuration, credentials, status_automation = automation_service.get_automation_overview(exchange, request.subject)

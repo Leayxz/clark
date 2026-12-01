@@ -40,17 +40,20 @@
                 <div class="clark-summary-net up" id="today_profit">N/A</div>
             </div>
 
+
             <div class="clark-summary-card is-loading">
                 <div class="clark-summary-label">30 Dias</div>
                 <div class="clark-summary-count" id="month_operations">N/A</div>
                 <div class="clark-summary-net up" id="month_profit">N/A</div>
             </div>
 
+
             <div class="clark-summary-card is-loading">
                 <div class="clark-summary-label">Todo o Período</div>
                 <div class="clark-summary-count" id="all_time_operations">N/A</div>
                 <div class="clark-summary-net up" id="all_time_profit">N/A</div>
             </div>
+
         </section>
 
         <!-- -------------------------------------------- Capital -------------------------------------------- -->
@@ -62,15 +65,18 @@
                 <span class="clark-capital-value" id="total_balance">N/A</span>
             </div>
 
+
             <div class="clark-capital-item">
                 <span class="clark-capital-label">Disponível</span>
                 <span class="clark-capital-value" id="total_balance_available">N/A</span>
             </div>
 
+
             <div class="clark-capital-item">
                 <span class="clark-capital-label">Exposto</span>
                 <span class="clark-capital-value" id="total_balance_exposed">N/A</span>
             </div>
+
         </section>
 
         <!-- -------------------------------------------- Calculator -------------------------------------------- -->
@@ -83,14 +89,17 @@
             </div>
 
             <div class="clark-calculator-toggle" role="tablist">
+
                 <button type="button" class="clark-calculator-toggle-btn is-active" id="calc_mode_usd" role="tab" aria-selected="true">
                     <span class="clark-calculator-toggle-icon">↳</span>
                     Tenho X USD
                 </button>
+
                 <button type="button" class="clark-calculator-toggle-btn" id="calc_mode_sats" role="tab" aria-selected="false">
                     <span class="clark-calculator-toggle-icon">↲</span>
                     Quero X sats
                 </button>
+
             </div>
 
             <div class="clark-calculator-inputs">
@@ -127,16 +136,26 @@
                     </select>
                 </div>
 
-            </div>
 
-            <div class="clark-calculator-field">
-                <label class="clark-calculator-label" for="calc_number_of_operations">Número de Operações</label>
-                <div class="clark-calculator-input-wrap">
-                    <input class="clark-calculator-input" type="number" id="calc_number_of_operations" value="100" min="1" step="1" autocomplete="off" inputmode="numeric">
+                <div class="clark-calculator-field">
+                    <label class="clark-calculator-label" for="calc_number_of_operations">Nº Operações</label>
+                    <div class="clark-calculator-input-wrap">
+                        <input class="clark-calculator-input" type="number" id="calc_number_of_operations" value="100" min="1" step="1" autocomplete="off" inputmode="numeric">
+                    </div>
                 </div>
+
+
+                <div class="clark-calculator-field">
+                    <label class="clark-calculator-label" for="calc_fee">Taxa de corretagem (%)</label>
+                    <div class="clark-calculator-input-wrap">
+                        <input class="clark-calculator-input" type="number" id="calc_fee" value="0.1" min="0" max="100" step="0.1" autocomplete="off" inputmode="decimal">
+                    </div>
+                </div>
+
             </div>
 
             <div class="clark-calculator-answer">
+
                 <p class="clark-calculator-answer-text" id="calc_display_answer">N/A</p>
                 <div class="clark-calculator-answer-grid">
 
@@ -178,7 +197,6 @@
                 </div>
             </div>
         </section>
-
 
     </div>
 

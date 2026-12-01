@@ -4,7 +4,7 @@ from uuid import UUID
 from ..dtos import BFBuyOrderDTO, BFPosition, ConfigurationDTO, EvaluateParamsDTO
 from ..notifier.interfaces import NotifierProtocol
 from ..telemetry.logging import logger
-from .providers.blofin import BlofinPerpClient
+from .providers.blofin import BlofinClient
 from .repository import AutomationRepository
 
 GRID_VARIATION = Decimal("0.007")
@@ -18,7 +18,7 @@ def _fee_btc(margin_btc: Decimal, leverage: int) -> Decimal:
 
 class AutomationService:
 
-    def __init__(self, repository: AutomationRepository, client: BlofinPerpClient, notifier: NotifierProtocol) -> None:
+    def __init__(self, repository: AutomationRepository, client: BlofinClient, notifier: NotifierProtocol) -> None:
         self._repository = repository
         self._client = client
         self._notifier = notifier

@@ -10,187 +10,188 @@ interface OperationsProtocol {
     total_balance_exposed: number
 }
 
+const SATS = 100_000_000;
+type Mode = "usd" | "sats";
+
+function setOperationsLoading(isLoading: boolean): void {
+    document.querySelectorAll(".clark-summary-card, .clark-capital").forEach((element) => element.classList.toggle("is-loading", isLoading));
+}
+
 class Operations {
 
     constructor() { this.get_all_period_data(); this.start_listening(); }
 
-    start_listening() {}
+    start_listening(): void {}
 
-    async get_all_period_data() {
+    async get_all_period_data(): Promise<void> {
+        
+        setOperationsLoading(true);
 
         const response = await fetch(`/api/v1/operations`, {method: "GET", credentials: "include"});
 
         if (response.status === 401) {
+            setOperationsLoading(false);
             window.location.href = "/";
             return;
         }
 
+        if (!response.ok) {
+            setOperationsLoading(false);
+            return;
+        }
+
         const data: OperationsProtocol = await response.json();
+        if (!data) {
+            setOperationsLoading(false);
+            return;
+        }
 
-        document.getElementById("today_operations")!.textContent = `${data.today_operations} operações`
-        document.getElementById("today_profit")!.textContent = `${data.today_profit} BTC`
+        const todayOperationsEl = document.getElementById("today_operations");
+        if (todayOperationsEl) todayOperationsEl.textContent = `${data.today_operations} operações`
+        const todayProfitEl = document.getElementById("today_profit");
+        if (todayProfitEl) todayProfitEl.textContent = `${data.today_profit} BTC`
 
-        document.getElementById("month_operations")!.textContent = `${data.month_operations} operações`
-        document.getElementById("month_profit")!.textContent = `${data.month_profit} BTC`
+        const monthOperationsEl = document.getElementById("month_operations");
+        if (monthOperationsEl) monthOperationsEl.textContent = `${data.month_operations} operações`
+        const monthProfitEl = document.getElementById("month_profit");
+        if (monthProfitEl) monthProfitEl.textContent = `${data.month_profit} BTC`
 
-        document.getElementById("all_time_operations")!.textContent = `${data.all_time_operations} operações`
-        document.getElementById("all_time_profit")!.textContent = `${data.all_time_profit} BTC`
+        const allTimeOperationsEl = document.getElementById("all_time_operations");
+        if (allTimeOperationsEl) allTimeOperationsEl.textContent = `${data.all_time_operations} operações`
+        const allTimeProfitEl = document.getElementById("all_time_profit");
+        if (allTimeProfitEl) allTimeProfitEl.textContent = `${data.all_time_profit} BTC`
 
-        document.getElementById("total_balance")!.textContent = `${data.total_balance} BTC`
-        document.getElementById("total_balance_available")!.textContent = `${data.total_balance_available} BTC`
-        document.getElementById("total_balance_exposed")!.textContent = `${data.total_balance_exposed} BTC`
+        const totalBalanceEl = document.getElementById("total_balance");
+        if (totalBalanceEl) totalBalanceEl.textContent = `${data.total_balance} BTC`
+        const totalBalanceAvailableEl = document.getElementById("total_balance_available");
+        if (totalBalanceAvailableEl) totalBalanceAvailableEl.textContent = `${data.total_balance_available} BTC`
+        const totalBalanceExposedEl = document.getElementById("total_balance_exposed");
+        if (totalBalanceExposedEl) totalBalanceExposedEl.textContent = `${data.total_balance_exposed} BTC`
+
+        setOperationsLoading(false);
     }
 }
-new Operations();
-
-/* ----------------------------------------------------------------
-   Calculadora de contrato inverso BTC/USD (margem e P/L em sats).
-
-   Responde DUAS perguntas, que são a MESMA equação resolvida para
-   variáveis diferentes:
-
-       total_sats = quantidade_usd × sats_por_usd × operações
-
-   com   sats_por_usd = 100.000.000 × |1/entrada − 1/saída|
-
-   que depende SÓ dos preços, nunca do tamanho da posição.
-
-   Vocabulário (é aqui que a confusão nasce):
-     quantidade  = notional em USD (o "Quantidade" da LNMarkets)
-     margem_sats = quantidade × SATS / entrada / alavancagem
-     margem_usd  = margem_sats / SATS × entrada  ==  quantidade / alavancagem
-
-   Ou seja: margem_USD é SEMPRE quantidade_USD ÷ alavancagem.
-   ---------------------------------------------------------------- */
-
-const SATS = 100_000_000;
-type Side = "long" | "short";
-type Mode = "usd" | "sats";
 
 class Calculator {
 
     private mode: Mode = "usd";
 
-    constructor() { this.bind(); this.update(); }
+    constructor() { this.bind(); this.refresh(); }
 
-    bind() {
-        const inputs = ["calc_value", "calc_entry", "calc_exit", "calc_leverage", "calc_direction", "calc_ops", "calc_fee"];
+    bind(): void {
+
+        const inputs = ["calc_value", "calc_entry", "calc_exit", "calc_leverage", "calc_ops", "calc_fee"];
+
         inputs.forEach(id => {
-            const el = document.getElementById(id);
-            if (!el) return;
-            el.addEventListener("input", () => this.update());
-            el.addEventListener("change", () => this.update());
+            const inputElement = document.getElementById(id);
+            if (!inputElement) return;
+            inputElement.addEventListener("input", () => this.refresh());
+            inputElement.addEventListener("change", () => this.refresh());
         });
 
-        document.getElementById("calc_mode_usd")!.addEventListener("click", () => this.setMode("usd"));
-        document.getElementById("calc_mode_sats")!.addEventListener("click", () => this.setMode("sats"));
+        const modeUsdElem = document.getElementById("calc_mode_usd");
+        if (modeUsdElem) modeUsdElem.addEventListener("click", () => this.setMode("usd"));
+        const modeSatsElem = document.getElementById("calc_mode_sats");
+        if (modeSatsElem) modeSatsElem.addEventListener("click", () => this.setMode("sats"));
     }
 
-    /** Troca de pergunta convertendo o valor atual, sem zerar o cenário. */
-    private setMode(next: Mode) {
+    private setMode(next: Mode): void {
         if (next === this.mode) return;
 
-        const entry = this.num("calc_entry");
-        const exit = this.num("calc_exit");
-        const ops = this.ops();
+        const entry = this.inputNumber("calc_entry");
+        const exit = this.inputNumber("calc_exit");
+        const quantidadeOperacoes = this.operationCount();
         const satsPerUsd = this.satsPerUsd(entry, exit);
-        const value = this.num("calc_value");
+        const value = this.inputNumber("calc_value");
 
         if (satsPerUsd > 0 && value > 0) {
+
             if (this.mode === "usd") {
-                // quantidade USD por ordem -> total de sats do período
-                this.setInput("calc_value", String(Math.floor(value * satsPerUsd) * ops));
-            } else {
-                // total de sats -> quantidade USD por ordem
-                this.setInput("calc_value", (value / ops / satsPerUsd).toFixed(2));
+                this.setInput("calc_value", String(Math.floor(value * satsPerUsd) * quantidadeOperacoes))
+            }
+
+            else {
+                this.setInput("calc_value", (value / quantidadeOperacoes / satsPerUsd).toFixed(2));
             }
         }
 
         this.mode = next;
-        document.getElementById("calc_mode_usd")!.classList.toggle("is-active", next === "usd");
-        document.getElementById("calc_mode_sats")!.classList.toggle("is-active", next === "sats");
+        const modeUsdElem = document.getElementById("calc_mode_usd");
+        if (modeUsdElem) modeUsdElem.classList.toggle("is-active", next === "usd");
+        const modeSatsElem = document.getElementById("calc_mode_sats");
+        if (modeSatsElem) modeSatsElem.classList.toggle("is-active", next === "sats");
         this.setText("calc_value_label", next === "usd"
             ? "Quantidade por ordem (USD)"
             : "Quantos sats você quer no total");
-        this.update();
+        this.refresh();
     }
 
-    private num(id: string): number {
-        const el = document.getElementById(id) as HTMLInputElement | null;
-        return el ? parseFloat(el.value) || 0 : 0;
+    private inputNumber(id: string): number {
+        const inputElement = document.getElementById(id) as HTMLInputElement | null;
+        return inputElement ? parseFloat(inputElement.value) || 0 : 0;
     }
 
-    private setInput(id: string, value: string) {
-        const el = document.getElementById(id) as HTMLInputElement | null;
-        if (el) el.value = value;
-    }
-
-    private side(): Side {
-        return (document.getElementById("calc_direction") as HTMLSelectElement).value === "short" ? "short" : "long";
+    private setInput(id: string, value: string): void {
+        const inputElement = document.getElementById(id) as HTMLInputElement | null;
+        if (inputElement) inputElement.value = value;
     }
 
     private leverage(): number {
-        const l = parseInt((document.getElementById("calc_leverage") as HTMLSelectElement).value);
-        return l > 0 ? l : 1;
+        const leverageValue = parseInt((document.getElementById("calc_leverage") as HTMLSelectElement).value);
+        return leverageValue > 0 ? leverageValue : 1;
     }
 
-    private ops(): number {
-        const n = Math.floor(this.num("calc_ops"));
-        return n > 0 ? n : 100;
+    private operationCount(): number {
+        const quantidadeOperacoes = Math.floor(this.inputNumber("calc_ops"));
+        return quantidadeOperacoes > 0 ? quantidadeOperacoes : 100;
     }
 
-    private setText(id: string, text: string) {
-        const el = document.getElementById(id);
-        if (el) el.textContent = text;
+    private setText(id: string, text: string): void {
+        const inputElement = document.getElementById(id);
+        if (inputElement) inputElement.textContent = text;
     }
 
-    private fmt(value: number, decimals: number = 0): string {
+    private formatNumber(value: number, decimals: number = 0): string {
         return value.toLocaleString("pt-BR", {
             minimumFractionDigits: decimals,
             maximumFractionDigits: decimals,
         });
     }
 
-    /** Sats por 1 USD de quantidade. Depende só dos preços. */
     private satsPerUsd(entry: number, exit: number): number {
         if (entry <= 0 || exit <= 0) return 0;
         return SATS * Math.abs(1 / entry - 1 / exit);
     }
-
-    /** Tamanho da posição em sats: quantidade × SATS / preço */
+    
     private positionSats(quantity: number, price: number): number {
         return (quantity * SATS) / price;
     }
-
-    /** P/L bruto em sats. Long ganha quando o preço sobe. */
-    private grossPnlSats(side: Side, quantity: number, entry: number, exit: number): number {
+    
+    private grossPnlSats(quantity: number, entry: number, exit: number): number {
         const diff = quantity * SATS * (1 / entry - 1 / exit);
-        return side === "long" ? diff : -diff;
+        return diff;
     }
-
-    /** Taxas (abertura + fechamento) com floor por lado — igual à LNMarkets. */
-    private feeSats(quantity: number, entry: number, exit: number, feeRate: number): number {
+    
+    private feeSats(quantity: number, entry: number, exit: number): number {
+        const feeRate = this.inputNumber("calc_fee") / 100;
         const open = Math.floor(this.positionSats(quantity, entry) * feeRate);
         const close = Math.floor(this.positionSats(quantity, exit) * feeRate);
         return open + close;
     }
-
-    /** Preço de liquidação "puro". null quando não existe. */
-    private liquidationPrice(side: Side, quantity: number, entry: number, marginSats: number): number | null {
+    
+    private liquidationPrice(quantity: number, entry: number, marginSats: number): number | null {
         if (quantity <= 0) return null;
-        const m = marginSats / SATS; // margem em BTC
-        const inv = side === "long" ? 1 / entry + m / quantity : 1 / entry - m / quantity;
-        return inv > 0 ? 1 / inv : null;
+        const marginBtc = marginSats / SATS; 
+        const inverso = 1 / entry + marginBtc / quantity;
+        return inverso > 0 ? 1 / inverso : null;
     }
 
-    update() {
-        const entry = this.num("calc_entry");
-        const exit = this.num("calc_exit");
-        const value = this.num("calc_value");
+    refresh(): void {
+        const entry = this.inputNumber("calc_entry");
+        const exit = this.inputNumber("calc_exit");
+        const value = this.inputNumber("calc_value");
         const leverage = this.leverage();
-        const side = this.side();
-        const feeRate = this.num("calc_fee") / 100;
-        const ops = this.ops();
+        const quantidadeOperacoes = this.operationCount();
 
         if (entry <= 0 || exit <= 0 || value <= 0) return;
 
@@ -200,42 +201,41 @@ class Calculator {
             return;
         }
 
-        // As duas perguntas, uma equação só.
-        let quantity: number;   // USD de quantidade por ordem
-        let totalSats: number;  // sats brutos no período
+        let quantity: number;   
+        let totalSats: number;  
 
         if (this.mode === "usd") {
             quantity = value;
-            totalSats = Math.floor(quantity * satsPerUsd) * ops;
+            totalSats = Math.floor(quantity * satsPerUsd) * quantidadeOperacoes;
         } else {
             totalSats = value;
-            const perOrder = totalSats / ops;
+            const perOrder = totalSats / quantidadeOperacoes;
             quantity = Math.ceil((perOrder / satsPerUsd) * 100) / 100;
         }
 
-        const perOrder = Math.floor(this.grossPnlSats(side, quantity, entry, exit));
+        const perOrder = Math.floor(this.grossPnlSats(quantity, entry, exit));
         const positionSats = this.positionSats(quantity, entry);
         const marginSats = Math.floor(positionSats / leverage);
-        const marginUsd = marginSats / SATS * entry;      // == quantity / leverage
-        const fees = this.feeSats(quantity, entry, exit, feeRate);
+        const marginUsd = marginSats / SATS * entry;      
+        const fees = this.feeSats(quantity, entry, exit);
         const net = perOrder - fees;
-        const liq = this.liquidationPrice(side, quantity, entry, marginSats);
+        const liquidacaoPrice = this.liquidationPrice(quantity, entry, marginSats);
 
         this.setText("calc_answer", this.mode === "usd"
-            ? `Com ${this.fmt(quantity, 2)} USD de quantidade por ordem você faz ${this.fmt(perOrder)} sats brutos por ordem — ${this.fmt(totalSats)} sats em ${this.fmt(ops)} operações.`
-            : `Para fazer ${this.fmt(totalSats)} sats brutos em ${this.fmt(ops)} operações você precisa de ${this.fmt(quantity, 2)} USD de quantidade por ordem (${this.fmt(marginUsd, 2)} USD de margem).` +
-              (perOrder * ops !== totalSats
-                  ? ` Com esse arredondamento a meta real fica em ${this.fmt(perOrder * ops)} sats.`
+            ? `Com ${this.formatNumber(quantity, 2)} USD de quantidade por ordem você faz ${this.formatNumber(perOrder)} sats brutos por ordem — ${this.formatNumber(totalSats)} sats em ${this.formatNumber(quantidadeOperacoes)} operações.`
+            : `Para fazer ${this.formatNumber(totalSats)} sats brutos em ${this.formatNumber(quantidadeOperacoes)} operações você precisa de ${this.formatNumber(quantity, 2)} USD de quantidade por ordem (${this.formatNumber(marginUsd, 2)} USD de margem).` +
+              (perOrder * quantidadeOperacoes !== totalSats
+                  ? ` Com esse arredondamento a meta real fica em ${this.formatNumber(perOrder * quantidadeOperacoes)} sats.`
                   : ""));
 
-        this.setText("calc_ans_quantity", `$${this.fmt(quantity, 2)}`);
-        this.setText("calc_ans_margin_sats", `${this.fmt(marginSats)} sats`);
-        this.setText("calc_ans_margin_usd", `$${this.fmt(marginUsd, 2)}`);
-        this.setText("calc_ans_pnl_order", `${this.fmt(perOrder)} sats`);
-        this.setText("calc_ans_net_order", `${this.fmt(net)} sats`);
-        this.setText("calc_ans_liquidation", liq !== null ? `$${this.fmt(liq, 1)}` : "—");
+        this.setText("calc_ans_quantity", `$${this.formatNumber(quantity, 2)}`);
+        this.setText("calc_ans_margin_sats", `${this.formatNumber(marginSats)} sats`);
+        this.setText("calc_ans_margin_usd", `$${this.formatNumber(marginUsd, 2)}`);
+        this.setText("calc_ans_pnl_order", `${this.formatNumber(perOrder)} sats`);
+        this.setText("calc_ans_net_order", `${this.formatNumber(net)} sats`);
+        this.setText("calc_ans_liquidation", liquidacaoPrice !== null ? `$${this.formatNumber(liquidacaoPrice, 1)}` : "—");
 
-        // Cenário exposto no dataset — usado pelos testes de paridade.
+        
         const root = document.getElementById("calc_answer");
         if (root) {
             root.dataset.quantity = String(quantity);
@@ -249,4 +249,5 @@ class Calculator {
     }
 }
 
+new Operations();
 new Calculator();

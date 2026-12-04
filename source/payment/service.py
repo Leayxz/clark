@@ -1,13 +1,12 @@
-import os
+import os, lwk
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-import lwk
 from dotenv import load_dotenv
 
 from ..affiliate.repository import AffiliatePayoutRepository
-from ..constants import Automation
+from ..constants import Automation, Liquid
 from ..dtos import DeflowExchangeDTO, PaymentDTO
 from ..errors import Error
 from .gateway import ExchangeGateway
@@ -39,7 +38,6 @@ class PaymentService:
 
         return invoice
 
-
     def _calculate_commission(self, amount_in_brl: Decimal, rate: int) -> Decimal:
         return amount_in_brl * Decimal(rate) / Decimal(100)
 
@@ -56,19 +54,15 @@ class PaymentService:
 
 class AffiliatePayoutService:
 
-    DEPIX_MAINNET = "02f22f8d9c76ab41661a2729e4752e2c5d1a263012141b86ea98af5472df5189"
-    DEPIX_TESTNET = "b61b025cc53a4a6de63c43480defa5e8c4c4e072ef9e0d1b3f2351b6e0610198"
-
     def __init__(self, affiliate_repository: AffiliatePayoutRepository) -> None:
         self._affiliate_repository = affiliate_repository
 
     def pay_pending_commissions(self, mainnet: bool = True) -> list[str]:
         """Pays affiliate commissions for invoices PAID for more than 7 days."""
         pending = self._affiliate_repository.get_invoices_ready_for_payout()
-        if not pending:
-            return []
+        if not pending: return []
         txid = self._send_liquid_batch(pending, mainnet=mainnet)
-        self._affiliate_repository.mark_commissions_paid([inv_id for inv_id, _, _ in pending])
+        self._affiliate_repository.mark_commissions_paid([invoice_id for invoice_id, _, _ in pending])
         return [txid]
 
     def _send_liquid_batch(self, payments: list[tuple[str, str, Decimal]], mainnet: bool = True) -> str:
@@ -92,7 +86,7 @@ class AffiliatePayoutService:
 
     def _add_recipients(self, tx_builder: Any, payments: list[tuple[str, str, Decimal]], mainnet: bool) -> None:
         for invoice_id, liquid_address, commission_brl in payments:
-            tx_builder.add_recipient(liquid_address, self.DEPIX_MAINNET if mainnet else self.DEPIX_TESTNET, int(commission_brl * Decimal("100000000")))
+            tx_builder.add_recipient(liquid_address, Liquid.DEPIX_MAINNET if mainnet else Liquid.DEPIX_TESTNET, int(commission_brl * Decimal("100000000")))
 
     def _sign_transaction(self, signer: Any, tx_builder: Any) -> Any:
         return signer.sign(tx_builder)
@@ -103,6 +97,5 @@ class AffiliatePayoutService:
     def _seed(self) -> str:
         load_dotenv()
         seed_phrase = os.getenv("LIQUID_SEED")
-        if not seed_phrase:
-            raise ValueError("LIQUID_SEED not found in .env")
+        if not seed_phrase: raise ValueError("LIQUID_SEED not found in .env")
         return seed_phrase

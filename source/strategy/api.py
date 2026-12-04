@@ -5,8 +5,8 @@ from rest_framework.response import Response
 from rest_framework.decorators import api_view
 
 from ..authentication.decorators import authenticated
-from .serializers import ExchangeSerializer, HPLApiSerializer, HPLSerializer, LNMApiSerializer, LNMSerializer
-from ..container import automation_service
+from .serializers import ExchangeSerializer, BloFinSerializer, BloFinApiSerializer
+from ..container import strategy_service
 from ..errors import Error
 from ..dtos import ConfigurationDTO, ApiDTO
 
@@ -15,8 +15,8 @@ from ..dtos import ConfigurationDTO, ApiDTO
 @authenticated
 def strategy_dashboard(request):
 
-    exchange = request.query_params.get("exchange", "lnmarkets")
-    configuration, credentials, status_automation = automation_service.get_automation_overview(exchange, request.subject)
+    exchange = request.query_params["exchange"]
+    configuration, credentials, status_automation = strategy_service.get_automation_overview(exchange, request.subject)
 
     return Response({
         "API_KEY": credentials.API_KEY,
@@ -38,7 +38,7 @@ def enable_automation(request):
     if not serializer.is_valid(): return Response({"error": Error.INVALID_CREDENTIALS.value}, status.HTTP_400_BAD_REQUEST)    
 
     exchange = cast(dict[str, str], serializer.validated_data)["exchange"]
-    enabled = automation_service.enable_automation(exchange, request.subject)
+    enabled = strategy_service.enable_automation(exchange, request.subject)
 
     if not enabled:
         return Response({"error": Error.TRIAL_EXPIRED.value}, status.HTTP_402_PAYMENT_REQUIRED)
@@ -54,7 +54,7 @@ def disable_automation(request):
     if not serializer.is_valid(): return Response({"error": Error.INVALID_CREDENTIALS.value}, status.HTTP_400_BAD_REQUEST)    
 
     exchange = cast(dict[str, str], serializer.validated_data)["exchange"]
-    automation_service.disable_automation(exchange, request.subject)
+    strategy_service.disable_automation(exchange, request.subject)
 
     return Response(status.HTTP_204_NO_CONTENT)
 
@@ -63,15 +63,14 @@ def disable_automation(request):
 @authenticated
 def save_configuration(request):
 
-    exchange = request.data.get("exchange", "lnmarkets")
-    serializer_cls = HPLSerializer if exchange == "hyperliquid" else LNMSerializer
-    serializer = serializer_cls(data=request.data)
+    exchange = request.data["exchange"]
+    serializer = BloFinSerializer(data=request.data)
     if not serializer.is_valid(): return Response({"error": Error.INVALID_CREDENTIALS.value}, status.HTTP_400_BAD_REQUEST)
 
     validated_data = cast(dict[str, Any], serializer.validated_data)
     data = ConfigurationDTO(**validated_data)
 
-    automation_service.save_configuration(data.exchange, request.subject, data)
+    strategy_service.save_configuration(data.exchange, request.subject, data)
     return Response({"message": "Configuração salva com sucesso."}, status=status.HTTP_200_OK)
 
 
@@ -79,13 +78,12 @@ def save_configuration(request):
 @authenticated
 def save_api(request):
 
-    exchange = request.data.get("exchange", "lnmarkets")
-    serializer_cls = HPLApiSerializer if exchange == "hyperliquid" else LNMApiSerializer
-    serializer = serializer_cls(data=request.data)
+    exchange = request.data["exchange"]
+    serializer = BloFinApiSerializer(data=request.data)
     if not serializer.is_valid(): return Response({"error": Error.INVALID_CREDENTIALS.value}, status.HTTP_400_BAD_REQUEST)
 
     validated_data = cast(dict[str, Any], serializer.validated_data)
     data = ApiDTO(**validated_data)
 
-    automation_service.save_api(data.exchange, request.subject, data)
+    strategy_service.save_api(data.exchange, request.subject, data)
     return Response({"message": "API salva com sucesso."})

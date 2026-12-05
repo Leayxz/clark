@@ -1,42 +1,23 @@
-/* ============================================================
-   CLARK — OPERATIONS (regras do Obsidian aplicadas)
-   Mesma linguagem de dashboard/automation: dark-first (#050505),
-   tokens do projeto, font math (fallback CJK p/ 丰), verde/vermelho
-   só para estado. Segue REGRAS PÁGINAS HTML CSS.md e
-   REGRAS PARA CONSTRUIR PÁGINAS PREMIUM (Seções 1,2,4,5,6).
-   Tratamento premium unificado com dashboard (2026-08):
-   - UI em --sans (Inter); --math só em números/丰
-   - tokens de raio intencional (8/12/16px) + hairlines p/ dark
-   - elevação no dark: hairline clara + top-highlight
-   - micro-interação dimensional (transform + ease-out)
-   - glow sutil de estado + atmosfera (radial verde)
-   - tema claro (prefers-color-scheme)
-   ============================================================ */
-
 :root {
-    --bg:            #050505;
-    --surface:       #0c0c0c;
-    --surface-2:     #141414;
-    --border:        #1f1f1f;
-    --text:          #e8eaed;
-    --muted:         #9aa0a8;
-    --dim:           #828a94;
-    --up:            #34c07c;
-    --down:          #e05252;
-    --warn:          #d8b43a;
-    --accent:        #f5f7fa;
-    --sidebar:       #0a0a0a;
-    --sidebar-hover: #111111;
-    --math:          math, "Microsoft YaHei", "Noto Sans SC", sans-serif;
-    --sans:          "Inter", -apple-system, "Segoe UI", sans-serif;
-    --mono:          "JetBrains Mono", "SF Mono", Consolas, monospace;
-    /* Raio intencional (3 passos, sem meio-termo genérico) */
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
-    /* Hairlines p/ dark: elevação por contraste claro */
-    --hairline: rgba(255, 255, 255, .07);
-    --hairline-strong: rgba(255, 255, 255, .14);
+   --bg: #050505;
+   --surface: #0c0c0c;
+   --surface-2: #141414;
+   --border: #1f1f1f;
+   --text: #e8eaed;
+   --muted: #9aa0a8;
+   --dim: #828a94;
+   --up: #34c07c;
+   --down: #e05252;
+   --accent: #f5f7fa;
+   --sidebar: #0a0a0a;
+   --sidebar-hover: #111111;
+   --math: math, "Microsoft YaHei", "Noto Sans SC", sans-serif;
+   --sans: "Inter", -apple-system, "Segoe UI", sans-serif;
+   --radius-sm: 8px;
+   --radius-md: 12px;
+   --radius-lg: 16px;
+   --hairline: rgba(255, 255, 255, .07);
+   --hairline-strong: rgba(255, 255, 255, .14);
 }
 
 * { box-sizing: border-box; }
@@ -45,23 +26,19 @@ body {
     background: var(--bg);
     color: var(--text);
     margin: 0;
-    font-family: var(--sans); /* MUDANÇA: UI em Inter */
+    font-family: var(--sans);
 }
 
-/* ----------------------------------------------------------------
-   APP SHELL
-   ---------------------------------------------------------------- */
 .clark-app {
-    font-family: var(--sans); /* MUDANÇA: era --math; UI em Inter, números usam --math nos seletores */
+    font-family: var(--sans);
     color: var(--text);
     background: var(--bg);
     margin: 0px 0px 0px 75px;
-    padding: 32px 40px 32px 25%; /* MUDANÇA: 20->32 p/ respirar (note Seção 2) */
+    padding: 32px 40px 32px 25%;
     max-width: 90%;
     position: relative;
 }
 
-/* MUDANÇA: atmosfera sutil (glow verde-claro no topo) — note Seção 5/12 */
 .clark-app::before {
     content: "";
     position: absolute;
@@ -90,11 +67,6 @@ body {
     border-radius: 6px;
 }
 
-
-
-/* ----------------------------------------------------------------
-   HEADER
-   ---------------------------------------------------------------- */
 .clark-header {
     display: flex;
     align-items: center;
@@ -103,7 +75,7 @@ body {
 }
 
 .clark-brand {
-    font-family: var(--math); /* símbolo Clark 丰 */
+    font-family: var(--math);
     font-size: 50px;
     font-weight: 700;
     letter-spacing: .04em;
@@ -112,7 +84,7 @@ body {
 }
 
 .clark-brand__mark {
-    color: var(--up); /* 丰 em verde = marca do Clark (padrão de payment.html) */
+    color: var(--up);
 }
 
 .container_header {
@@ -131,9 +103,6 @@ body {
     margin: 0;
 }
 
-/* ----------------------------------------------------------------
-   SUMMARY — 3 PERÍODOS
-   ---------------------------------------------------------------- */
 .clark-summary {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -142,14 +111,19 @@ body {
 }
 
 .clark-summary-card {
-    padding: 24px; /* MUDANÇA: 22->24 (8pt) */
-    border-radius: var(--radius-lg); /* MUDANÇA: 14->16 */
-    border: 1px solid var(--hairline); /* MUDANÇA: hairline clara */
+    padding: 24px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--hairline);
     background: var(--surface);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03); /* MUDANÇA: top-highlight */
-    /* MUDANÇA: hover dimensional */
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03);
     transition: transform .2s ease-out, border-color .15s ease;
+    opacity: 0;
+    animation: clark-fade-up 0.6s ease-out forwards;
 }
+
+.clark-summary-card:nth-child(1) { animation-delay: .1s; }
+.clark-summary-card:nth-child(2) { animation-delay: .2s; }
+.clark-summary-card:nth-child(3) { animation-delay: .3s; }
 
 .clark-summary-card:hover {
     transform: translateY(-2px);
@@ -161,11 +135,11 @@ body {
     color: var(--muted);
     margin-bottom: 10px;
     text-transform: uppercase;
-    letter-spacing: .1em; /* MUDANÇA: .08->.1 */
+    letter-spacing: .1em;
 }
 
 .clark-summary-count {
-    font-family: var(--math); /* MUDANÇA: número em --math */
+    font-family: var(--math);
     font-size: 32px;
     font-weight: 600;
     line-height: 1.1;
@@ -174,7 +148,7 @@ body {
 }
 
 .clark-summary-net {
-    font-family: var(--math); /* MUDANÇA: número em --math */
+    font-family: var(--math);
     font-size: 15px;
     margin-top: 8px;
     font-weight: 500;
@@ -184,19 +158,19 @@ body {
 .clark-summary-net.up { color: var(--up); }
 .clark-summary-net.down { color: var(--down); }
 
-/* ----------------------------------------------------------------
-   CAPITAL BLOCK
-   ---------------------------------------------------------------- */
 .clark-capital {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 16px;
     margin-bottom: 24px;
-    padding: 20px 24px; /* MUDANÇA: 16/18 -> 20/24 */
-    border-radius: var(--radius-lg); /* MUDANÇA: 12->16 */
-    border: 1px solid var(--hairline); /* MUDANÇA: hairline clara */
+    padding: 20px 24px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--hairline);
     background: var(--surface-2);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03); /* MUDANÇA: top-highlight */
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03);
+    opacity: 0;
+    animation: clark-fade-up 0.6s ease-out forwards;
+    animation-delay: .4s;
 }
 
 .clark-capital-item {
@@ -213,22 +187,19 @@ body {
 }
 
 .clark-capital-value {
-    font-family: var(--math); /* MUDANÇA: número em --math */
+    font-family: var(--math);
     font-size: 20px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--text);
 }
 
-/* ----------------------------------------------------------------
-   FILTERS
-   ---------------------------------------------------------------- */
 .clark-filters {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
     align-items: center;
-    margin-bottom: 24px; /* MUDANÇA: 20->24 */
+    margin-bottom: 24px;
 }
 
 .clark-filter-group {
@@ -247,8 +218,8 @@ body {
     background: var(--bg);
     color: var(--text);
     font-size: 14px;
-    font-family: var(--sans); /* MUDANÇA: era --math; texto em Inter */
-    padding: 9px 12px; /* MUDANÇA: 8->9 (8pt) */
+    font-family: var(--sans);
+    padding: 9px 12px;
     border-radius: var(--radius-sm);
     border: 1px solid var(--border);
     cursor: pointer;
@@ -263,11 +234,11 @@ body {
 
 .clark-filter-tabs {
     display: flex;
-    gap: 8px; /* MUDANÇA: 4->8 (8pt) */
+    gap: 8px;
 }
 
 .clark-filter-tab {
-    padding: 9px 14px; /* MUDANÇA: 8/14 + 8pt */
+    padding: 9px 14px;
     font-size: 13px;
     font-weight: 500;
     border-radius: var(--radius-sm);
@@ -275,7 +246,6 @@ body {
     background: var(--surface);
     color: var(--muted);
     cursor: pointer;
-    /* MUDANÇA: transição específica + ease-out + hover dimensional */
     transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .2s ease-out;
 }
 
@@ -292,74 +262,6 @@ body {
     font-weight: 600;
 }
 
-/* ----------------------------------------------------------------
-   OPERATIONS TABLE
-   ---------------------------------------------------------------- */
-.clark-ops-table {
-    width: 100%;
-    border: 1px solid var(--hairline); /* MUDANÇA: hairline clara */
-    border-radius: var(--radius-lg); /* MUDANÇA: 14->16 */
-    overflow: hidden;
-    background: var(--surface);
-    border-collapse: collapse;
-}
-
-.clark-ops-table th {
-    text-align: left;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: .06em;
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--border);
-}
-
-.clark-ops-table td {
-    padding: 14px 16px;
-    font-size: 14px;
-    color: var(--text);
-    border-bottom: 1px solid var(--border);
-    font-family: var(--math); /* MUDANÇA: células com números em --math */
-    font-variant-numeric: tabular-nums;
-}
-
-.clark-ops-table tbody tr:last-child td {
-    border-bottom: none;
-}
-
-.clark-ops-table tbody tr:hover {
-    background: var(--surface-2);
-}
-
-.clark-op-type {
-    font-weight: 600;
-    font-family: var(--sans); /* MUDANÇA: BUY/SELL é texto -> Inter */
-}
-
-.clark-op-type.buy { color: var(--up); }
-.clark-op-type.sell { color: var(--warn); }
-
-.clark-op-result.up { color: var(--up); }
-.clark-op-result.down { color: var(--down); }
-.clark-op-result.muted { color: var(--dim); }
-
-.clark-status-pill {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: .04em;
-    font-family: var(--sans); /* MUDANÇA: texto -> Inter */
-}
-
-.clark-status-pill.closed { background: color-mix(in srgb, var(--up) 12%, transparent); color: var(--up); }
-.clark-status-pill.open { background: color-mix(in srgb, var(--dim) 18%, transparent); color: var(--muted); }
-
-/* ----------------------------------------------------------------
-   CALCULATOR
-   ---------------------------------------------------------------- */
 .clark-calculator {
     margin-bottom: 24px;
     padding: 24px;
@@ -367,6 +269,9 @@ body {
     border: 1px solid var(--hairline);
     background: var(--surface);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03);
+    opacity: 0;
+    animation: clark-fade-up 0.6s ease-out forwards;
+    animation-delay: .5s;
 }
 
 .clark-calculator-header {
@@ -408,9 +313,6 @@ body {
     margin-bottom: 24px;
 }
 
-/* ----------------------------------------------------------------
-   CALCULADORA — toggle, campo principal, avançado e resposta
-   ---------------------------------------------------------------- */
 .clark-calculator-toggle {
     display: inline-flex;
     gap: 0;
@@ -666,9 +568,6 @@ body {
 .clark-calculator-result-value.up { color: var(--up); }
 .clark-calculator-result-value.down { color: var(--down); }
 
-/* ----------------------------------------------------------------
-   RESPONSIVE + MOTION + TEMA CLARO
-   ---------------------------------------------------------------- */
 @media (max-width: 900px) {
     .clark-calculator-inputs {
         grid-template-columns: repeat(2, 1fr);
@@ -703,22 +602,21 @@ body {
         flex-direction: column;
         align-items: stretch;
     }
-    .clark-ops-table {
-        display: block;
-        overflow-x: auto;
-        white-space: nowrap;
-    }
 }
 
-/* Respeita quem pediu menos movimento (nota Seção 2) */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
-        animation: none !important;
-        transition: none !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+    .clark-summary-card,
+    .clark-capital,
+    .clark-calculator {
+        opacity: 1 !important;
     }
 }
 
-/* Tema claro: segue o sistema (nota Seção 2) — unificado com dashboard */
 @media (prefers-color-scheme: light) {
     :root {
         --bg: #f6f7f9;
@@ -738,7 +636,11 @@ body {
     }
 }
 
-/* Loading state (cards only) */
+@keyframes clark-fade-up {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
 .clark-summary-card.is-loading,
 .clark-capital.is-loading { position: relative; overflow: hidden; }
 .clark-summary-card.is-loading .clark-summary-count,

@@ -1,52 +1,24 @@
-/* ============================================
-   DASHBOARD — CLARK
-   Mesma linguagem da landing/login: dark-first
-   (#050505), tokens do projeto, fonte com fallback
-   CJK p/ 丰, verde/vermelho só para estado.
-   Segue REGRAS PÁGINAS HTML CSS.md (Seções 2,3,9,10)
-   e REGRAS PARA CONSTRUIR PÁGINAS PREMIUM (Seções 1,2,4,5,6).
-   Melhorias premium aplicadas em 2026-08:
-   - UI em --sans (Inter); --math só em números/丰
-   - escala de raio intencional (8/12/16px)
-   - elevação no dark: hairline clara + top-highlight
-   - micro-interação dimensional (transform + ease-out)
-   - glow sutil de estado (status dot, barra de objetivo)
-   - atmosfera sutil (glow radial no topo do main)
-   ============================================ */
-
-/* --------------------------------------------
-   1. TOKENS (compartilhados com landing/login)
-   -------------------------------------------- */
 :root {
-    --bg: #050505;
-    --surface: #0c0c0c;
-    --surface-2: #141414;
-    --border: #1f1f1f;
-    --text: #e8eaed;
-    --muted: #9aa0a8;
-    --dim: #828a94;
-    --accent: #f5f7fa;
-    --up: #34c07c;          /* verde = lucro positivo / resultado que entrou */
-    --down: #e05252;        /* vermelho = erro/estado negativo */
-    --warn: #d8b43a;       /* amarelo = operação de venda */
-    --sidebar: #0a0a0a;
-    --sidebar-hover: #111111;
-    --mono: "JetBrains Mono", "SF Mono", Consolas, monospace;
-    --sans: "Inter", -apple-system, "Segoe UI", sans-serif;
-    --math: math, "Microsoft YaHei", "Noto Sans SC", sans-serif; /* + fallback CJK p/ 丰 */
-
-    /* Raio intencional (note Seção 5/13): 3 passos, sem meio-termo genérico */
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
-    /* Hairlines p/ dark: elevação por contraste claro, não sombra escura (note Seção 5) */
-    --hairline: rgba(255, 255, 255, .07);
-    --hairline-strong: rgba(255, 255, 255, .14);
+   --bg: #050505;
+   --surface: #0c0c0c;
+   --surface-2: #141414;
+   --border: #1f1f1f;
+   --text: #e8eaed;
+   --muted: #9aa0a8;
+   --dim: #828a94;
+   --accent: #f5f7fa;
+   --up: #34c07c;
+   --down: #e05252;
+   --warn: #d8b43a;
+   --radius-sm: 8px;
+   --radius-md: 12px;
+   --radius-lg: 16px;
+   --hairline: rgba(255, 255, 255, .07);
+   --hairline-strong: rgba(255, 255, 255, .14);
+   --sans: "Inter", -apple-system, "Segoe UI", sans-serif;
+   --math: math, "Microsoft YaHei", "Noto Sans SC", sans-serif;
 }
 
-/* --------------------------------------------
-   2. BASE
-   -------------------------------------------- */
 body {
     background: var(--bg);
     margin: 0;
@@ -54,7 +26,6 @@ body {
 }
 
 .clark-app {
-    /* MUDANÇA premium: UI em --sans (Inter); números usam --math via seletores abaixo */
     color: var(--text);
     background: var(--bg);
     display: flex;
@@ -72,7 +43,6 @@ body {
     font: inherit;
 }
 
-/* Acessibilidade: foco de teclado visível (nota Seção 3) */
 .clark-app a:focus-visible,
 .clark-app button:focus-visible,
 .clark-app .clark-nav-item:focus-visible,
@@ -82,9 +52,6 @@ body {
     border-radius: 6px;
 }
 
-/* --------------------------------------------
-   7. MAIN CONTENT
-   -------------------------------------------- */
 .container_header {
     display: flex;
     justify-content: flex-end;
@@ -101,19 +68,18 @@ body {
 }
 
 .clark-brand__mark {
-    color: var(--up); /* 丰 em verde = marca do Clark (padrão de payment.html) */
+    color: var(--up);
 }
 
 .clark-main {
     flex: 1;
-    padding: 32px 40px; /* MUDANÇA: 20->32 p/ respirar (note Seção 2) */
+    padding: 32px 40px;
     max-width: 1100px;
     margin-left: 25%;
     margin-right: auto;
     position: relative;
 }
 
-/* MUDANÇA: atmosfera sutil (glow verde-claro no topo) — note Seção 5/12 */
 .clark-main::before {
     content: "";
     position: absolute;
@@ -128,43 +94,36 @@ body {
     z-index: 1;
 }
 
-/* Resultado acumulado = lucro, verde (estado positivo) */
 #resultado_acumulado {
     color: var(--up);
-    font-family: var(--math); /* MUDANÇA: número em --math */
+    font-family: var(--math);
 }
 
-/* --------------------------------------------
-   8. HERO METRICS
-   -------------------------------------------- */
 .clark-hero {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
-    margin-bottom: 32px; /* MUDANÇA: 20->32 */
+    margin-bottom: 32px;
 }
 
 .clark-hero-card {
-    padding: 24px; /* MUDANÇA: 22->24 (grade 8pt) */
-    border-radius: var(--radius-lg); /* MUDANÇA: 14->16 */
-    border: 1px solid var(--hairline); /* MUDANÇA: hairline clara */
+    padding: 24px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--hairline);
     background: var(--surface);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03); /* MUDANÇA: top-highlight (elevação no dark) */
-    /* MUDANÇA: hover dimensional */
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03);
     transition: transform .2s ease-out, border-color .15s ease, box-shadow .2s ease-out;
 }
-
 
 .clark-hero-label {
     font-size: 13px;
     color: var(--muted);
     margin-bottom: 10px;
     text-transform: uppercase;
-    letter-spacing: .1em; /* MUDANÇA: .08->.1 */
+    letter-spacing: .1em;
 }
 
 .clark-hero-value {
-    /* MUDANÇA: fluído + maior contraste de tamanho (note Seção 1) */
     font-family: var(--math);
     font-size: clamp(2.25rem, 4vw, 3.25rem);
     font-weight: 600;
@@ -175,7 +134,7 @@ body {
 }
 
 .clark-hero-sub {
-    font-family: var(--math); /* MUDANÇA: número em --math */
+    font-family: var(--math);
     font-size: 15px;
     margin-top: 8px;
     font-weight: 500;
@@ -185,17 +144,14 @@ body {
 .clark-positive { color: var(--up); }
 .clark-negative { color: var(--down); }
 
-/* --------------------------------------------
-   9. PERIOD TABS
-   -------------------------------------------- */
 .container_periodo {
     display: flex;
-    gap: 8px; /* MUDANÇA: 4->8 (grade 8pt) */
-    margin-bottom: 24px; /* MUDANÇA: 16->24 */
+    gap: 8px;
+    margin-bottom: 24px;
 }
 
 .clark-tab {
-    padding: 9px 18px; /* MUDANÇA: 8/16 -> 9/18 (8pt) */
+    padding: 9px 18px;
     font-size: 13px;
     font-weight: 500;
     border-radius: var(--radius-sm);
@@ -203,7 +159,6 @@ body {
     background: var(--surface);
     color: var(--muted);
     cursor: pointer;
-    /* MUDANÇA: transição + ease-out + hover dimensional */
     transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .2s ease-out;
 }
 
@@ -220,17 +175,13 @@ body {
     font-weight: 600;
 }
 
-/* --------------------------------------------
-   10. GOAL PROGRESS (substitui o chart)
-   -------------------------------------------- */
 .clark-goal {
-    border: 1px solid var(--hairline); /* MUDANÇA: hairline clara */
-    border-radius: var(--radius-lg); /* MUDANÇA: 14->16 */
-    padding: 24px; /* MUDANÇA: 20->24 */
-    margin-bottom: 32px; /* MUDANÇA: 20->32 */
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 32px;
     background: var(--surface);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03); /* MUDANÇA: top-highlight */
-    /* MUDANÇA: hover dimensional (alinhado aos demais cards) */
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03);
     transition: transform .2s ease-out, border-color .15s ease, box-shadow .2s ease-out;
     opacity: 0;
     animation: clark-fade-up 0.6s ease-out forwards;
@@ -254,7 +205,7 @@ body {
     font-size: 13px;
     color: var(--muted);
     font-weight: 600;
-    letter-spacing: .1em; /* MUDANÇA: .08->.1 */
+    letter-spacing: .1em;
     text-transform: uppercase;
 }
 
@@ -268,7 +219,6 @@ body {
     padding: 6px 12px;
     border-radius: var(--radius-sm);
     cursor: pointer;
-    /* MUDANÇA: transição + ease-out + hover dimensional */
     transition: color .15s ease, border-color .15s ease, transform .2s ease-out;
 }
 
@@ -279,7 +229,7 @@ body {
 }
 
 .clark-goal-target {
-    font-family: var(--math); /* MUDANÇA: número em --math */
+    font-family: var(--math);
     font-size: 28px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -287,7 +237,7 @@ body {
 }
 
 .clark-goal-current {
-    font-family: var(--math); /* MUDANÇA: número em --math */
+    font-family: var(--math);
     font-size: 20px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -314,14 +264,13 @@ body {
 .clark-goal-fill {
     height: 100%;
     border-radius: 999px;
-    /* MUDANÇA: gradiente sutil de estado + glow de progresso (note Seção 5) */
     background: linear-gradient(90deg, var(--up), #5fe0a3);
     box-shadow: 0 0 12px rgba(52, 192, 124, .35);
     transition: width 0.4s ease-out;
 }
 
 .clark-goal-remaining {
-    font-family: var(--math); /* MUDANÇA: número em --math */
+    font-family: var(--math);
     font-size: 14px;
     font-weight: 500;
     color: var(--dim);
@@ -335,9 +284,6 @@ body {
     font-variant-numeric: tabular-nums;
 }
 
-/* --------------------------------------------
-   11. STATS ROW
-   -------------------------------------------- */
 .clark-stats {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -380,7 +326,6 @@ body {
     color: var(--text);
 }
 
-/* USD secundário — mesma cara do .clark-hero-sub (sats em cima, USD muted) */
 .clark-stat-sub {
     font-family: var(--math);
     font-size: 14px;
@@ -390,9 +335,6 @@ body {
     font-variant-numeric: tabular-nums;
 }
 
-/* --------------------------------------------
-   12. SECTION TITLES
-   -------------------------------------------- */
 .clark-section-title {
     font-size: 14px;
     font-weight: 600;
@@ -404,12 +346,9 @@ body {
     animation-delay: .6s;
 }
 
-/* --------------------------------------------
-   13. OPERATIONS TIMELINE — LINHA ÚNICA, MESMA FILEIRA
-   -------------------------------------------- */
 .clark-ops {
-    border: 1px solid var(--hairline); /* MUDANÇA: hairline clara */
-    border-radius: var(--radius-lg); /* MUDANÇA: 14->16 */
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
     overflow: hidden;
     background: var(--surface);
     opacity: 0;
@@ -422,7 +361,7 @@ body {
     grid-template-columns: 28px 1fr auto auto;
     align-items: center;
     gap: 14px;
-    padding: 14px 20px; /* MUDANÇA: 12/18 -> 14/20 */
+    padding: 14px 20px;
     border-bottom: 1px solid var(--border);
     font-size: 14px;
     color: var(--text);
@@ -453,7 +392,6 @@ body {
     fill: none;
 }
 
-/* Compra = verde (lucro que entra); Venda = amarelo */
 .clark-op-icon.buy {
     background: rgba(52, 192, 124, 0.12);
     color: var(--up);
@@ -480,7 +418,7 @@ body {
 
 .clark-op-time {
     color: var(--dim);
-    font-family: var(--math); /* MUDANÇA: número em --math */
+    font-family: var(--math);
     font-size: 12px;
     font-variant-numeric: tabular-nums;
 }
@@ -488,26 +426,15 @@ body {
 .clark-op-result {
     text-align: right;
     font-weight: 600;
-    font-family: var(--math); /* MUDANÇA: número em --math */
+    font-family: var(--math);
     font-variant-numeric: tabular-nums;
     font-size: 14px;
     min-width: 120px;
 }
 
-/* Verde para lucro que entrou, vermelho para prejuízo */
 .clark-op-result.clark-positive { color: var(--up); }
 .clark-op-result.clark-negative { color: var(--down); }
 
-.clark-op-empty {
-    padding: 28px 16px;
-    text-align: center;
-    color: var(--dim);
-    font-size: 13px;
-}
-
-/* --------------------------------------------
-   14. MODAL (INVOICE + GOAL)
-   -------------------------------------------- */
 .clark-modal {
     display: none;
     position: fixed;
@@ -570,53 +497,6 @@ body {
     border-color: var(--up);
 }
 
-.clark-modal-highlight {
-    color: var(--warn);
-    font-family: var(--math);
-    font-size: 16px;
-    font-weight: 500;
-    margin: 0 0 12px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.clark-modal-id,
-.clark-modal-hash {
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--dim);
-    word-break: break-all;
-    margin: 0 0 8px;
-}
-
-.clark-modal-id {
-    color: var(--muted);
-    font-weight: 600;
-}
-
-.clark-modal-features {
-    display: flex;
-    gap: 16px;
-    margin: 16px 0;
-}
-
-.clark-modal-features span {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    color: var(--muted);
-}
-
-.clark-modal-expiry {
-    color: var(--down);
-    font-size: 13px;
-    font-weight: 600;
-    text-align: right;
-    margin-top: 8px;
-}
-
 .clark-modal-error {
     color: var(--down);
     font-size: 13px;
@@ -629,9 +509,6 @@ body {
     margin-top: 20px;
 }
 
-/* --------------------------------------------
-   15. BOTÕES (clark-btn / clark-btn-ghost)
-   -------------------------------------------- */
 .clark-btn {
     display: inline-flex;
     align-items: center;
@@ -663,9 +540,6 @@ body {
     border-color: var(--dim);
 }
 
-/* --------------------------------------------
-   16. RESPONSIVE + MOTION + TEMA CLARO
-   -------------------------------------------- */
 @media (max-width: 768px) {
     .clark-app { flex-direction: column; }
     .clark-main { padding: 20px; margin-left: 0; max-width: 100%; }
@@ -684,8 +558,6 @@ body {
     .clark-tab { flex: 1; text-align: center; }
 }
 
-/* --------------------------------------------
-   -------------------------------------------- */
 @keyframes clark-fade-up {
     from {
         opacity: 0;
@@ -731,7 +603,6 @@ body {
 .clark-stat:nth-child(3) { animation-delay: .6s; }
 .clark-stat:nth-child(4) { animation-delay: .7s; }
 
-/* Hover profundo nos hero cards */
 .clark-hero-card:hover {
     transform: translateY(-4px);
     border-color: rgba(52, 192, 124, .25);
@@ -742,17 +613,14 @@ body {
     transform: translateY(-1px);
 }
 
-/* Active state nos stats */
 .clark-stat:active {
     transform: translateY(-1px);
 }
 
-/* Active state nas tabs */
 .clark-tab:active {
     transform: translateY(0px);
 }
 
-/* Active state nos botões */
 .clark-btn:active {
     transform: translateY(0px);
 }
@@ -761,7 +629,6 @@ body {
     transform: translateY(0px);
 }
 
-/* Respeita quem pediu menos movimento (nota Seção 2) */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -776,7 +643,6 @@ body {
     }
 }
 
-/* Tema claro: segue o sistema (nota Seção 2) */
 @media (prefers-color-scheme: light) {
     :root {
         --bg: #f6f7f9;
@@ -789,15 +655,11 @@ body {
         --accent: #0a0b0d;
         --up: #1f9e63;
         --down: #c23b3b;
-        --sidebar: #eceef1;
-        --sidebar-hover: #e1e4e8;
-        /* No tema claro as hairlines viram bordas sólidas suaves */
         --hairline: #d8dce1;
         --hairline-strong: #b9bfc6;
     }
 }
 
-/* Loading state */
 .is-loading { position: relative; overflow: hidden; }
 .is-loading .clark-hero-value,
 .is-loading .clark-hero-sub,

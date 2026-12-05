@@ -29,7 +29,6 @@ body {
     font-family: inherit;
 }
 
-
 .clark-app {
     font-family: var(--math);
     color: var(--text);
@@ -45,9 +44,6 @@ body {
     border: 1px solid var(--border);
     font-family: inherit;
 }
-
-
-
 
 .clark-header {
     display: flex;

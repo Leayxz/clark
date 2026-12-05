@@ -1,4 +1,10 @@
-interface OverviewProtocol {
+interface OperationRecord {
+    tipo: string;
+    profit: number | null;
+    closed_at: string | null;
+}
+
+interface OverviewData {
     btc_usd_price: number;
     total_patrimony: number;
     total_margin_exposed: number;
@@ -6,214 +12,425 @@ interface OverviewProtocol {
     goal_target: number;
     all_time_profit: number;
     last_month_profit: number;
-    last_operations: any;
+    last_operations: OperationRecord[];
 }
 
-
-interface OverviewPeriodProtocol {
+interface PeriodOverviewData {
     btc_usd_price: number;
     total_profit: number;
     total_operations: number;
     total_fees: number;
 }
 
+type PeriodType = "today" | "month" | "all_time";
 
 class Dashboard {
 
-    constructor() { this.get_data(); this.start_listener(); }
-
-    async get_data() {
-        await Promise.all([ this.get_overview_data(), this.get_overview_period("today")])
+    constructor() {
+        this.loadInitialData();
+        this.startListening();
     }
 
-    start_listener() {
-        document.getElementById("info_today")?.addEventListener("click", () => { this.get_overview_period("today"); })
-        document.getElementById("info_month")?.addEventListener("click", () => { this.get_overview_period("month"); })
-        document.getElementById("info_all_period")?.addEventListener("click", () => { this.get_overview_period("all_period"); })
+    async loadInitialData(): Promise<void> {
+        await Promise.all([
+            this.loadDashboardOverview(),
+            this.loadPeriodOverview("today"),
+        ]);
     }
 
-    async get_overview_period(period: "today" | "month" | "all_period") {
+    startListening(): void {
+        document.getElementById("info_today")?.addEventListener("click", () => {
+            this.loadPeriodOverview("today");
+        });
+        document.getElementById("info_month")?.addEventListener("click", () => {
+            this.loadPeriodOverview("month");
+        });
+        document.getElementById("info_all_time")?.addEventListener("click", () => {
+            this.loadPeriodOverview("all_time");
+        });
+    }
 
-        const response = await fetch(`/api/v1/dashboard/period?period=${period}`, {method: "GET", credentials: "include"});
-        if (response.status === 401) { window.location.href = "/"; return; }
+    async loadPeriodOverview(period: PeriodType): Promise<void> {
+        try {
+            const response = await fetch(
+                `/api/v1/dashboard/period?period=${period}`,
+                { method: "GET", credentials: "include" }
+            );
+            if (response.status === 401) {
+                this.redirectToLogin();
+                return;
+            }
 
-        const data: OverviewPeriodProtocol = await response.json();
+            const data: PeriodOverviewData = await response.json();
+            this.renderPeriodOverview(data, period);
+        } catch {
+            this.showNotAvailable();
+        } finally {
+            this.removeLoadingState();
+        }
+    }
+
+    async loadDashboardOverview(): Promise<void> {
+        try {
+            const response = await fetch("/api/v1/dashboard", {
+                method: "GET",
+                credentials: "include",
+            });
+            if (response.status === 401) {
+                this.redirectToLogin();
+                return;
+            }
+
+            const data: OverviewData = await response.json();
+            this.renderDashboardOverview(data);
+        } catch {
+            this.showNotAvailable();
+        } finally {
+            this.removeLoadingState();
+        }
+    }
+
+    private redirectToLogin(): void {
+        window.location.href = "/";
+    }
+
+    private removeLoadingState(): void {
+        document.querySelectorAll(".is-loading").forEach((element) => {
+            element.classList.remove("is-loading");
+        });
+    }
+
+    private showNotAvailable(): void {
+        this.setAllOverviewFieldsToNotAvailable();
+        this.resetGoalProgressBar();
+    }
+
+    private setAllOverviewFieldsToNotAvailable(): void {
+        const fieldIds = [
+            "total_patrimony", "usd_patrimony",
+            "resultado_acumulado", "resultado_acumulado_usd",
+            "goal_target", "current_goal_state", "goal_remaining",
+            "total_operations", "open_orders", "total_fees", "total_fees_usd",
+            "total_margin_used", "total_margin_used_usd",
+        ];
+        fieldIds.forEach((fieldId) => {
+            const element = document.getElementById(fieldId);
+            if (element) {
+                element.textContent = "N/A";
+            }
+        });
+    }
+
+    private resetGoalProgressBar(): void {
+        const bar = document.getElementById("goal_progress_bar");
+        if (bar) {
+            bar.style.width = "0%";
+        }
+    }
+
+    private renderPeriodOverview(data: PeriodOverviewData, period: PeriodType): void {
+        this.renderPeriodOverviewButtons(period);
+        this.renderPeriodOverviewValues(data);
+    }
+
+    private renderPeriodOverviewButtons(period: PeriodType): void {
+        this.setButtonActive("info_today", period === "today");
+        this.setButtonActive("info_month", period === "month");
+        this.setButtonActive("info_all_time", period === "all_time");
+    }
+
+    private renderPeriodOverviewValues(data: PeriodOverviewData): void {
+        this.setFieldText("total_operations", String(data.total_operations));
+        this.setFieldText("total_fees", `丰 ${data.total_fees}`);
+        this.setFieldText("total_fees_usd", this.formatUsdFromSatoshis(data.total_fees, data.btc_usd_price));
+        this.setFieldText("resultado_acumulado_usd", this.formatUsdFromSatoshis(data.total_profit, data.btc_usd_price));
+        this.setFieldText("resultado_acumulado", this.formatProfitSats(data.total_profit));
+    }
+
+    private setButtonActive(elementId: string, isActive: boolean): void {
+        const element = document.getElementById(elementId);
+        if (element) {
+            element.classList.toggle("active", isActive);
+        }
+    }
+
+    private setFieldText(elementId: string, text: string): void {
+        const element = document.getElementById(elementId);
+        if (element) {
+            element.textContent = text;
+        }
+    }
+
+    private formatProfitSats(profit: number): string {
+        if (profit) {
+            return this.formatNumberWithSatsSuffix(profit);
+        }
+        return `丰 ${profit.toFixed(5)}`;
+    }
+
+    private formatNumberWithSatsSuffix(value: number): string {
         const format = new Intl.NumberFormat("en-US", { maximumFractionDigits: 8 });
-
-        //
-        document.getElementById("info_today")?.classList.toggle("active", period === "today");
-        document.getElementById("info_month")?.classList.toggle("active", period === "month");
-        document.getElementById("info_all_period")?.classList.toggle("active", period === "all_period");
-
-        //
-        document.getElementById("total_operations")!.textContent = `${data.total_operations}`;
-        document.getElementById("total_fees")!.textContent = `丰 ${data.total_fees}`;
-        document.getElementById("total_fees_usd")!.textContent = `$${((data.total_fees / 100_000_000) * data.btc_usd_price).toFixed(2)}`;
-
-
-        //
-        document.getElementById("resultado_acumulado_usd")!.textContent = `$${((data.total_profit / 100_000_000) * data.btc_usd_price).toFixed(2)}`
-
-        data.total_profit
-            ? document.getElementById("resultado_acumulado")!.textContent = `丰 ${format.format(data.total_profit)} Sats`
-            : document.getElementById("resultado_acumulado")!.textContent = `丰 ${data.total_profit.toFixed(5)}`;
+        return `丰 ${format.format(value)} Sats`;
     }
 
+    private formatUsdFromSatoshis(satoshis: number, btcPrice: number): string {
+        const usd = (satoshis / 100_000_000) * btcPrice;
+        return `$${usd.toFixed(2)}`;
+    }
 
+    private renderDashboardOverview(data: OverviewData): void {
+        this.renderPatrimony(data);
+        this.renderMarginExposed(data);
+        this.renderOpenOrders(data);
+        this.renderGoal(data);
+        this.renderOperationsList(data);
+    }
 
-    
+    private renderPatrimony(data: OverviewData): void {
+        this.setFieldText("total_patrimony", `丰 ${data.total_patrimony} Sats`);
+        this.setFieldText("usd_patrimony", this.formatUsdFromSatoshis(data.total_patrimony, data.btc_usd_price));
+    }
 
+    private renderMarginExposed(data: OverviewData): void {
+        this.setFieldText("total_margin_used", `丰 ${data.total_margin_exposed}`);
+        this.setFieldText("total_margin_used_usd", this.formatUsdFromSatoshis(data.total_margin_exposed, data.btc_usd_price));
+    }
 
-    async get_overview_data() {
+    private renderOpenOrders(data: OverviewData): void {
+        this.setFieldText("open_orders", String(data.open_orders));
+    }
 
-        const response = await fetch(`/api/v1/dashboard`, {method: "GET", credentials: "include"});
-        if (response.status === 401) { window.location.href = "/"; return; }
+    private renderGoal(data: OverviewData): void {
+        this.renderGoalTargetAndState(data);
+        this.renderGoalProgress(data);
+    }
 
-        const data: OverviewProtocol = await response.json();
+    private renderGoalTargetAndState(data: OverviewData): void {
+        this.setFieldText("goal_target", `${this.formatSatoshis(data.goal_target)} Sats`);
+        this.setFieldText("current_goal_state", `+${data.all_time_profit} Sats`);
+    }
 
+    private renderGoalProgress(data: OverviewData): void {
+        const progressPercent = Math.max((data.all_time_profit / data.goal_target) * 100, 0);
+        this.setFieldText("goal_progress_bar", `${progressPercent}%`);
+        this.setFieldText("goal_remaining", `· ${Math.abs(data.all_time_profit - data.goal_target)} sats restantes`);
+    }
 
-
-
-        // ---------------------------------------------- Main ---------------------------------------------- //
-
-
-
-
-
-        // ---------------------------------------------- Main ---------------------------------------------- //
-        
-        document.getElementById("total_patrimony")!.textContent = `丰 ${data.total_patrimony} Sats`
-        document.getElementById("usd_patrimony")!.textContent = `$${((data.total_patrimony / 100_000_000) * data.btc_usd_price).toFixed(2)}`
-        
-        document.getElementById("total_margin_used")!.textContent = `丰 ${data.total_margin_exposed}`;
-        document.getElementById("total_margin_used_usd")!.textContent = `$${((data.total_margin_exposed / 100_000_000) * data.btc_usd_price).toFixed(2)}`;
-
-        document.getElementById("open_orders")!.textContent = `${data.open_orders}`;
-
-
-
-
-
-
-        // ----------------------------------------- Goal Progress ----------------------------------------- //
-
+    private formatSatoshis(value: number): string {
         const format = new Intl.NumberFormat("en-US", { maximumFractionDigits: 8 });
-        document.getElementById("goal_target")!.textContent = `${format.format(data.goal_target)} Sats`;
-        document.getElementById("current_goal_state")!.textContent = `+${data.all_time_profit} Sats`;
-        document.getElementById("goal_progress_bar")!.style.width = `${Math.max((data.all_time_profit / data.goal_target) * 100, 0)}%`
-        document.getElementById("goal_remaining")!.textContent = `· ${Math.abs(data.all_time_profit - data.goal_target)} sats restantes`;
+        return format.format(value);
+    }
 
+    private renderOperationsList(data: OverviewData): void {
+        const container = this.getOperationsContainer();
+        const template = this.getOperationTemplate();
+        if (!container || !template) return;
 
+        container.replaceChildren();
 
-        // ----------------------------------------- Latest Operations ----------------------------------------- //
-        const opsContainer = document.getElementById("last_operations")!;
-        const opTpl = document.getElementById("op-template") as HTMLTemplateElement;
-        opsContainer.replaceChildren();
+        for (const operation of data.last_operations) {
+            const row = this.createOperationRow(operation, template);
+            container.appendChild(row);
+        }
+    }
 
-        for (const value of data.last_operations) {
-            const isBuy = String(value.tipo).toUpperCase().includes("COMPRA");
-            const side = isBuy ? "buy" : "sell";
-            const profit = value.profit ?? 0;
+    private getOperationsContainer(): HTMLElement | null {
+        return document.getElementById("last_operations");
+    }
 
-            const node = opTpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
-            const el = {
-                icon:   node.querySelector(".clark-op-icon")!,
-                type:   node.querySelector(".clark-op-type")!,
-                time:   node.querySelector(".clark-op-time")!,
-                result: node.querySelector(".clark-op-result")!,
-            };
+    private getOperationTemplate(): HTMLTemplateElement | null {
+        const element = document.getElementById("op-template");
+        if (!(element instanceof HTMLTemplateElement)) return null;
+        return element;
+    }
 
-            el.icon.classList.add(side);
-            el.type.classList.add(side);
+    private createOperationRow(operation: OperationRecord, template: HTMLTemplateElement): HTMLElement {
+        const row = template.content.firstElementChild;
+        if (!(row instanceof HTMLElement)) {
+            throw new Error("Operation template row is not an HTMLElement");
+        }
+        return this.cloneAndFillRow(row, operation);
+    }
 
-            el.type.textContent   = isBuy ? "Compra" : "Venda";
-            el.time.textContent   = value.closed_at ?? "";
+    private cloneAndFillRow(row: HTMLElement, operation: OperationRecord): HTMLElement {
+        const clone = row.cloneNode(true);
+        if (!(clone instanceof HTMLElement)) {
+            throw new Error("Cloned row is not an HTMLElement");
+        }
+        this.fillOperationRow(clone, operation);
+        return clone;
+    }
 
-            el.result.textContent = profit >= 0 ? `+ ${profit} Sats` : `− ${Math.abs(profit)}`;
-            el.result.classList.add(profit >= 0 ? "clark-positive" : "clark-negative");
+    private fillOperationRow(row: HTMLElement, operation: OperationRecord): void {
+        const side = this.determineOperationSide(operation);
+        const icon = row.querySelector(".clark-op-icon");
+        const type = row.querySelector(".clark-op-type");
+        const time = row.querySelector(".clark-op-time");
+        const result = row.querySelector(".clark-op-result");
+        if (!icon || !type || !time || !result) {
+            throw new Error("Operation row is missing required child elements");
+        }
+        const operationSide = side as "buy" | "sell";
+        icon.classList.add(operationSide);
+        type.classList.add(operationSide);
+        type.textContent = this.isBuyOperation(operation) ? "Compra" : "Venda";
+        time.textContent = operation.closed_at ?? "";
+        this.setResultText(result, operation.profit);
+    }
 
-            opsContainer.appendChild(node);
+    private determineOperationSide(operation: OperationRecord): "buy" | "sell" {
+        return this.isBuyOperation(operation) ? "buy" : "sell";
+    }
+
+    private isBuyOperation(operation: OperationRecord): boolean {
+        return String(operation.tipo).toUpperCase().includes("COMPRA");
+    }
+
+    private setResultText(result: Element, profit: number | null): void {
+        const value = profit ?? 0;
+        const isPositive = value >= 0;
+        result.textContent = isPositive
+            ? `+ ${value} Sats`
+            : `− ${Math.abs(value)}`;
+        if (isPositive) {
+            result.classList.add("clark-positive");
+        } else {
+            result.classList.add("clark-negative");
         }
     }
 }
 
 
 class LogOut {
-
-    constructor() { this.start_listener(); }
-
-    start_listener() {
-        document.getElementById("button_logout")?.addEventListener("click", async () => { this.logout_user(); });
+    constructor() {
+        this.startListening();
     }
 
-    async logout_user() {
-        const csrf = document.querySelector("[name=csrfmiddlewaretoken]") as HTMLInputElement;
-        await fetch("/api/v1/logout", {method: "POST", credentials: "include", headers: {"content-type": "application/json", "x-csrftoken": csrf.value}});
+    startListening(): void {
+        document.getElementById("button_logout")?.addEventListener("click", async () => {
+            await this.logoutUser();
+        });
+    }
+
+    async logoutUser(): Promise<void> {
+        const csrf = this.getCsrfToken();
+        if (!csrf) { return; }
+        await fetch("/api/v1/logout", {method: "POST", credentials: "include", headers: { "content-type": "application/json", "x-csrftoken": csrf.value}});
         window.location.href = "/";
+    }
+
+    private getCsrfToken(): HTMLInputElement | null {
+        return document.querySelector("[name=csrfmiddlewaretoken]") as HTMLInputElement;
     }
 }
 
 
 class GoalModal {
+    constructor(dashboard: Dashboard) {
+        this.dashboard = dashboard;
+        this.startListening();
+    }
 
-    constructor() { this.start_listener(); }
+    private dashboard: Dashboard;
 
-    private open() {
-        const modal = document.getElementById("modal-goal") as HTMLDivElement;
-        const input = document.getElementById("goal-input") as HTMLInputElement;
-        const error = document.getElementById("goal-error") as HTMLParagraphElement;
+    startListening(): void {
+        document.getElementById("change-goal")?.addEventListener("click", () => {
+            this.openModal();
+        });
+        document.getElementById("goal-cancel")?.addEventListener("click", () => {
+            this.closeModal();
+        });
+        document.getElementById("goal-save")?.addEventListener("click", async () => {
+            await this.saveGoal();
+        });
+    }
+
+    private openModal(): void {
+        const modal = this.getGoalModal();
+        const input = this.getGoalInput();
+        const error = this.getGoalError();
+        if (!modal || !input || !error) {
+            return;
+        }
         error.hidden = true;
         input.value = "";
         modal.classList.add("active");
         input.focus();
     }
 
-    private close() {
-        document.getElementById("modal-goal")?.classList.remove("active");
+    private closeModal(): void {
+        const modal = document.getElementById("modal-goal");
+        if (modal) {
+            modal.classList.remove("active");
+        }
     }
 
-    start_listener() {
-        document.getElementById("change-goal")?.addEventListener("click", () => this.open());
+    private async saveGoal(): Promise<void> {
+        const input = this.getGoalInput();
+        const error = this.getGoalError();
+        if (!input || !error) {
+            return;
+        }
+        const value = Number(input.value);
+        if (!this.isValidGoalValue(value)) {
+            error.textContent = "Informe um valor maior que zero.";
+            error.hidden = false;
+            return;
+        }
+        const csrf = this.getCsrfToken();
+        if (!csrf) {
+            error.textContent = "Não foi possível enviar: token de segurança ausente.";
+            error.hidden = false;
+            return;
+        }
+        const response = await fetch("/api/v1/dashboard/goal", {method: "PATCH", credentials: "include", headers: { "content-type": "application/json", "x-csrftoken": csrf.value, }, body: JSON.stringify({ goal_target: value }), });
+        if (response.status === 401) {
+            this.redirectToLogin();
+            return;
+        }
+        if (!response.ok) {
+            await this.handleGoalSaveError(response, error);
+            return;
+        }
+        this.closeModal();
+        await this.dashboard.loadDashboardOverview();
+    }
 
-        document.getElementById("goal-cancel")?.addEventListener("click", () => this.close());
+    private isValidGoalValue(value: number): boolean {
+        return Number.isInteger(value) && value > 0;
+    }
 
-        document.getElementById("goal-save")?.addEventListener("click", async () => {
-            const input = document.getElementById("goal-input") as HTMLInputElement;
-            const error = document.getElementById("goal-error") as HTMLParagraphElement;
-            const value = Number(input.value);
+    private async handleGoalSaveError(response: Response, error: HTMLElement): Promise<void> {
+        const body = await response.json().catch(() => ({}));
+        const message = body && body.error ? String(body.error) : "Não foi possível salvar o objetivo.";
+        error.textContent = message;
+        error.hidden = false;
+    }
 
-            if (!Number.isInteger(value) || value < 1) {
-                error.textContent = "Informe um valor maior que zero.";
-                error.hidden = false;
-                return;
-            }
+    private getCsrfToken(): HTMLInputElement | null {
+        return document.querySelector("[name=csrfmiddlewaretoken]") as HTMLInputElement;
+    }
 
-            const csrf = document.querySelector("[name=csrfmiddlewaretoken]") as HTMLInputElement | null;
-            if (!csrf) {
-                error.textContent = "Não foi possível enviar: token de segurança ausente.";
-                error.hidden = false;
-                return;
-            }
+    private redirectToLogin(): void {
+        window.location.href = "/";
+    }
 
-            const response = await fetch("/api/v1/dashboard/goal", { method: "PATCH", credentials: "include", headers: {"content-type": "application/json", "x-csrftoken": csrf.value}, body: JSON.stringify({ goal_target: value }), });
+    private getGoalModal(): HTMLDivElement | null {
+        return document.getElementById("modal-goal") as HTMLDivElement;
+    }
 
-            if (response.status === 401) { window.location.href = "/"; return; }
-            if (!response.ok) {
-                const data = await response.json().catch(() => ({}));
-                error.textContent = (data && data.error) ? String(data.error) : "Não foi possível salvar o objetivo.";
-                error.hidden = false;
-                return;
-            }
+    private getGoalInput(): HTMLInputElement | null {
+        return document.getElementById("goal-input") as HTMLInputElement;
+    }
 
-            this.close();
-            new Dashboard().get_overview_data();
-        });
+    private getGoalError(): HTMLParagraphElement | null {
+        return document.getElementById("goal-error") as HTMLParagraphElement;
     }
 }
 
 
 document.addEventListener("DOMContentLoaded", async () => {
-    new Dashboard();
+    const dashboard = new Dashboard();
     new LogOut();
-    new GoalModal();
+    new GoalModal(dashboard);
 });

@@ -300,31 +300,6 @@ class Dashboard {
     }
 }
 
-
-class LogOut {
-    constructor() {
-        this.startListening();
-    }
-
-    startListening(): void {
-        document.getElementById("button_logout")?.addEventListener("click", async () => {
-            await this.logoutUser();
-        });
-    }
-
-    async logoutUser(): Promise<void> {
-        const csrf = this.getCsrfToken();
-        if (!csrf) { return; }
-        await fetch("/api/v1/logout", {method: "POST", credentials: "include", headers: { "content-type": "application/json", "x-csrftoken": csrf.value}});
-        window.location.href = "/";
-    }
-
-    private getCsrfToken(): HTMLInputElement | null {
-        return document.querySelector("[name=csrfmiddlewaretoken]") as HTMLInputElement;
-    }
-}
-
-
 class GoalModal {
     constructor(dashboard: Dashboard) {
         this.dashboard = dashboard;

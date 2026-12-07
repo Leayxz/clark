@@ -3,7 +3,6 @@ from enum import Enum
 
 
 class PaymentStatus(str, Enum):
-    ACTIVE_PAYMENT_STATUSES = ("PAID", "PROCESSED")
     PENDING = "PENDING"
     PAID = "PAID"
     PROCESSED = "PROCESSED"

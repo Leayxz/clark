@@ -1,18 +1,3 @@
-/* ============================================================
-   CLARK — AFFILIATES → PREMIUM / VENDA CARA v2 (2026-09-11)
-   Design system do Clark: --math p/ UI, --mono p/ inputs,
-   raio intencional 8/12/16px, hairlines, elevação no dark,
-   hover dimensional, glow de estado, tema claro.
-
-   Segue:
-   - Design.md §1.12 (AI tells / anti-slop)
-   - Design.md §1.18-1.24 (premium typography, whitespace, profundidade, hierarquia)
-   - Design.md §1.22 (antipadrões que barateiam)
-   - REGRAS PÁGINAS HTML.md §3 (standalone HTML, copy sem promessa de retorno)
-   - REGRAS PÁGINAS HTML.md §10 (sidebar include)
-   - ClarkAfiliados.md §1-4 (comissão 10/15/25%, cupom ALTIERE)
-   ============================================================ */
-
 :root {
     --bg:            #050505;
     --surface:       #0c0c0c;
@@ -21,14 +6,12 @@
     --text:          #e8eaed;
     --muted:         #9aa0a8;
     --dim:           #828a94;
-    --up:            #34c07c;           /* verde = estado positivo / confiança / 丰 */
-    --down:          #e05252;           /* vermelho = erro / risco */
+    --up:            #34c07c;
+    --down:          #e05252;
     --sidebar:       #0a0a0a;
     --sidebar-hover: #111111;
-    /* Hairlines p/ dark */
     --hairline:      rgba(255, 255, 255, .07);
     --hairline-strong: rgba(255, 255, 255, .14);
-    /* Fonts */
     --math: math, "Microsoft YaHei", "Noto Sans SC", sans-serif;
     --mono: "JetBrains Mono", "SF Mono", Consolas, monospace;
 }
@@ -44,9 +27,6 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-/* ----------------------------------------------------------------
-   APP SHELL — sidebar fixa (25%), conteúdo compensa com margin-left
-   ---------------------------------------------------------------- */
 .clark-app {
     display: flex;
     font-family: var(--math);
@@ -56,37 +36,32 @@ body {
     min-height: 100vh;
 }
 
-/* ── Section dividers: subtle flow, no boxed bands ── */
-.clark-how,
-.clark-social-proof,
-.clark-commission,
-.clark-product,
-.clark-rules {
+.affiliate-how-it-works,
+.affiliate-proof,
+.affiliate-commission,
+.affiliate-product,
+.affiliate-rules {
     border-bottom: 1px solid var(--hairline);
 }
-.clark-form-section {
+
+.affiliate-signup {
     border-bottom: none;
 }
 
-/* Focus visible — consistente em todo app */
 .clark-app a:focus-visible,
 .clark-app button:focus-visible,
 .clark-app .clark-nav-item:focus-visible,
 .clark-app .clark-footer-link:focus-visible,
-.clark-app .clark-form-input:focus-visible,
-.clark-app .clark-form-label:focus-visible,
-.clark-app .clark-btn-primary:focus-visible,
-.clark-app .clark-form-link:focus-visible,
-.clark-app .clark-form-link-inline:focus-visible,
-.clark-app .clark-error-icon:focus-visible {
+.clark-app .form-field__input:focus-visible,
+.clark-app .form-field__label:focus-visible,
+.clark-app .button.button--primary:focus-visible,
+.clark-app .form-field__link:focus-visible,
+.clark-app .feedback-message__icon:focus-visible {
     outline: 2px solid var(--up);
     outline-offset: 2px;
     border-radius: 6px;
 }
 
-/* ----------------------------------------------------------------
-   MAIN CONTENT — widened 720px → 880px para respiro editorial
-   ---------------------------------------------------------------- */
 .clark-main {
     flex: 1;
     padding: 32px 40px;
@@ -100,7 +75,6 @@ body {
     .clark-main { max-width: 960px; }
 }
 
-/* Atmosfera sutil (glow green claro no topo) — editorial */
 .clark-main::before {
     content: "";
     position: absolute;
@@ -126,16 +100,13 @@ body {
     z-index: 1;
 }
 
-/* ----------------------------------------------------------------
-   BRAND STRIP — top-left, acima do hero
-   ---------------------------------------------------------------- */
-.clark-brand-strip {
+.brand-strip {
     display: flex;
     justify-content: flex-end;
     margin-bottom: 64px;
 }
 
-.clark-brand {
+.brand {
     font-family: var(--math);
     font-size: 50px;
     font-weight: 700;
@@ -143,19 +114,15 @@ body {
     color: var(--text);
 }
 
-.clark-brand__mark {
+.brand__mark {
     color: var(--up);
 }
 
-/* ----------------------------------------------------------------
-   HERO EDITORIAL — esquerda, não centralizado
-   ---------------------------------------------------------------- */
-.clark-page-header {
+.affiliate-hero {
     margin-bottom: 80px;
 }
 
-/* Eyebrow */
-.clark-eyebrow {
+.section-heading__eyebrow {
     font-family: var(--math);
     text-transform: uppercase;
     letter-spacing: .22em;
@@ -165,8 +132,7 @@ body {
     display: flex;
 }
 
-/* Hero title — §1.18: clamp até 4.5rem */
-.clark-hero-title {
+.affiliate-hero__title {
     font-family: var(--math);
     font-size: 48px;
     font-weight: 700;
@@ -176,8 +142,7 @@ body {
     text-wrap: balance;
 }
 
-/* Hero subtitle */
-.clark-hero-sub {
+.affiliate-hero__description {
     font-family: var(--math);
     font-size: 18px;
     font-weight: 400;
@@ -188,8 +153,7 @@ body {
     text-wrap: auto;
 }
 
-/* CTA do hero — grid 8pt, esquerda */
-.clark-hero-cta {
+.affiliate-hero__actions {
     display: flex;
     flex-direction: column;
     gap: 24px;
@@ -198,10 +162,7 @@ body {
     text-align: left;
 }
 
-/* ----------------------------------------------------------------
-   TRUST STRIP — exchange logos + pricing (abaixo do hero)
-   ---------------------------------------------------------------- */
-.clark-trust-strip {
+.affiliate-trust-strip {
     display: flex;
     flex-wrap: wrap;
     gap: 24px;
@@ -212,21 +173,14 @@ body {
     justify-content: center;
 }
 
-.clark-trust-label {
-    font-family: var(--math);
-    font-size: 14px;
-    color: var(--dim);
-    letter-spacing: .08em;
-}
-
-.clark-trust-items {
+.affiliate-trust-strip__items {
     display: flex;
     gap: 24px;
     align-items: center;
     flex-wrap: wrap;
 }
 
-.clark-exchange-logo {
+.exchange-brand {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -235,7 +189,7 @@ body {
     color: var(--dim);
 }
 
-.clark-exchange-logo .clark-exchange-dot {
+.exchange-brand .exchange-brand__dot {
     width: 6px;
     height: 6px;
     border-radius: 50%;
@@ -243,18 +197,15 @@ body {
     box-shadow: 0 0 0 3px rgba(52, 192, 124, .06);
 }
 
-/* ----------------------------------------------------------------
-   SECTION HEADING (reutilizável)
-   ---------------------------------------------------------------- */
-.clark-section-heading {
+.section-heading {
     margin-bottom: 15px;
 }
 
-.clark-section-heading .clark-eyebrow {
+.section-heading .section-heading__eyebrow {
     margin-bottom: 25px;
 }
 
-.clark-section-title {
+.section-heading__title {
     font-family: var(--math);
     font-size: 32px;
     font-weight: 700;
@@ -264,34 +215,28 @@ body {
     text-wrap: balance;
 }
 
-.clark-section-title--large {
-    font-size: 36px;
-}
-
-/* ----------------------------------------------------------------
-   COMO FUNCIONA — editorial 3-step grid
-   ---------------------------------------------------------------- */
-.clark-how {
+.affiliate-how-it-works {
     margin: 5% 0% 5% 0%;
 }
 
-.clark-how-intro {
+.affiliate-how-it-works .section-heading {
     margin-bottom: 48px;
     text-align: center;
 }
 
-.clark-how-title {
-    font-family: var(--math);
+.affiliate-how-it-works .section-heading__eyebrow {
+    margin: 0% 0% 1% 0%;
+}
+
+.affiliate-how-it-works .section-heading__title {
     font-size: 24px;
-    font-weight: 700;
     line-height: 1.05;
     letter-spacing: -.01em;
     margin: 0% 0% 0% 0%;
-    text-wrap: balance;
     display: flex;
 }
 
-.clark-how-subtitle {
+.affiliate-how-it-works__subtitle {
     font-family: var(--math);
     font-size: 16px;
     font-weight: 400;
@@ -303,7 +248,7 @@ body {
     text-wrap: nowrap;
 }
 
-.clark-how-steps {
+.affiliate-steps {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 32px;
@@ -312,14 +257,14 @@ body {
     padding: 0%;
 }
 
-.clark-how-step {
+.affiliate-steps__item {
     display: flex;
     flex-direction: column;
     gap: 16px;
     text-align: center;
 }
 
-.clark-how-num {
+.affiliate-steps__number {
     font-family: var(--math);
     font-size: 28px;
     font-weight: 700;
@@ -336,7 +281,7 @@ body {
     border: 1px solid rgba(52, 192, 124, .15);
 }
 
-.clark-how-step-title {
+.affiliate-steps__title {
     font-family: var(--math);
     font-size: 16px;
     font-weight: 600;
@@ -345,7 +290,7 @@ body {
     margin: 0;
 }
 
-.clark-how-step-desc {
+.affiliate-steps__description {
     font-family: var(--math);
     font-size: 14px;
     font-weight: 400;
@@ -354,41 +299,37 @@ body {
     margin: 0;
 }
 
-/* ----------------------------------------------------------------
-   SOCIAL PROOF — 3-col benefit cards, grounded in ClarkAfiliados §5/§12
-   ---------------------------------------------------------------- */
-.clark-social-proof {
+.affiliate-proof {
     margin: 5% 0% 5% 0%;
 }
 
-/* Proof cards — auto-fit grid, premium editorial */
-.clark-proof-cards {
+.affiliate-proof__cards {
     display: flex;
     gap: 32px;
     max-width: 980px;
     margin: 0% -11% 5% 0%;
 }
 
-.clark-proof-card {
+.proof-card {
     display: flex;
     flex-direction: column;
     gap: 16px;
 }
 
-.clark-proof-icon {
+.proof-card__icon {
     width: 32px;
     height: 32px;
     flex-shrink: 0;
     stroke: var(--up);
 }
 
-.clark-proof-text {
+.proof-card__content {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
-.clark-proof-title {
+.proof-card__title {
     font-family: var(--math);
     font-size: 16px;
     font-weight: 600;
@@ -398,7 +339,7 @@ body {
     text-wrap: balance;
 }
 
-.clark-proof-desc {
+.proof-card__description {
     font-family: var(--math);
     font-size: 14px;
     font-weight: 400;
@@ -408,21 +349,16 @@ body {
     text-wrap: balance;
 }
 
-
-
-/* ----------------------------------------------------------------
-   COMISSÃO — real money first
-   ---------------------------------------------------------------- */
-.clark-commission {
+.affiliate-commission {
     margin-bottom: 5%;
     text-align: center;
 }
 
-.clark-commission-hero {
+.commission-highlight {
     margin-bottom: 50px;
 }
 
-.clark-commission-value {
+.commission-highlight__value {
     font-family: var(--math);
     font-size: 100px;
     font-weight: 700;
@@ -436,13 +372,13 @@ body {
     gap: 1%;
 }
 
-.clark-commission-unit {
+.commission-highlight__unit {
     font-size: 16px;
     font-weight: 400;
     color: var(--muted);
 }
 
-.clark-commission-label {
+.commission-highlight__description {
     font-family: var(--math);
     font-size: 14px;
     font-weight: 400;
@@ -451,16 +387,13 @@ body {
     text-wrap: balance;
 }
 
-.clark-commission-sub {
-    font-family: var(--math);
-    font-size: 18px;
-    color: var(--dim);
-    margin-top: -3%;
-    font-style: italic;
+.commission-highlight__note {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--muted);
 }
 
-/* Tier table — elevada */
-.clark-tier-table-wrapper {
+.commission-table {
     overflow-x: auto;
     scrollbar-width: thin;
     scrollbar-color: rgba(52, 192, 124, .3) transparent;
@@ -472,21 +405,21 @@ body {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03);
 }
 
-.clark-tier-table-wrapper::-webkit-scrollbar {
+.commission-table::-webkit-scrollbar {
     height: 6px;
 }
 
-.clark-tier-table-wrapper::-webkit-scrollbar-track {
+.commission-table::-webkit-scrollbar-track {
     background: var(--border);
     border-radius: 3px;
 }
 
-.clark-tier-table-wrapper::-webkit-scrollbar-thumb {
+.commission-table::-webkit-scrollbar-thumb {
     background: rgba(52, 192, 124, .3);
     border-radius: 3px;
 }
 
-.clark-tier-table {
+.commission-table__table {
     width: 100%;
     border-collapse: collapse;
     font-family: var(--math);
@@ -496,43 +429,40 @@ body {
     margin: 0 auto;
 }
 
-.clark-tier-table th,
-.clark-tier-table td {
+.commission-table__table th,
+.commission-table__table td {
     padding: 16px 24px;
     text-align: center;
     border-bottom: 1px solid var(--hairline);
 }
 
-.clark-tier-table thead th {
+.commission-table__table thead th {
     font-weight: 600;
     color: var(--muted);
     text-transform: uppercase;
     font-size: 12px;
 }
 
-.clark-tier-table tbody tr:last-of-type td {
+.commission-table__table tbody tr:last-of-type td {
     border-bottom: none;
 }
 
-.clark-tier-table tbody tr:hover {
+.commission-table__table tbody tr:hover {
     background: rgba(52, 192, 124, .06);
 }
 
-.clark-tier-table .clark-tier-highlight {
+.commission-table__table .commission-table__row--highlighted {
     background: linear-gradient(180deg, rgba(52, 192, 124, .08) 0%, rgba(52, 192, 124, .03) 100%);
     border: 1px solid rgba(52, 192, 124, .12);
     font-weight: 600;
 }
 
-/* ----------------------------------------------------------------
-   PRODUTO (3 pilares) — editorial asymmetric
-   ---------------------------------------------------------------- */
-.clark-product {
+.affiliate-product {
     margin-bottom: 10%;
     background: var(--bg);
 }
 
-.clark-product-desc {
+.affiliate-product__description {
     font-family: var(--math);
     font-size: 18px;
     font-weight: 400;
@@ -541,11 +471,11 @@ body {
     margin: -3% 0% -3% 0%;
 }
 
-.clark-product-showcase {
+.affiliate-product__showcase {
     margin: 48px 0;
 }
 
-.clark-product-image {
+.affiliate-product__image {
     display: block;
     max-width: 100%;
     height: auto;
@@ -554,7 +484,7 @@ body {
     box-shadow: 0 4px 24px rgba(22, 24, 28, .12);
 }
 
-.clark-product-features {
+.product-features {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 32px;
@@ -564,24 +494,24 @@ body {
     padding: 0;
 }
 
-.clark-product-feature {
+.product-features__item {
     display: flex;
     flex-direction: column;
     gap: 16px;
 }
 
-.clark-feature-icon {
+.product-features__icon {
     width: 44px;
     height: 44px;
     flex-shrink: 0;
     stroke: var(--up);
 }
 
-.clark-feature-text {
+.product-features__content {
     flex: 1;
 }
 
-.clark-feature-title {
+.product-features__title {
     font-family: var(--math);
     font-size: 18px;
     font-weight: 600;
@@ -590,7 +520,7 @@ body {
     margin: 0 0 4px 0;
 }
 
-.clark-feature-desc {
+.product-features__description {
     font-family: var(--math);
     font-size: 16px;
     font-weight: 400;
@@ -600,22 +530,19 @@ body {
     text-wrap: balance;
 }
 
-/* ----------------------------------------------------------------
-   REGRAS — icon-based, grouped (sem dots decorativos)
-   ---------------------------------------------------------------- */
-.clark-rules {
+.affiliate-rules {
     margin: -5% 0% 5% 0%;
 }
 
-.clark-rules-group {
+.affiliate-rules__group {
     margin-bottom: 48px;
 }
 
-.clark-rules-group:last-of-type {
+.affiliate-rules__group:last-of-type {
     margin-bottom: 0;
 }
 
-.clark-rules-group-title {
+.affiliate-rules__group-title {
     font-family: var(--math);
     font-size: 18px;
     font-weight: 600;
@@ -624,7 +551,7 @@ body {
     margin: 0 0 24px 0;
 }
 
-.clark-rules-list {
+.affiliate-rules__list {
     padding: 0;
     display: flex;
     flex-direction: column;
@@ -633,7 +560,7 @@ body {
     margin: 0% 0% 0% 0%;
 }
 
-.clark-rule-item {
+.affiliate-rules__item {
     font-family: var(--math);
     font-size: 16px;
     font-weight: 400;
@@ -645,7 +572,7 @@ body {
     padding: 0;
 }
 
-.clark-rule-icon {
+.affiliate-rules__icon {
     width: 20px;
     height: 20px;
     flex-shrink: 0;
@@ -653,7 +580,7 @@ body {
     stroke: var(--up);
 }
 
-.clark-rules-note {
+.affiliate-rules__note {
     font-family: var(--math);
     font-size: 14px;
     font-style: italic;
@@ -664,10 +591,7 @@ body {
     text-wrap: balance;
 }
 
-/* ----------------------------------------------------------------
-   FORM SECTION (elemento focal — último bloco)
-   ---------------------------------------------------------------- */
-.clark-form-section {
+.affiliate-signup {
     background: var(--surface);
     border-radius: 16px;
     padding: 40px;
@@ -675,7 +599,7 @@ body {
     box-shadow: 0 4px 24px rgba(5, 5, 5, .08);
 }
 
-.clark-form-section h2 {
+.affiliate-signup h2 {
     font-family: var(--math);
     font-size: 20px;
     font-weight: 600;
@@ -686,33 +610,32 @@ body {
     text-wrap: balance;
 }
 
-.form_afiliados {
+.affiliate-form {
     margin: 0;
 }
 
-/* Form group + inputs */
-.clark-form-group {
+.form-field {
     margin: 2% 0% 0% 0%;
 }
 
-.clark-form-group:last-of-type {
+.form-field:last-of-type {
     margin-bottom: 0;
 }
 
-.clark-form-group--checkbox {
+.form-field.form-field--checkbox {
     display: flex;
     align-items: flex-start;
     gap: 12px;
     margin: -2% 0% 0% 0%;
 }
 
-.clark-form-group--checkbox label {
+.form-field.form-field--checkbox label {
     flex: 1;
     display: block;
     margin-bottom: 0;
 }
 
-.clark-form-label {
+.form-field__label {
     display: block;
     font-size: 14px;
     font-weight: 500;
@@ -720,14 +643,14 @@ body {
     margin-bottom: 8px;
 }
 
-.clark-form-label--checkbox {
+.form-field__label.form-field__label--checkbox {
     display: inline;
     margin-bottom: 0;
     font-weight: 400;
     color: var(--muted);
 }
 
-.clark-form-hint {
+.form-field__hint {
     display: block;
     font-size: 12px;
     font-weight: 400;
@@ -736,8 +659,7 @@ body {
     margin-top: 4px;
 }
 
-
-.clark-form-input {
+.form-field__input {
     width: 100%;
     background: var(--bg);
     color: var(--text);
@@ -750,46 +672,44 @@ body {
     transition: border-color .15s ease, box-shadow .15s ease;
 }
 
-
-#afiliado_cupom {
+#coupon {
     text-transform: uppercase;
 }
 
-.clark-form-input::placeholder {
+.form-field__input::placeholder {
     color: var(--dim);
     opacity: 1;
 }
 
-.clark-form-input:focus {
+.form-field__input:focus {
     border-color: var(--up);
     box-shadow: 0 0 0 2px rgba(52, 192, 124, .08);
     outline: none;
 }
 
-.clark-form-input::selection {
+.form-field__input::selection {
     background: rgba(255, 255, 255, .12);
     color: var(--text);
 }
 
-.clark-form-input:disabled {
+.form-field__input:disabled {
     opacity: .5;
     cursor: not-allowed;
 }
 
-.clark-form-input:-webkit-autofill {
+.form-field__input:-webkit-autofill {
     -webkit-text-fill-color: var(--text) !important;
     transition: background-color 9999s ease-out 0s;
 }
 
-.clark-form-textarea {
+.form-field__input.form-field__input--textarea {
     resize: vertical;
     min-height: 80px;
     font-family: var(--math);
     line-height: 1.5;
 }
 
-/* Char counter */
-.clark-char-counter {
+.form-field__char-counter {
     display: flex;
     justify-content: flex-end;
     font-family: var(--mono);
@@ -797,18 +717,15 @@ body {
     font-variant-numeric: tabular-nums;
 }
 
-.clark-char-counter--valid {
+.form-field__char-counter--valid {
     color: var(--up);
 }
 
-.clark-char-counter--invalid {
+.form-field__char-counter--invalid {
     color: var(--down);
 }
 
-/* ----------------------------------------------------------------
-   ERROR MESSAGE
-   ---------------------------------------------------------------- */
-.clark-error {
+.feedback-message {
     display: none;
     align-items: center;
     gap: 8px;
@@ -824,29 +741,25 @@ body {
     justify-self: center;
 }
 
-.clark-error.visible {
+.feedback-message--error.visible {
     display: flex;
 }
 
-#affiliate-error.clark-error {
+#affiliate-error.feedback-message--error {
     margin: -3% 0% -3% 0%;
 }
 
-#backend-error.clark-error {
+#backend-error.feedback-message--error {
     margin: 0 0 16px 0;
 }
 
-.clark-error-icon {
+.feedback-message__icon {
     width: 16px;
     height: 16px;
     flex-shrink: 0;
 }
 
-/* Field error — typo fix: clack→clark */
-.clark-field-error {
-    display: none;
-    align-items: center;
-    gap: 8px;
+.feedback-message--error {
     padding: 8px 12px;
     border-radius: 8px;
     background: rgba(224, 82, 82, .08);
@@ -854,56 +767,27 @@ body {
     color: var(--down);
     font-size: 12px;
     margin-top: 8px;
-}
-
-.clark-field-error.visible {
-    display: flex;
-}
-
-.clark-field-error .clark-error-icon {
-    width: 16px;
-    height: 16px;
-    flex-shrink: 0;
-}
-
-/* ----------------------------------------------------------------
-   SUCCESS MESSAGE
-   ---------------------------------------------------------------- */
-.afiliado_salvo {
     display: none;
     align-items: center;
-    justify-content: center;
     gap: 8px;
-    padding: 12px 16px;
-    border-radius: 8px;
-    background: rgba(52, 192, 124, .08);
-    border: 1px solid rgba(52, 192, 124, .15);
-    color: var(--up);
-    font-size: 14px;
-    font-weight: 500;
-    margin-top: 16px;
-    transition: opacity .2s ease;
 }
 
-.afiliado_salvo:not([hidden]) {
+.feedback-message--error.visible {
     display: flex;
 }
 
-.afiliado_salvo .clark-success-icon {
+.feedback-message--error .feedback-message__icon {
     width: 16px;
     height: 16px;
     flex-shrink: 0;
 }
 
-/* ----------------------------------------------------------------
-   FORM ACTIONS + BUTTON
-   ---------------------------------------------------------------- */
-.clark-form-actions {
+.form-field__actions {
     margin-top: 5%;
     text-align: center;
 }
 
-.clark-btn-primary {
+.button.button--primary {
     background: linear-gradient(180deg, var(--up) 0%, #2ba86a 100%);
     color: var(--bg);
     font-size: 20px;
@@ -924,46 +808,45 @@ body {
     padding: 2% 0%;
 }
 
-.clark-btn-primary:hover {
+.button.button--primary:hover {
     transform: translateY(-2px);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2),
                 0 6px 20px rgba(52, 192, 124, .35);
 }
 
-.clark-btn-primary:active {
+.button.button--primary:active {
     transform: translateY(0);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1),
                 0 2px 4px rgba(52, 192, 124, .2);
 }
 
-/* Loading state — §1.10 */
-.clark-btn-primary--loading {
+.button--loading {
     position: relative;
     opacity: .85;
     cursor: wait;
     pointer-events: none;
 }
 
-.clark-btn-primary--loading .clark-btn-spinner {
+.button--loading .button__spinner {
     position: absolute;
     left: 14px;
     top: 50%;
     transform: translateY(-50%);
     width: 16px;
     height: 16px;
-    animation: clark-spin 0.8s linear infinite;
+    animation: button-spin 0.8s linear infinite;
 }
 
-.clark-btn-primary--loading .clark-btn-label {
+.button--loading .button__label {
     padding-left: 24px;
 }
 
-@keyframes clark-spin {
+@keyframes button-spin {
     0% { transform: translateY(-50%) rotate(0deg); }
     100% { transform: translateY(-50%) rotate(360deg); }
 }
 
-.clark-btn-spinner {
+.button__spinner {
     width: 16px;
     height: 16px;
     border: 2px solid transparent;
@@ -971,8 +854,7 @@ body {
     border-radius: 50%;
 }
 
-
-.clark-form-link {
+.form-field__link {
     font-family: var(--math);
     font-size: 14px;
     color: var(--muted);
@@ -980,26 +862,11 @@ body {
     transition: color .15s ease;
 }
 
-.clark-form-link:hover {
+.form-field__link:hover {
     color: var(--text);
 }
 
-.clark-form-link-inline {
-    font-size: inherit;
-    color: var(--muted);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    transition: color .15s ease;
-}
-
-.clark-form-link-inline:hover {
-    color: var(--text);
-}
-
-/* =================================================================================
-   MODAL — off-black, tinted shadow (§1.4: sem preto puro)
-   ================================================================================= */
-.clark-modal-overlay {
+.modal-overlay {
     display: none;
     position: fixed;
     inset: 0;
@@ -1014,12 +881,12 @@ body {
     transition: opacity .2s ease-out;
 }
 
-#clark-modal-overlay:not([hidden]) {
+#modal-overlay:not([hidden]) {
     display: flex;
     opacity: 1;
 }
 
-.clark-modal {
+.modal {
     background: var(--surface);
     border: 1px solid var(--hairline);
     border-radius: 16px;
@@ -1034,11 +901,11 @@ body {
     transition: transform .2s ease-out;
 }
 
-.clark-modal-overlay:not([hidden]) .clark-modal {
+#modal-overlay:not([hidden]) .modal {
     transform: scale(1);
 }
 
-.clark-modal-icon {
+.modal__icon {
     width: 56px;
     height: 56px;
     border-radius: 50%;
@@ -1050,13 +917,13 @@ body {
     margin: 0 auto 24px;
 }
 
-.clark-modal-icon svg {
+.modal__icon svg {
     width: 28px;
     height: 28px;
     stroke: var(--up);
 }
 
-.clark-modal-titulo {
+.modal__title {
     font-family: var(--math);
     font-size: 20px;
     font-weight: 600;
@@ -1065,7 +932,7 @@ body {
     text-wrap: balance;
 }
 
-.clark-modal-msg {
+.modal__description {
     font-family: var(--math);
     font-size: 14px;
     font-weight: 400;
@@ -1075,16 +942,11 @@ body {
     text-wrap: balance;
 }
 
-.clark-modal-btn {
+.modal__button {
     width: auto;
     padding: 14px 48px;
 }
 
-/* =================================================================================
-   RESPONSIVE + MOTION + TEMA CLARO
-   ================================================================================= */
-
-/* Mobile-first */
 @media (max-width: 767px) {
     .clark-main {
         padding: 24px;
@@ -1092,56 +954,52 @@ body {
         margin-left: 0;
     }
 
-    .clark-how-steps {
+    .affiliate-steps {
         grid-template-columns: 1fr;
         gap: 24px;
     }
 
-    .clark-product-features {
+    .product-features {
         grid-template-columns: 1fr;
         gap: 24px;
     }
 
-    .clark-proof-cards {
+    .affiliate-proof__cards {
         grid-template-columns: 1fr;
         gap: 32px;
     }
 
-    .clark-form-section {
+    .affiliate-signup {
         padding: 24px;
     }
 }
 
-/* Tablet */
 @media (min-width: 480px) {
-    .clark-form-section { padding: 40px; }
+    .affiliate-signup { padding: 40px; }
 }
 
-/* Desktop */
 @media (min-width: 768px) {
-    .clark-main {max-width: 62%;}
+    .clark-main { max-width: 62%; }
 }
 
-/* Hover dimensional */
 @media (hover: hover) {
-    .clark-btn-primary:hover {
+    .button.button--primary:hover {
         transform: translateY(-2px);
     }
 
-    .clark-product-feature:hover .clark-feature-icon {
+    .product-features__item:hover .product-features__icon {
         transform: scale(1.05);
     }
 
-    .clark-feature-icon {
+    .product-features__icon {
         transition: transform .2s ease-out;
     }
 
-    .clark-tier-table tbody tr:hover {
+    .commission-table__table tbody tr:hover {
         background: rgba(52, 192, 124, .06);
     }
 }
 
-/* Reduce motion */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation: none !important;
@@ -1149,7 +1007,6 @@ body {
     }
 }
 
-/* Tema claro */
 @media (prefers-color-scheme: light) {
     :root {
         --bg:            #f6f7f9;
@@ -1175,28 +1032,22 @@ body {
         opacity: 0.02;
     }
 
-    .clark-modal-overlay {
+    .modal-overlay {
         background: rgba(22, 24, 28, .72);
     }
 
-    .clark-modal {
+    .modal {
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12),
                     0 16px 48px rgba(22, 24, 28, .25),
                     0 0 0 1px rgba(31, 158, 99, .08);
     }
 
-    .clark-product-image {
+    .affiliate-product__image {
         box-shadow: 0 4px 24px rgba(22, 24, 28, .12);
     }
 
-    .clark-form-section {
+    .affiliate-signup {
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12),
                     0 4px 24px rgba(22, 24, 28, .12);
     }
-}
-
-.clark-commission-note {
-    margin-top: 8px;
-    font-size: 13px;
-    color: var(--muted);
 }

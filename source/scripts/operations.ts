@@ -13,10 +13,9 @@ interface CalculatorResults {
     per_order: number
     position_sats: number
     margin_sats: number
-    margin_usd: number
     fees: number
     net: number
-    liquidation_price: number | null
+    liquidation_price: number
 }
 
 interface OperationsProtocol {
@@ -107,7 +106,7 @@ class Calculator {
     }
 
     private bind_input_listeners(): void {
-        const input_ids = ["calc_value", "calc_entry", "calc_exit", "calc_leverage", "calc_number_of_operations", "calc_fee"];
+        const input_ids = ["calc_value", "calc_entry", "calc_exit", "calc_leverage"];
         input_ids.forEach(id => this.bind_input_listener(id));
     }
 
@@ -129,8 +128,17 @@ class Calculator {
     }
 
     private set_mode(next: Mode): void {
+
         if (next === this.mode) return;
-        this.convert_input_value_for_mode(next);
+
+        if (next === "usd") {
+            this.set_input("calc_value", "25");
+        }
+
+        else {
+            this.set_input("calc_value", "22000");
+        }
+
         this.mode = next;
         this.update_mode_toggle_ui();
         this.update_value_label();
@@ -164,7 +172,7 @@ class Calculator {
     }
 
     private update_value_label(): void {
-        const text = this.mode === "usd" ? "Quantidade por ordem (USD)" : "Quantos sats você quer no total";
+        const text = this.mode === "usd" ? "Margem Por Ordem (USD)" : "Quantos Sats Você Quer";
         set_element_text("calc_value_label", text);
     }
 
@@ -184,8 +192,7 @@ class Calculator {
     }
 
     private operation_count(): number {
-        const quantidade_operacoes = Math.floor(this.input_number("calc_number_of_operations"));
-        return quantidade_operacoes > 0 ? quantidade_operacoes : 100;
+        return 100;
     }
 
     private format_number(value: number, decimals: number = 0): string {
@@ -209,17 +216,17 @@ class Calculator {
     }
 
     private fee_sats(quantity: number, entry: number, exit: number): number {
-        const fee_rate = this.input_number("calc_fee") / 100;
+        const fee_rate = 0.0012;
         const open = Math.floor(this.position_sats(quantity, entry) * fee_rate);
         const close = Math.floor(this.position_sats(quantity, exit) * fee_rate);
         return open + close;
     }
 
-    private liquidation_price(quantity: number, entry: number, margin_sats: number): number | null {
-        if (quantity <= 0) return null;
+    private liquidation_price(quantity: number, entry: number, margin_sats: number): number {
+        if (quantity <= 0) return 0;
         const margin_btc = margin_sats / SATS;
         const inverso = 1 / entry + margin_btc / quantity;
-        return inverso > 0 ? 1 / inverso : null;
+        return inverso > 0 ? 1 / inverso : 0;
     }
 
     private read_calculator_inputs(): CalculatorInputs {
@@ -241,7 +248,6 @@ class Calculator {
         const per_order = Math.floor(this.gross_pnl_sats(quantity_usd, inputs.entry, inputs.exit));
         const position_sats = this.position_sats(quantity_usd, inputs.entry);
         const margin_sats = Math.floor(position_sats / inputs.leverage);
-        const margin_usd = margin_sats / SATS * inputs.entry;
         const fees = this.fee_sats(quantity_usd, inputs.entry, inputs.exit);
         const net = per_order - fees;
         const liquidation_price = this.liquidation_price(quantity_usd, inputs.entry, margin_sats);
@@ -253,7 +259,6 @@ class Calculator {
             per_order,
             position_sats,
             margin_sats,
-            margin_usd,
             fees,
             net,
             liquidation_price,
@@ -261,6 +266,7 @@ class Calculator {
     }
 
     private compute_quantity_and_total_sats(inputs: CalculatorInputs, sats_per_usd: number): { quantity_usd: number; total_sats: number } {
+
         if (this.mode === "usd") {
             const quantity_usd = inputs.value;
             const total_sats = Math.floor(quantity_usd * sats_per_usd) * inputs.quantity;
@@ -281,21 +287,18 @@ class Calculator {
 
     private render_main_answer(inputs: CalculatorInputs, results: CalculatorResults): void {
         const answer = this.mode === "usd"
-            ? `Com ${this.format_number(results.quantity_usd, 2)} USD de quantidade por ordem você faz ${this.format_number(results.per_order)} sats brutos por ordem — ${this.format_number(results.total_sats)} sats em ${this.format_number(inputs.quantity)} operações.`
-            : `Para fazer ${this.format_number(results.total_sats)} sats brutos em ${this.format_number(inputs.quantity)} operações você precisa de ${this.format_number(results.quantity_usd, 2)} USD de quantidade por ordem (${this.format_number(results.margin_usd, 2)} USD de margem).` +
-              (results.per_order * inputs.quantity !== results.total_sats
-                  ? ` Com esse arredondamento a meta real fica em ${this.format_number(results.per_order * inputs.quantity)} sats.`
-                  : "");
+            ? `Com ${this.format_number(results.quantity_usd, 2)} USD de margem por ordem você faz ${this.format_number(results.per_order)} sats brutos por ordem — ${this.format_number(results.total_sats)} sats em ${this.format_number(inputs.quantity)} operações.`
+            : `Para fazer ${this.format_number(results.total_sats)} sats brutos em ${this.format_number(inputs.quantity)} operações você precisa de ${this.format_number(results.quantity_usd, 2)} USD de quantidade por ordem.`;
         set_element_text("calc_display_answer", answer);
     }
 
     private render_answer_grid(results: CalculatorResults): void {
         set_element_text("calc_result_quantity", `$${this.format_number(results.quantity_usd, 2)}`);
         set_element_text("calc_result_margin_sats", `${this.format_number(results.margin_sats)} sats`);
-        set_element_text("calc_result_margin_usd", `$${this.format_number(results.margin_usd, 2)}`);
         set_element_text("calc_result_pnl_order", `${this.format_number(results.per_order)} sats`);
         set_element_text("calc_result_net_order", `${this.format_number(results.net)} sats`);
-        set_element_text("calc_result_liquidation", results.liquidation_price !== null ? `$${this.format_number(results.liquidation_price, 1)}` : "—");
+        set_element_text("calc_result_liquidation", `$${this.format_number(results.liquidation_price, 1)}`);
+        set_element_text("calc_result_100_orders", `${this.format_number(results.total_sats)} sats`);
     }
 
     private persist_dataset(inputs: CalculatorInputs, results: CalculatorResults): void {
@@ -304,7 +307,7 @@ class Calculator {
         root.dataset.quantity = String(results.quantity_usd);
         root.dataset.total_sats = String(results.total_sats);
         root.dataset.margin_sats = String(results.margin_sats);
-        root.dataset.margin_usd = String(results.margin_usd);
+        root.dataset.result_100_orders = String(results.total_sats);
         root.dataset.pnl_per_order = String(results.per_order);
         root.dataset.fees = String(results.fees);
         root.dataset.net_per_order = String(results.net);
@@ -312,7 +315,7 @@ class Calculator {
 }
 
 function set_operations_loading(is_loading: boolean): void {
-    document.querySelectorAll(".clark-summary-card, .clark-capital, .clark-calculator").forEach((element) => element.classList.toggle("is-loading", is_loading));
+    document.querySelectorAll(".operations-summary__card, .operations-capital, .operations-calculator").forEach((element) => element.classList.toggle("is-loading", is_loading));
 }
 
 function set_element_text(id: string, text: string): void {

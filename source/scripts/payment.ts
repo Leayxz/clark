@@ -2,7 +2,15 @@ declare const QRCode: {toCanvas( canvas: HTMLCanvasElement, text: string, option
 
 class Cupom {
 
-    constructor() { this.start_listening(); }
+    private priceFull: string;
+    private priceDiscounted: string;
+
+    constructor() {
+        const form = document.querySelector(".payment-form") as HTMLFormElement | null;
+        this.priceFull = form?.dataset.priceFull ?? "";
+        this.priceDiscounted = form?.dataset.priceDiscounted ?? "";
+        this.start_listening();
+    }
 
     start_listening() {
         document.getElementById("coupon_button")?.addEventListener("click", async () => { this.validacao_cupom(); })
@@ -15,11 +23,11 @@ class Cupom {
             });
         }
 
-        const copyBtn = document.getElementById("pm-copy") as HTMLButtonElement | null;
+        const copyBtn = document.getElementById("payment-modal-copy-button") as HTMLButtonElement | null;
         if (copyBtn) {
             copyBtn.addEventListener("click", async () => {
-                const code = document.getElementById("pm-code-val")?.textContent || "";
-                const copyText = document.getElementById("pm-copy-text");
+                const code = document.getElementById("payment-modal-code-value")?.textContent || "";
+                const copyText = document.getElementById("payment-modal-copy-text");
 
                 try {
                     await navigator.clipboard.writeText(code);
@@ -43,18 +51,18 @@ class Cupom {
         const hint = document.getElementById("coupon_hint")!;
         const hintText = document.getElementById("coupon_hint_text")!;
 
-        hint.classList.remove("coupon__hint--visible", "coupon__hint--hidden", "error");
+        hint.classList.remove("coupon__hint--visible", "coupon__hint--hidden");
         hint.classList.add("coupon__hint--hidden");
         hint.removeAttribute("hidden");
 
-        const discountRow = document.getElementById("os-discount-row") as HTMLElement | null;
+        const discountRow = document.getElementById("order-summary-discount-row") as HTMLElement | null;
         if (discountRow) {
             discountRow.classList.add("is-hidden");
         }
 
-        const totalFull = document.getElementById("os-total-full") as HTMLElement | null;
+        const totalFull = document.getElementById("order-summary-total-value") as HTMLElement | null;
         if (totalFull) {
-            totalFull.textContent = "R$150,00";
+            totalFull.textContent = this.priceFull;
         }
 
         const coupon_code = (document.getElementById("coupon_input") as HTMLInputElement)!.value.trim();
@@ -72,15 +80,15 @@ class Cupom {
         hint.className = "coupon__hint coupon__hint--visible coupon__hint--success";
 
         if (discountRow) {
-            const couponName = discountRow.querySelector("#os-coupon-name") as HTMLElement | null;
+            const couponName = discountRow.querySelector("#order-summary-coupon-name") as HTMLElement | null;
             if (couponName) couponName.textContent = data.coupon_code;
-            const discountVal = discountRow.querySelector(".order-summary__val--down") as HTMLElement | null;
+            const discountVal = discountRow.querySelector(".order-summary__value--discount") as HTMLElement | null;
             if (discountVal) discountVal.textContent = '10% OFF';
             discountRow.classList.remove("is-hidden");
         }
 
         if (totalFull) {
-            totalFull.textContent = `R$135,00`;
+            totalFull.textContent = this.priceDiscounted;
         }
     }
 
@@ -101,15 +109,14 @@ class Cupom {
         const couponHintText = document.getElementById("coupon_hint_text") as HTMLElement | null;
 
         if (cpfError) {
-            cpfError.classList.remove("is-visible");
+            cpfError.classList.remove("cpf-field__error--visible");
         }
 
-        // o cupom é opcional, mas quando preenchido precisa do tamanho mínimo que o backend exige
-        if (coupon_code.length > 0 && coupon_code.length < 10) {
+        if (coupon_code.length > 0 && (coupon_code.length < 6 || coupon_code.length > 10)) {
             if (couponInput) {
-                couponInput.classList.remove("field__input--shake");
+                couponInput.classList.remove("cpf-field__input--shake");
                 void couponInput.offsetWidth;
-                couponInput.classList.add("field__input--error", "field__input--shake");
+                couponInput.classList.add("cpf-field__input--error", "cpf-field__input--shake");
             }
             if (couponHint && couponHintText) {
                 couponHintText.textContent = "Cupom inválido — confira o código ou deixe em branco.";
@@ -121,19 +128,19 @@ class Cupom {
 
         if (cleanCpf.length < 11) {
             if (cpfInput) {
-                cpfInput.classList.remove("field__input--shake");
+                cpfInput.classList.remove("cpf-field__input--shake");
                 void cpfInput.offsetWidth;
-                cpfInput.classList.add("field__input--error", "field__input--shake");
+                cpfInput.classList.add("cpf-field__input--error", "cpf-field__input--shake");
             }
             if (cpfError && cpfErrorText) {
                 cpfErrorText.textContent = "CPF é obrigatório. Digite pelo menos 11 números.";
-                cpfError.classList.add("is-visible");
+                cpfError.classList.add("cpf-field__error--visible");
             }
             return;
         }
 
         if (cpfError) {
-            cpfError.classList.remove("is-visible");
+            cpfError.classList.remove("cpf-field__error--visible");
         }
 
         if (confirmBtn) {
@@ -152,7 +159,7 @@ class Cupom {
             if (response.status === 400) {
                 if (cpfError && cpfErrorText) {
                     cpfErrorText.textContent = errorText || "CPF/CNPJ inválido.";
-                    cpfError.classList.add("is-visible");
+                    cpfError.classList.add("cpf-field__error--visible");
                 }
             } else {
                 const paymentErrorText = document.getElementById("payment_error_text");
@@ -173,6 +180,22 @@ class Cupom {
 
         const data = await response.json();
 
+        if (!data.qr_code) {
+            const paymentErrorText = document.getElementById("payment_error_text");
+            if (paymentErrorText) {
+                paymentErrorText.textContent = "Erro ao gerar pagamento. Tente novamente.";
+            }
+            const paymentError = document.getElementById("payment_error");
+            if (paymentError) {
+                paymentError.classList.add("is-visible");
+            }
+            if (confirmBtn) {
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = "Confirmar assinatura";
+            }
+            return;
+        }
+
         document.getElementById("titulo_forma_pagamento")!.innerText = `Pagar com Pix`;
 
         if (confirmBtn) {
@@ -182,43 +205,45 @@ class Cupom {
 
         modal!.classList.add("active");
         modal!.setAttribute("aria-hidden", "false");
-        modal!.setAttribute("data-state", "criando");
+        modal!.setAttribute("data-state", "creating");
 
-        const feedbackEl = document.getElementById("pm-feedback") as HTMLElement | null;
-        const feedbackIcon = document.getElementById("pm-feedback-icon") as SVGSVGElement | null;
-        const feedbackText = document.getElementById("pm-feedback-text") as HTMLElement | null;
+        const feedbackEl = document.getElementById("payment-modal-feedback") as HTMLElement | null;
+        const feedbackIcon = document.getElementById("payment-modal-feedback-icon") as SVGSVGElement | null;
+        const feedbackText = document.getElementById("payment-modal-feedback-text") as HTMLElement | null;
 
         if (feedbackEl) {
-            feedbackEl.classList.remove("visible", "success", "warning");
+            feedbackEl.classList.remove("payment-modal__feedback--visible", "payment-modal__feedback--success", "payment-modal__feedback--warning");
             feedbackEl.setAttribute("hidden", "");
         }
 
-        const couponLine = document.getElementById("pm-coupon-line") as HTMLElement | null;
-        const totalEl = document.getElementById("pm-total") as HTMLElement | null;
+        const couponLine = document.getElementById("payment-modal-coupon-line") as HTMLElement | null;
+        const couponDiscountRow = document.getElementById("payment-modal-discount-row") as HTMLElement | null;
+        const totalEl = document.getElementById("payment-modal-total-value") as HTMLElement | null;
 
         if (data.coupon) {
             couponLine?.removeAttribute("hidden");
-            const couponName = couponLine?.querySelector(".pay-modal__row-label") as HTMLElement | null;
+            couponDiscountRow?.removeAttribute("hidden");
+            const couponName = couponLine?.querySelector(".payment-modal__row-label") as HTMLElement | null;
             if (couponName) couponName.textContent = `Cupom ${coupon_code}`;
-            const discountVal = couponLine?.querySelector(".pay-modal__row-val--up") as HTMLElement | null;
+            const discountVal = couponLine?.querySelector(".payment-modal__row-val--up") as HTMLElement | null;
             if (discountVal) discountVal.textContent = `10% OFF`;
-            if (totalEl) totalEl.innerHTML = `R$135,00<span class="per">/mês</span>`;
+            if (totalEl) totalEl.innerHTML = `${this.priceDiscounted}<span class="period">/mês</span>`;
 
             if (feedbackEl && feedbackIcon && feedbackText) {
-                feedbackEl.classList.add("visible", "success");
+                feedbackEl.classList.add("payment-modal__feedback--visible", "payment-modal__feedback--success");
                 feedbackEl.removeAttribute("hidden");
                 feedbackIcon.innerHTML = '<circle cx="12" cy="12" r="10"/><line x1="9" y1="12" x2="12" y2="15"/><line x1="12" y1="15" x2="15" y2="9"/>';
                 feedbackText.textContent = "Cupom aplicado — 10% OFF";
             }
         } else {
             couponLine?.setAttribute("hidden", "");
-            if (totalEl) totalEl.innerHTML = `R$150<span class="per">/mês</span>`;
+            if (totalEl) totalEl.innerHTML = `${this.priceFull}<span class="period">/mês</span>`;
 
             if (feedbackEl && feedbackIcon && feedbackText) {
-                feedbackEl.classList.add("visible", "warning");
+                feedbackEl.classList.add("payment-modal__feedback--visible", "payment-modal__feedback--warning");
                 feedbackEl.removeAttribute("hidden");
                 feedbackIcon.innerHTML = '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>';
-                feedbackText.textContent = "Valor cheio — R$150,00";
+                feedbackText.textContent = `Valor cheio — ${this.priceFull}`;
             }
         }
 
@@ -229,10 +254,10 @@ class Cupom {
         qrcode_container.appendChild(canvas);
         QRCode.toCanvas(canvas, data.qr_code, { width: 256 });
 
-        const codeVal = document.getElementById("pm-code-val");
+        const codeVal = document.getElementById("payment-modal-code-value");
         if (codeVal) codeVal.textContent = data.qr_code;
 
-        modal!.setAttribute("data-state", "aguardando");
+        modal!.setAttribute("data-state", "waiting");
     }
 }
 
@@ -243,9 +268,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     new Cupom();
 });
 
-const modal = document.getElementById("pay-modal");
+const modal = document.getElementById("payment-modal");
 
-document.getElementById("pay-modal-close")?.addEventListener("click", () => {
+document.getElementById("payment-modal-close-button")?.addEventListener("click", () => {
     modal?.classList.remove("active");
     modal?.setAttribute("aria-hidden", "true");
 });

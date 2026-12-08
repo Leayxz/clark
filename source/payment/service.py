@@ -9,15 +9,15 @@ from ..affiliate.repository import AffiliatePayoutRepository
 from ..constants import Automation, Liquid
 from ..dtos import DeflowExchangeDTO, PaymentDTO
 from ..errors import Error
-from .gateway import ExchangeGateway
 from .interfaces import PaymentProtocol
+from .providers.deflowexchange import DeflowExchangeProvider
 
 
 class PaymentService:
 
-    def __init__(self, repository: PaymentProtocol, gateway: ExchangeGateway) -> None:
+    def __init__(self, repository: PaymentProtocol, provider: DeflowExchangeProvider) -> None:
         self._repository = repository
-        self._gateway = gateway
+        self._provider = provider
 
     def validate_coupon(self, coupon_code: str) -> bool:
         return self._repository.validate_coupon(coupon_code)
@@ -26,7 +26,7 @@ class PaymentService:
         coupon_applied = self._validate_coupon_for_discount(payment.coupon_code)
         amount_in_brl = self._apply_discount(coupon_applied)
 
-        invoice = self._gateway.create_deposit_pix(user_id, amount_in_brl, payment)
+        invoice = self._provider.create_deposit_pix(user_id, amount_in_brl, payment)
         if isinstance(invoice, Error): return invoice
 
         commission_rate = self._repository.get_commission_rate(payment.coupon_code)

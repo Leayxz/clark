@@ -80,7 +80,7 @@ main { max-width: 1100px; margin-inline: auto; padding-inline: 24px; }
     max-width: 60ch; margin: 0;
 }
 
-.pay-form { display: flex; flex-direction: column; gap: 48px; padding-bottom: 64px; }
+.payment-form { display: flex; flex-direction: column; gap: 48px; padding-bottom: 64px; }
 
 .plan { border: 0; margin: 0; padding: 0; }
 .plan__input { position: absolute; opacity: 0; pointer-events: none; }
@@ -138,7 +138,7 @@ main { max-width: 1100px; margin-inline: auto; padding-inline: 24px; }
     font-size: 13px;
 }
 
-.plan__trust-item .ico--up { flex-shrink: 0; }
+.plan__trust-item .icon--up { flex-shrink: 0; }
 .plan__identity { display: flex; flex-direction: column; gap: 8px; }
 .plan__features {
     list-style: none;
@@ -160,7 +160,7 @@ main { max-width: 1100px; margin-inline: auto; padding-inline: 24px; }
 }
 
 .plan__features li:hover { border-color: var(--hairline-strong); box-shadow: inset 0 1px 0 rgba(255,255,255,.03); }
-.plan__features .ico--up { flex-shrink: 0; margin-top: 2px; }
+.plan__features .icon--up { flex-shrink: 0; margin-top: 2px; }
 
 .plan__input:checked + .plan { border-color: var(--up); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 0 0 1px var(--up); }
 
@@ -221,7 +221,7 @@ main { max-width: 1100px; margin-inline: auto; padding-inline: 24px; }
     font-weight: 500;
 }
 
-.cpf-field__warning .ico--warning {
+.cpf-field__warning .icon--warning {
     width: 18px;
     height: 18px;
     flex-shrink: 0;
@@ -253,7 +253,7 @@ main { max-width: 1100px; margin-inline: auto; padding-inline: 24px; }
     display: flex;
 }
 
-.cpf-field__error .ico--error {
+.cpf-field__error .icon--error {
     width: 18px;
     height: 18px;
     flex-shrink: 0;
@@ -413,8 +413,8 @@ main { max-width: 1100px; margin-inline: auto; padding-inline: 24px; }
     }
 }
 
-.ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.ico--up { color: var(--up); }
+.icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon--up { color: var(--up); }
 
 .payment-method { display: flex; flex-direction: column; gap: 24px; }
 .payment-method__label { font-family: var(--math); font-weight: 600; font-size: clamp(1.50rem, 1.30rem + 1.00vw, 2.00rem); margin: 0; }
@@ -507,7 +507,7 @@ main { max-width: 1100px; margin-inline: auto; padding-inline: 24px; }
 .trust-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; justify-items: center; text-align: center; }
 .trust-list__item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
 .trust-list__heading { display: inline-flex; align-items: center; gap: 6px; }
-.trust-list__item .ico { flex: none; width: 15px; height: 15px; }
+.trust-list__item .icon { flex: none; width: 15px; height: 15px; }
 .trust-list__title { color: var(--text); font-weight: 600; font-size: .82rem; }
 .trust-list__description { color: var(--text-muted); font-size: .78rem; line-height: 1.3; }
 @media (max-width: 640px) { .trust-list { grid-template-columns: 1fr; gap: 16px; } }
@@ -621,8 +621,8 @@ main { max-width: 1100px; margin-inline: auto; padding-inline: 24px; }
 .payment-modal__item + .payment-modal__item { border-top: var(--border); }
 .payment-modal__item-name { font-family: var(--math); font-weight: 600; font-size: 12px; color: var(--text-muted); grid-column: 1; }
 .payment-modal__item-price { font-family: var(--math); font-weight: 600; font-size: 18px; text-align: right; grid-column: 2; grid-row: 1 / span 2; letter-spacing: -.02em; align-self: center; }
-.payment-modal__item-price .per,
-.payment-modal__row-val .per { font-size: .5em; font-weight: 400; color: var(--text-muted); margin-left: 4px; letter-spacing: 0; }
+.payment-modal__item-price .period,
+.payment-modal__row-val .period { font-size: .5em; font-weight: 400; color: var(--text-muted); margin-left: 4px; letter-spacing: 0; }
 
 .payment-modal__coupon { display: flex; flex-direction: column; gap: 6px; margin: -5% 0% 15% 0%; }
 .payment-modal__row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
@@ -731,8 +731,8 @@ main { max-width: 1100px; margin-inline: auto; padding-inline: 24px; }
 .payment-modal__status { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 11px; margin: 0; }
 .payment-modal__dot { width: 8px; height: 8px; border-radius: 999px; background: var(--up); flex: none; }
 
-.payment-modal__skeleton { width: 150px; height: 150px; border-radius: 12px; background: linear-gradient(90deg, var(--surface) 25%, rgba(255,255,255,.05) 37%, var(--surface) 63%); background-size: 400% 100%; animation: pay-modal-shimmer 1.4s ease infinite; }
-@keyframes pay-modal-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+.payment-modal__skeleton { width: 150px; height: 150px; border-radius: 12px; background: linear-gradient(90deg, var(--surface) 25%, rgba(255,255,255,.05) 37%, var(--surface) 63%); background-size: 400% 100%; animation: payment-modal-shimmer 1.4s ease infinite; }
+@keyframes payment-modal-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
 
 .payment-modal__success { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .payment-modal__success svg { width: 40px; height: 40px; }

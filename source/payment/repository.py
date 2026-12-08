@@ -1,13 +1,14 @@
 import redis, json
+from datetime import datetime, timedelta, timezone
 from uuid import UUID
-from datetime import timedelta, datetime, timezone
 
+from source.affiliate.models import Affiliate
+
+from ..constants import AffiliateTier, PaymentStatus
+from ..dtos import DeflowExchangeDTO
+from ..events import Channel, InvoiceEvent
 from .interfaces import PaymentProtocol
 from .models import Invoice
-from source.affiliate.models import Affiliate
-from ..dtos import DeflowExchangeDTO
-from ..constants import PaymentStatus, AffiliateTier
-from ..events import Channel, InvoiceEvent
 
 
 class PaymentRepository(PaymentProtocol):
@@ -27,15 +28,18 @@ class PaymentRepository(PaymentProtocol):
         return Invoice.objects.filter(payment_status=PaymentStatus.PAID, coupon_code=coupon_code).count()
 
     def get_commission_rate(self, coupon_code: str) -> int:
-        paying_users = Invoice.objects.filter(
-            coupon_code=coupon_code,
-            payment_status__in=[PaymentStatus.PAID, PaymentStatus.PROCESSED]
-        ).exclude(payment_status=PaymentStatus.REFUNDED).count()
+        paying_users = (
+            Invoice.objects
+            .filter(coupon_code=coupon_code, payment_status__in=[PaymentStatus.PAID, PaymentStatus.PROCESSED])
+            .exclude(payment_status=PaymentStatus.REFUNDED).count()
+        )
 
         if paying_users >= AffiliateTier.OURO:
             return AffiliateTier.OURO
+
         elif paying_users >= AffiliateTier.PRATA:
             return AffiliateTier.PRATA
+
         return AffiliateTier.BRONZE
 
     def save_invoice(self, user_id: UUID, invoice: DeflowExchangeDTO) -> None:

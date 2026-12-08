@@ -9,7 +9,7 @@
     <meta name="color-scheme" content="dark">
     <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
     <title>Assinar o Clark — Mensalidade</title>
-    <meta name="description" content="Assine o Clark e automatize suas operações por {{ price_full|default:'N/A' }}/mês. Pague direto no PIX, sem fidelidade. Cancele quando quiser.">
+    <meta name="description" content="Assine o Clark e automatize suas operações por R${{ price_full|default:'N/A' }}/mês. Pague direto no PIX, sem fidelidade. Cancele quando quiser.">
     <link rel="stylesheet" href="{% static 'payment.css' %}">
 </head>
 
@@ -29,12 +29,12 @@
             <p class="hero__eyebrow">Assinatura</p>
             <h1 class="hero__title">Pague de um jeito simples. Cancele quando quiser.</h1>
             <p class="hero__description">
-                Só um plano, {{ price_full|default:'N/A' }} por mês. Pague direto no PIX e pronto.
+                Só um plano, R${{ price_full|default:'N/A' }} por mês. Pague direto no PIX e pronto.
                 Sem fidelidade, sem letra miúda, sem surpresa de preço.
             </p>
         </section>
 
-        <form class="payment-form" data-btc-usd="{{ btc_usd_price|default:'N/A' }}" data-price-full="{{ price_full|default:'N/A' }}" data-price-discounted="{{ price_discounted|default:'N/A' }}">
+        <form class="payment-form" data-btc-usd="{{ btc_usd_price|default:'N/A' }}" data-price-full="R${{ price_full|default:'N/A' }}" data-price-discounted="R${{ price_discounted|default:'N/A' }}">
             <fieldset class="plan">
 
                 <legend class="sr-only">Plano</legend>
@@ -49,8 +49,8 @@
                         <p class="plan__description">Automação completa das suas operações.</p>
 
                         <div class="plan__pricing">
-                            <span class="plan__amount" id="amount-full">{{ price_full|default:'N/A' }}<span class="plan__period">/mês</span></span>
-                            <span class="plan__amount plan__amount--discount" id="amount-discount">{{ price_discounted|default:'N/A' }}<span class="plan__period">/cupom</span></span>
+                            <span class="plan__amount" id="amount-full">R${{ price_full|default:'N/A' }}<span class="plan__period">/mês</span></span>
+                            <span class="plan__amount plan__amount--discount" id="amount-discount">R${{ price_discounted|default:'N/A' }}<span class="plan__period">/cupom</span></span>
                         </div>
 
                         <div class="plan__trust">
@@ -96,7 +96,7 @@
                         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v8H4z"/><path d="M8 12h8"/></svg>
                         <span class="payment-method__text">
                             <strong>PIX</strong>
-                            <span class="payment-method__price">{{ price_full|default:'N/A' }}/mês</span>
+                            <span class="payment-method__price">R${{ price_full|default:'N/A' }}/mês</span>
                             <small class="payment-method__hint">Gere o PIX na hora e pague pelo app do banco. Sem cobrança automática.</small>
                         </span>
                     </label>
@@ -153,7 +153,7 @@
 
                     <div class="order-summary__row">
                         <span class="order-summary__label">Clark</span>
-                        <span class="order-summary__value" id="order-summary-full-value">{{ price_full|default:'N/A' }}</span>
+                        <span class="order-summary__value" id="order-summary-full-value">R${{ price_full|default:'N/A' }}</span>
                     </div>
 
                     <div class="order-summary__row order-summary__row--discount is-hidden" id="order-summary-discount-row">
@@ -163,7 +163,7 @@
 
                     <div class="order-summary__row order-summary__row--total">
                         <span class="order-summary__label">Total</span>
-                        <span class="order-summary__value" id="order-summary-total-value">{{ price_full|default:'N/A' }}</span>
+                        <span class="order-summary__value" id="order-summary-total-value">R${{ price_full|default:'N/A' }}</span>
                     </div>
 
                     <p class="order-summary__next" id="order-summary-next-payment">Próximo pagamento em 30 dias.</p>
@@ -270,7 +270,7 @@
 
                     <div class="payment-modal__item">
                         <span class="payment-modal__item-name">Assinatura mensal</span>
-                        <span class="payment-modal__item-price" id="payment-modal-full-price">{{ price_full|default:'N/A' }}<span class="period">/mês</span></span>
+                        <span class="payment-modal__item-price" id="payment-modal-full-price">R${{ price_full|default:'N/A' }}<span class="period">/mês</span></span>
                     </div>
 
                     <div class="payment-modal__coupon" id="payment-modal-coupon-line" hidden>
@@ -282,7 +282,7 @@
 
                         <div class="payment-modal__row payment-modal__row--total">
                             <span class="payment-modal__row-label">Total</span>
-                            <span class="payment-modal__row-val" id="payment-modal-total-value">{{ price_full|default:'N/A' }}<span class="period">/mês</span></span>
+                            <span class="payment-modal__row-val" id="payment-modal-total-value">R${{ price_full|default:'N/A' }}<span class="period">/mês</span></span>
                         </div>
 
                         <div class="payment-modal__feedback payment-modal__feedback--hidden" id="payment-modal-feedback" hidden>

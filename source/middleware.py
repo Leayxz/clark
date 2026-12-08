@@ -1,10 +1,9 @@
+import traceback
 from django.http import JsonResponse
-
 from .telemetry.logging import logger
 
 
 class ExceptionHandlingMiddleware:
-    """Middleware genérico que captura qualquer exceção não tratada."""
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -13,6 +12,7 @@ class ExceptionHandlingMiddleware:
         return self.get_response(request)
 
     def process_exception(self, request, exception):
-        print(f"❌ Exceção não tratada: {exception}")
-        logger.exception("❌ Exceção não tratada: %s", exception)
+        trace = traceback.extract_tb(exception.__traceback__)[-1]
+        print(f"❌ {type(exception).__name__}: {exception} | Arquivo: {trace.filename}:{trace.lineno}:1")
+        logger.exception(f"❌ {type(exception).__name__}: {exception} | Arquivo: {trace.filename}:{trace.lineno}:1")
         return JsonResponse(data={}, status=500)

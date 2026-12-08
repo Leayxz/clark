@@ -15,190 +15,153 @@
 </head>
 
 <body>
-
     {% include "sidebar.html" %}
     {% include "active_automations.html" %}
 
-    <div class="clark-app">
+    <main class="operations-page">
 
-        <!-- -------------------------------------------- Header -------------------------------------------- -->
-
-        <header class="clark-header">
-            <div class="container_header">
-                <div class="clark-brand">Clark <span class="clark-brand__mark">丰</span></div>
-                <p class="clark-page-subtitle">Every trade executed by Clark.</p>
+        <header class="operations-page__header">
+            <div class="operations-page__header-container">
+                <div class="brand">Clark <span class="brand__mark">丰</span></div>
+                <p class="operations-page__subtitle">Every trade executed by Clark.</p>
             </div>
         </header>
 
-        <!-- -------------------------------------------- Summary (3 períodos) -------------------------------------------- -->
+        <section class="operations-summary">
 
-        <section class="clark-summary">
-
-            <div class="clark-summary-card is-loading">
-                <div class="clark-summary-label">Hoje</div>
-                <div class="clark-summary-count" id="today_operations">N/A</div>
-                <div class="clark-summary-net up" id="today_profit">N/A</div>
+            <div class="operations-summary__card is-loading">
+                <div class="operations-summary__card-label">Hoje</div>
+                <div class="operations-summary__card-count" id="today_operations">N/A</div>
+                <div class="operations-summary__card-net operations-summary__card-net--up" id="today_profit">N/A</div>
             </div>
 
-
-            <div class="clark-summary-card is-loading">
-                <div class="clark-summary-label">30 Dias</div>
-                <div class="clark-summary-count" id="month_operations">N/A</div>
-                <div class="clark-summary-net up" id="month_profit">N/A</div>
+            <div class="operations-summary__card is-loading">
+                <div class="operations-summary__card-label">30 Dias</div>
+                <div class="operations-summary__card-count" id="month_operations">N/A</div>
+                <div class="operations-summary__card-net operations-summary__card-net--up" id="month_profit">N/A</div>
             </div>
 
-
-            <div class="clark-summary-card is-loading">
-                <div class="clark-summary-label">Todo o Período</div>
-                <div class="clark-summary-count" id="all_time_operations">N/A</div>
-                <div class="clark-summary-net up" id="all_time_profit">N/A</div>
+            <div class="operations-summary__card is-loading">
+                <div class="operations-summary__card-label">Todo o Período</div>
+                <div class="operations-summary__card-count" id="all_time_operations">N/A</div>
+                <div class="operations-summary__card-net operations-summary__card-net--up" id="all_time_profit">N/A</div>
             </div>
 
         </section>
 
-        <!-- -------------------------------------------- Capital -------------------------------------------- -->
+        <section class="operations-capital is-loading">
 
-        <section class="clark-capital is-loading">
-
-            <div class="clark-capital-item">
-                <span class="clark-capital-label">Saldo Total</span>
-                <span class="clark-capital-value" id="total_balance">N/A</span>
+            <div class="operations-capital__item">
+                <span class="operations-capital__label">Saldo Total</span>
+                <span class="operations-capital__value" id="total_balance">N/A</span>
             </div>
 
-
-            <div class="clark-capital-item">
-                <span class="clark-capital-label">Disponível</span>
-                <span class="clark-capital-value" id="total_balance_available">N/A</span>
+            <div class="operations-capital__item">
+                <span class="operations-capital__label">Disponível</span>
+                <span class="operations-capital__value" id="total_balance_available">N/A</span>
             </div>
 
-
-            <div class="clark-capital-item">
-                <span class="clark-capital-label">Exposto</span>
-                <span class="clark-capital-value" id="total_balance_exposed">N/A</span>
+            <div class="operations-capital__item">
+                <span class="operations-capital__label">Exposto</span>
+                <span class="operations-capital__value" id="total_balance_exposed">N/A</span>
             </div>
 
         </section>
 
-        <!-- -------------------------------------------- Calculator -------------------------------------------- -->
-
-        <section class="clark-calculator">
-            <div class="clark-calculator-header">
-                <span class="clark-calculator-eyebrow">Simulador</span>
-                <h2 class="clark-calculator-title">Calculadora de Contrato Inverso</h2>
-                <p class="clark-calculator-subtitle">BTC/USD — escolha uma das duas perguntas</p>
+        <section class="operations-calculator">
+            
+            <div class="operations-calculator__header">
+                <span class="operations-calculator__eyebrow">Simulador</span>
+                <h2 class="operations-calculator__title">Calculadora de Contrato Inverso</h2>
             </div>
 
-            <div class="clark-calculator-toggle" role="tablist">
+            <div class="operations-calculator__toggle" role="tablist">
 
-                <button type="button" class="clark-calculator-toggle-btn is-active" id="calc_mode_usd" role="tab" aria-selected="true">
-                    <span class="clark-calculator-toggle-icon">↳</span>
+                <button type="button" class="operations-calculator__toggle-btn is-active" id="calc_mode_usd" role="tab" aria-selected="true">
+                    <span class="operations-calculator__toggle-icon">↳</span>
                     Tenho X USD
                 </button>
 
-                <button type="button" class="clark-calculator-toggle-btn" id="calc_mode_sats" role="tab" aria-selected="false">
-                    <span class="clark-calculator-toggle-icon">↲</span>
-                    Quero X sats
+                <button type="button" class="operations-calculator__toggle-btn" id="calc_mode_sats" role="tab" aria-selected="false">
+                    <span class="operations-calculator__toggle-icon">↲</span>
+                    Quero X Sats
                 </button>
 
             </div>
 
-            <div class="clark-calculator-inputs">
+            <div class="operations-calculator__inputs">
 
-                <div class="clark-calculator-field">
-                    <label class="clark-calculator-label" for="calc_value" id="calc_value_label">Quantidade por ordem (USD)</label>
-                    <div class="clark-calculator-input-wrap">
-                        <input class="clark-calculator-input clark-calculator-input--lg" type="number" id="calc_value" value="19" min="0" step="0.01" autocomplete="off" inputmode="decimal">
+                <div class="operations-calculator__field">
+                    <label class="operations-calculator__label" for="calc_value" id="calc_value_label">Margem Por Ordem (USD)</label>
+                    <div class="operations-calculator__input-wrap">
+                        <input class="operations-calculator__input operations-calculator__input--lg" type="number" id="calc_value" value="25" min="0" step="0.01" autocomplete="off" inputmode="decimal">
                     </div>
                 </div>
 
-
-                <div class="clark-calculator-field">
-                    <label class="clark-calculator-label" for="calc_entry">Preço Entrada (USD)</label>
-                    <input class="clark-calculator-input" type="number" id="calc_entry" value="90000" min="0" step="1">
+                <div class="operations-calculator__field">
+                    <label class="operations-calculator__label" for="calc_entry">Preço Entrada (USD)</label>
+                    <input class="operations-calculator__input" type="number" id="calc_entry" value="50000" min="0" step="1">
                 </div>
 
-
-                <div class="clark-calculator-field">
-                    <label class="clark-calculator-label" for="calc_exit">Preço Saída (USD)</label>
-                    <input class="clark-calculator-input" type="number" id="calc_exit" value="90700" min="0" step="1">
+                <div class="operations-calculator__field">
+                    <label class="operations-calculator__label" for="calc_exit">Preço Saída (USD)</label>
+                    <input class="operations-calculator__input" type="number" id="calc_exit" value="50700" min="0" step="1">
                 </div>
 
+                <div class="operations-calculator__field">
 
-                <div class="clark-calculator-field">
-                    <label class="clark-calculator-label" for="calc_leverage">Alavancagem</label>
-                    <select class="clark-calculator-select" id="calc_leverage">
+                    <label class="operations-calculator__label" for="calc_leverage">Alavancagem</label>
+                    <select class="operations-calculator__select" id="calc_leverage">
                         <option value="1">1x</option>
                         <option value="2">2x</option>
                         <option value="3">3x</option>
-                        <option value="5" selected>5x</option>
+                        <option value="1" selected>1x</option>
                         <option value="10">10x</option>
                         <option value="20">20x</option>
                     </select>
+
                 </div>
-
-
-                <div class="clark-calculator-field">
-                    <label class="clark-calculator-label" for="calc_number_of_operations">Nº Operações</label>
-                    <div class="clark-calculator-input-wrap">
-                        <input class="clark-calculator-input" type="number" id="calc_number_of_operations" value="100" min="1" step="1" autocomplete="off" inputmode="numeric">
-                    </div>
-                </div>
-
-
-                <div class="clark-calculator-field">
-                    <label class="clark-calculator-label" for="calc_fee">Taxa de corretagem (%)</label>
-                    <div class="clark-calculator-input-wrap">
-                        <input class="clark-calculator-input" type="number" id="calc_fee" value="0.1" min="0" max="100" step="0.1" autocomplete="off" inputmode="decimal">
-                    </div>
-                </div>
-
             </div>
 
-            <div class="clark-calculator-answer">
+            <div class="operations-calculator__answer">
+                <p class="operations-calculator__answer-text" id="calc_display_answer">N/A</p>
+                <div class="operations-calculator__answer-grid">
 
-                <p class="clark-calculator-answer-text" id="calc_display_answer">N/A</p>
-                <div class="clark-calculator-answer-grid">
-
-                    <div class="clark-calculator-answer-item">
-                        <span class="clark-calculator-answer-label">Quantidade por Ordem</span>
-                        <span class="clark-calculator-answer-value" id="calc_result_quantity">N/A</span>
+                    <div class="operations-calculator__answer-item">
+                        <span class="operations-calculator__answer-label">Quantidade por Ordem</span>
+                        <span class="operations-calculator__answer-value" id="calc_result_quantity">N/A</span>
                     </div>
 
-
-                    <div class="clark-calculator-answer-item">
-                        <span class="clark-calculator-answer-label">Margem por Ordem</span>
-                        <span class="clark-calculator-answer-value" id="calc_result_margin_sats">N/A</span>
+                    <div class="operations-calculator__answer-item">
+                        <span class="operations-calculator__answer-label">Margem por Ordem</span>
+                        <span class="operations-calculator__answer-value" id="calc_result_margin_sats">N/A</span>
                     </div>
 
-
-                    <div class="clark-calculator-answer-item">
-                        <span class="clark-calculator-answer-label">Margem por Ordem (USD)</span>
-                        <span class="clark-calculator-answer-value" id="calc_result_margin_usd">N/A</span>
+                    <div class="operations-calculator__answer-item">
+                        <span class="operations-calculator__answer-label">P/L Líquido por Ordem</span>
+                        <span class="operations-calculator__answer-value" id="calc_result_net_order">N/A</span>
                     </div>
 
-
-                    <div class="clark-calculator-answer-item">
-                        <span class="clark-calculator-answer-label">P/L Bruto por Ordem</span>
-                        <span class="clark-calculator-answer-value" id="calc_result_pnl_order">N/A</span>
+                    <div class="operations-calculator__answer-item">
+                        <span class="operations-calculator__answer-label">P/L Bruto por Ordem</span>
+                        <span class="operations-calculator__answer-value" id="calc_result_pnl_order">N/A</span>
                     </div>
 
-
-                    <div class="clark-calculator-answer-item">
-                        <span class="clark-calculator-answer-label">P/L Líquido por Ordem</span>
-                        <span class="clark-calculator-answer-value" id="calc_result_net_order">N/A</span>
+                    <div class="operations-calculator__answer-item">
+                        <span class="operations-calculator__answer-label">Liquidação</span>
+                        <span class="operations-calculator__answer-value" id="calc_result_liquidation">N/A</span>
                     </div>
 
-
-                    <div class="clark-calculator-answer-item">
-                        <span class="clark-calculator-answer-label">Liquidação</span>
-                        <span class="clark-calculator-answer-value" id="calc_result_liquidation">N/A</span>
+                    <div class="operations-calculator__answer-item">
+                        <span class="operations-calculator__answer-label">Resultado Bruto Por 100 Ordens</span>
+                        <span class="operations-calculator__answer-value" id="calc_result_100_orders">N/A</span>
                     </div>
 
                 </div>
             </div>
         </section>
 
-    </div>
+    </main>
 
     <script type="module" src="{% static 'javascript/operations.js' %}"></script>
     <script type="module" src="{% static 'javascript/sidebar.js' %}"></script>

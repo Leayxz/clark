@@ -1,5 +1,4 @@
 interface AutomationConfigDTO {
-    exchange: string;
     apiKey: string;
     apiSecret: string;
     apiPassphrase: string;
@@ -18,7 +17,6 @@ class AutomationStrategyController {
 
     initialize(): void {
         this.setupInitialLoad();
-        this.setupExchangeCardListeners();
         this.setupConfigurationFormListener();
         this.setupApiFormListener();
         this.setupAutomationToggleListener();
@@ -26,15 +24,6 @@ class AutomationStrategyController {
 
     private setupInitialLoad(): void {
         document.addEventListener("DOMContentLoaded", async () => {await this.loadExchangeData()});
-    }
-
-    private setupExchangeCardListeners(): void {
-        document.querySelectorAll(".clark-exchange-card").forEach((button) => {
-            button.addEventListener("click", async () => {
-                const exchangeCard = button as HTMLElement;
-                await this.handleExchangeCardClick(exchangeCard);
-            });
-        });
     }
 
     private setupConfigurationFormListener(): void {
@@ -60,20 +49,28 @@ class AutomationStrategyController {
     private async loadExchangeData(): Promise<void> {
         this.setPreviewLoading(true);
         try {
-            const exchange = this.resolveActiveExchange();
-            const response = await this.fetchExchangeData(exchange);
+            const response = await this.fetchExchangeData();
+
             if (!response.ok) {
                 this.handleExchangeLoadError();
                 return;
             }
+
             const automationConfig: AutomationConfigDTO = await response.json();
             this.fillApiInputs(automationConfig);
             this.renderApiStatus(automationConfig);
             this.renderAutomationStatus(automationConfig);
             this.renderOperationValues(automationConfig);
-        } catch {
+            this.disableFormElements(false);
+            this.togglePasswordPlaceholders(false);
+        }
+
+        catch {
+            this.disableFormElements(true);
             this.showNotAvailableValues();
-        } finally {
+        }
+
+        finally {
             this.removeAllLoadingStates();
         }
     }
@@ -83,16 +80,8 @@ class AutomationStrategyController {
         if (preview) preview.classList.toggle("is-loading", isLoading);
     }
 
-    private resolveActiveExchange(): string {
-        const activeCard = document.querySelector(".clark-exchange-card--active");
-        if (activeCard) {
-            return (activeCard as HTMLElement).dataset.exchange || "blofin";
-        }
-        return "blofin";
-    }
-
-    private fetchExchangeData(exchange: string): Promise<Response> {
-        return fetch(`/api/v1/strategy/dashboard?exchange=${exchange}`, {
+    private fetchExchangeData(): Promise<Response> {
+        return fetch(`/api/v1/strategy/dashboard`, {
             method: "GET",
             credentials: "include",
         });
@@ -102,6 +91,8 @@ class AutomationStrategyController {
         this.setDotsInactive();
         this.setStatusLabel("Erro interno no servidor.");
         this.setSubStatus("Aguarde alguns minutos e tente novamente.");
+        this.disableFormElements(true);
+        this.togglePasswordPlaceholders(true);
         this.showNotAvailableValues();
     }
 
@@ -124,15 +115,14 @@ class AutomationStrategyController {
     }
 
     private showNotAvailableValues(): void {
+
         this.fillInputIdsWithNotAvailable([
             "percentage_profit",
             "buy_variation",
             "margin_usd",
             "leverage",
-            "api_key",
-            "api_secret",
-            "api_passphrase",
         ]);
+        
         this.fillSpanIdsWithNotAvailable([
             "buy_variation_preview",
             "percentage_profit_preview",
@@ -166,6 +156,7 @@ class AutomationStrategyController {
         const apiStatusText = this.getElementById<HTMLSpanElement>("api-status-text");
         const isConnected = Boolean(data.apiKey && data.apiSecret);
         if (apiStatus) apiStatus.classList.toggle("disconnected", !isConnected);
+
         if (apiStatusText) {
             apiStatusText.textContent = isConnected
                 ? "Api conectada — exchange ok"
@@ -178,19 +169,23 @@ class AutomationStrategyController {
         const subStatus = this.getElementById<HTMLParagraphElement>("sub_status_automation");
         const toggleButton = this.getElementById<HTMLButtonElement>("enable_automation");
         const dots = this.getElementById<HTMLElement>("dot_animation");
+        
         if (data.isAutomationActive) {
             this.setDotsActive(dots);
             this.activateToggleButton(toggleButton);
             if (statusLabel) statusLabel.textContent = "Automação Ativa";
             if (subStatus) subStatus.textContent = "Em execução...";
             if (toggleButton) toggleButton.textContent = "Desativar Automação";
-        } else {
+        }
+
+        else {
             this.setDotsInactive();
             this.deactivateToggleButton(toggleButton);
             if (statusLabel) statusLabel.textContent = "Automação Inativa";
             if (subStatus) subStatus.textContent = "Execução Parada!";
             if (toggleButton) toggleButton.textContent = "Ativar Automação";
         }
+        
         if (toggleButton) toggleButton.dataset.enabled = String(data.isAutomationActive);
     }
 
@@ -230,50 +225,72 @@ class AutomationStrategyController {
         if (el) el.textContent = text;
     }
 
+    private disableFormElements(disabled: boolean): void {
+
+        const inputIds = [
+            "percentage_profit",
+            "buy_variation",
+            "margin_usd",
+            "leverage",
+            "api_key",
+            "api_secret",
+            "api_passphrase",
+        ];
+
+        inputIds.forEach((id) => {
+            const element = this.getElementById<HTMLInputElement>(id);
+            if (element) element.disabled = disabled;
+        });
+
+        const buttonIds = ["save-strategy", "save-api", "enable_automation"];
+
+        buttonIds.forEach((id) => {
+            const element = this.getElementById<HTMLButtonElement>(id);
+            if (element) element.disabled = disabled;
+        });
+    }
+
+    private togglePasswordPlaceholders(hidden: boolean): void {
+        const passwordIds = ["api_key", "api_secret", "api_passphrase"];
+
+        passwordIds.forEach((id) => {
+            const input = this.getElementById<HTMLInputElement>(id);
+            const wrapper = input?.parentElement as HTMLElement | null;
+            
+            if (wrapper) {
+                wrapper.classList.toggle("input-wrapper--placeholder-hidden", hidden);
+            }
+        });
+    }
+
     private removeAllLoadingStates(): void {
         document.querySelectorAll(".is-loading").forEach((element) => {
             element.classList.remove("is-loading");
         });
     }
 
-    private async handleExchangeCardClick(exchangeCard: HTMLElement): Promise<void> {
-        const exchange = exchangeCard.dataset.exchange!;
-        this.activateExchangeCard(exchange);
-        await this.loadExchangeData();
-    }
-
-    private activateExchangeCard(exchange: string): void {
-        document.querySelectorAll(".clark-exchange-card").forEach((button) => {
-            const card = button as HTMLElement;
-            const isActive = card.dataset.exchange === exchange;
-            card.classList.toggle("clark-exchange-card--active", isActive);
-            card.setAttribute("aria-checked", String(isActive));
-            card.setAttribute("role", "radio");
-        });
-    }
-
     private async saveConfiguration(): Promise<void> {
-        const exchange = this.resolveActiveExchange();
-        const exchangeLabel = this.resolveExchangeLabel(exchange);
         const messageElement = this.getElementById<HTMLParagraphElement>("configuration_message");
-        const body = this.buildConfigurationRequestBody(exchange);
         const csrf = this.resolveCsrfToken();
-        if (!messageElement || !csrf) return;
-        this.showConfigurationSaving(messageElement, exchangeLabel);
+        if (!messageElement || !csrf) return;       
+        const body = this.buildConfigurationRequestBody();
+
+        this.showConfigurationSaving(messageElement);
         const response = await this.sendConfigurationRequest(body, csrf.value);
+
         if (!response.ok) {
-            this.showConfigurationError(messageElement, exchangeLabel);
+            this.showConfigurationError(messageElement);
             return;
         }
+
         const responseData = await response.json();
         if (responseData.message) {
-            this.showConfigurationSuccess(messageElement, exchangeLabel);
+            this.showConfigurationSuccess(messageElement);
         }
     }
 
-    private buildConfigurationRequestBody(exchange: string): object {
+    private buildConfigurationRequestBody(): object {
         return {
-            exchange: exchange,
             margin_usd: this.getInputValueById("margin_usd"),
             leverage: this.getInputValueById("leverage"),
             buy_variation: this.getInputValueById("buy_variation"),
@@ -289,10 +306,10 @@ class AutomationStrategyController {
         return document.querySelector("[name=csrfmiddlewaretoken]") as HTMLInputElement;
     }
 
-    private showConfigurationSaving(element: HTMLParagraphElement, exchangeLabel: string): void {
+    private showConfigurationSaving(element: HTMLParagraphElement): void {
         element.hidden = true;
-        element.textContent = `Salvando configuração para ${exchangeLabel}...`;
-        element.className = "temporary_message warning";
+        element.textContent = `Salvando configuração para BloFin...`;
+        element.className = "strategy-page__message strategy-page__message--warning";
         element.hidden = false;
     }
 
@@ -300,41 +317,39 @@ class AutomationStrategyController {
         return fetch("/api/v1/strategy/configuration", {method: "POST", credentials: "include", headers: { "Content-Type": "application/json", "x-csrftoken": csrf, }, body: JSON.stringify(body)});
     }
 
-    private showConfigurationError(element: HTMLParagraphElement, exchangeLabel: string): void {
-        element.textContent = `Erro ao salvar configuração para ${exchangeLabel}. Tente novamente.`;
-        element.className = "temporary_message error";
+    private showConfigurationError(element: HTMLParagraphElement): void {
+        element.textContent = `Erro ao salvar configuração para BloFin. Tente novamente.`;
+        element.className = "strategy-page__message strategy-page__message--error";
         element.hidden = false;
     }
 
-    private showConfigurationSuccess(element: HTMLParagraphElement, exchangeLabel: string): void {
-        element.className = "temporary_message success";
-        element.textContent = `Configuração salva com sucesso para ${exchangeLabel}.`;
-        setTimeout(() => {
-            element.hidden = true;
-            window.location.href = "/strategy/";
-        }, 2000);
-    }
+    private showConfigurationSuccess(element: HTMLParagraphElement): void {
+        element.className = "strategy-page__message strategy-page__message--success";
+        element.textContent = `Configuração salva com sucesso para BloFin.`;
+        setTimeout(() => { element.hidden = true; window.location.href = "/strategy/"; }, 2000); }
 
     private async saveApiCredentials(): Promise<void> {
-        const exchange = this.resolveActiveExchange();
-        const exchangeLabel = this.resolveExchangeLabel(exchange);
         const messageElement = this.getElementById<HTMLParagraphElement>("api_message");
         const apiKey = this.getInputValueById("api_key").trim();
         const apiSecret = this.getInputValueById("api_secret").trim();
         const apiPassphrase = this.getInputValueById("api_passphrase").trim();
+
         if (!this.validateApiCredentials(apiKey, apiSecret)) {
             this.showCredentialValidationError(messageElement);
             return;
         }
-        const payload = this.buildApiCredentialsPayload(exchange, apiKey, apiSecret, apiPassphrase);
+
+        const payload = this.buildApiCredentialsPayload(apiKey, apiSecret, apiPassphrase);
         const csrf = this.resolveCsrfToken();
         if (!messageElement || !csrf) return;
-        this.showApiSaving(messageElement, exchangeLabel);
+        this.showApiSaving(messageElement);
         const response = await this.sendApiCredentialsRequest(payload, csrf.value);
+
         if (!response.ok) {
-            this.showApiCredentialsError(messageElement, exchangeLabel);
+            this.showApiCredentialsError(messageElement);
             return;
         }
+
         const responseData = await response.json();
         if (responseData.message) {
             this.showApiCredentialsSuccess(messageElement);
@@ -348,14 +363,13 @@ class AutomationStrategyController {
     private showCredentialValidationError(element: HTMLParagraphElement | null): void {
         if (element) {
             element.textContent = "Api Key e Secret Key são obrigatórios.";
-            element.className = "temporary_message error";
+            element.className = "strategy-page__message strategy-page__message--error";
             element.hidden = false;
         }
     }
 
-    private buildApiCredentialsPayload(exchange: string, apiKey: string, apiSecret: string, apiPassphrase: string): object {
+    private buildApiCredentialsPayload(apiKey: string, apiSecret: string, apiPassphrase: string): object {
         return {
-            exchange: exchange,
             API_KEY: apiKey,
             API_SECRET: apiSecret,
             API_PASSPHRASE: apiPassphrase,
@@ -366,42 +380,42 @@ class AutomationStrategyController {
         return fetch("/api/v1/strategy/api", {method: "POST", credentials: "include", headers: { "content-type": "application/json", "x-csrftoken": csrf, }, body: JSON.stringify(payload)});
     }
 
-    private showApiSaving(element: HTMLParagraphElement, exchangeLabel: string): void {
+    private showApiSaving(element: HTMLParagraphElement): void {
         element.hidden = true;
-        element.textContent = `Salvando conexão da API para ${exchangeLabel}...`;
-        element.className = "temporary_message warning";
+        element.textContent = `Salvando conexão da API para BloFin...`;
+        element.className = "strategy-page__message strategy-page__message--warning";
         element.hidden = false;
     }
 
-    private showApiCredentialsError(element: HTMLParagraphElement, exchangeLabel: string): void {
-        element.textContent = `Erro ao salvar API para ${exchangeLabel}. Tente novamente.`;
-        element.className = "temporary_message error";
+    private showApiCredentialsError(element: HTMLParagraphElement): void {
+        element.textContent = `Erro ao salvar API para BloFin. Tente novamente.`;
+        element.className = "strategy-page__message strategy-page__message--error";
         element.hidden = false;
     }
 
     private showApiCredentialsSuccess(element: HTMLParagraphElement): void {
-        element.className = "temporary_message success";
+        element.className = "strategy-page__message strategy-page__message--success";
         element.textContent = "API salva com sucesso.";
-        setTimeout(() => {
-            element.hidden = true;
-            element.textContent = "";
-        }, 2000);
+        setTimeout(() => { element.hidden = true; element.textContent = ""; }, 2000);
     }
 
     private async toggleAutomation(): Promise<void> {
         const button = this.getElementById<HTMLButtonElement>("enable_automation");
         if (!button) return;
+
         const enabled = button.dataset.enabled === "true";
         const endpoint = this.resolveAutomationEndpoint(enabled);
-        const exchange = this.resolveActiveExchange();
-        const payload = this.buildTogglePayload(exchange);
+        const payload = this.buildTogglePayload();
         const csrf = this.resolveCsrfToken();
+
         if (!csrf) return;
         const response = await this.sendAutomationToggleRequest(endpoint, payload, csrf.value);
+
         if (!response.ok) {
             this.handleToggleFailure(button, enabled);
             return;
         }
+
         this.redirectToStrategyPage();
     }
 
@@ -409,8 +423,8 @@ class AutomationStrategyController {
         return enabled ? "/api/v1/strategy/disable" : "/api/v1/strategy/enable";
     }
 
-    private buildTogglePayload(exchange: string): object {
-        return { exchange: exchange };
+    private buildTogglePayload(): object {
+        return {};
     }
 
     private sendAutomationToggleRequest(endpoint: string, payload: object, csrf: string, ): Promise<Response> {
@@ -423,10 +437,6 @@ class AutomationStrategyController {
 
     private redirectToStrategyPage(): void {
         window.location.href = "/strategy/";
-    }
-
-    private resolveExchangeLabel(exchange: string): string {
-        return exchange.charAt(0).toUpperCase() + exchange.slice(1);
     }
 
     private getElementById<T extends HTMLElement>(id: string): T | null {

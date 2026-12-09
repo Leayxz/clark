@@ -4,9 +4,11 @@
 
 ## 1. O que é o Clark
 
-Clark é uma ferramenta de automação de compra e venda de Bitcoin (BTC) **tão simples, intuitiva e explicativa que qualquer pessoa consiga usar e se beneficiar**.
+Clark é uma ferramenta de automação de compra e venda de Bitcoin (BTC) para quem quer proteger o dinheiro do real falido e lucrar em dólar, sem precisar ser trader.
 
-O usuário não precisa entender de Bitcoin, não precisa ser trader, não quer ser trader e não quer estudar trading. Ele **ativa a automação, o Clark compra e vende, e ele acompanha**.
+O Brasil tem uma moeda fraca que perde valor o tempo todo. Clark não vende retorno financeiro nem promete enriquecimento. Vende prosperidade e esperança: a possibilidade de sair do real, fechar posições em BTC atrelado ao dólar e acumular patrimônio em uma moeda forte.
+
+O usuário não precisa entender de Bitcoin, não precisa ser trader, não quer ser trader e não quer estudar trading. Ele ativa a automação, o Clark compra e vende, e ele acompanha.
 
 ## 2. Para quem é
 
@@ -16,39 +18,39 @@ Pessoas como o irmão do fundador:
 - Não são traders e não querem ser.
 - Não querem estudar análise técnica, indicadores ou estratégias.
 - Não sabem usar carteira, API key ou exchange.
-- Querem manter parte do dinheiro em BTC, **fora de uma moeda que sofre com alta inflação como o real**.
+- Entendem que o real é uma moeda fraca e falida, querem fugir dela e acumular BTC atrelado ao dólar.
 - Homens e mulheres, +18, com acesso a PIX.
 
-Simplicidade é o diferencial: sem grids complicados, sem backtest, sem indicadores, sem jargão.
+Simplicidade é o diferencial: sem grids complicados, sem backtest, sem indicadores, sem jargão. Qualquer pessoa consegue configurar.
 
 ## 3. Proposta de valor
 
 **Ativar. Comprar e vender. Acompanhar.**
-
 - **Sem custódia do Clark:** o Clark nunca tem custódia. Na BloFin (a escolhida) os fundos ficam na exchange, como em qualquer corretora.
 - **Sem KYC:** o Clark não pede verificação de identidade. O pagamento da mensalidade via PIX pede CPF, mas isso é do provedor de pagamento, não do Clark.
 - **PIX:** pagamento mensal simples, sem cartão.
-- **Transparência:** cada operação é explicada (por que comprou, por que vendeu, taxa, resultado líquido).
+- **Transparência:** cada operação é explicada (por que comprou, por que vendeu, taxa, resultado líquido). O usuário sempre sabe o que executou, por que executou, quanto custou e quanto ganhou.
 - **Controle:** o usuário pausa quando quiser.
 
 ## 4. Por que pagar R$59,90 por mês?
 
-O assinante paga porque a assinatura **mantém o capital em BTC, fora de uma moeda que sofre com alta inflação como o real**.
+O assinante paga porque a assinatura mantém o capital em BTC, atrelado ao dólar, fora de uma moeda fraca e falida como o real.
 
-- Preço de lançamento (beta): **R$59,90/mês**, mantido até 100 usuários. Versão definitiva só decide depois do teste.
+- Preço padrão inicial: **R$59,90/mês**, mantido na beta até 100 usuários.
+- Depois do teste inicial, tentar **R$99,90/mês ou mais**. Nunca descrever R$150 ou qualquer valor acima disso como preço alvo.
 - Com cupom de afiliado: **10% de desconto** sobre o preço em vigor.
 - **7 dias grátis**, one-shot por usuário, iniciado no `enable_automation`.
 - **O Clark não promete retorno nem ganho acima da inflação.** Promete automatizar a estratégia com transparência, controle e visibilidade sobre o risco. Resultado passado não garante resultado futuro.
 
 ## 5. Estratégia
-
 > Comprar e vender com lucro, mantendo caixa disponível para continuar operando mesmo em períodos de queda.
 
 **O Clark opera em BTC, no contrato inverso (Coin-M) BTC-USD da BloFin, a 1x.** É o mais próximo de spot com a vantagem de **não ter o resíduo de lote**: o PnL é contínuo e o fechamento é exato. A valorização vem da diferença entre o preço médio de compra e o preço de venda, menos taxas e funding.
 
 **Régua de operação (grid de 0,7%):**
+- **Comprar**: a cada **0,7% de alta** sobre o **maior preço de entrada** das posições abertas e a cada **0,7% de queda** abaixo do 
 
-- **Comprar**: a cada **0,7% de alta** sobre o **maior preço de entrada** das posições abertas e a cada **0,7% de queda** abaixo do **menor preço de entrada**. As referências são rederivadas da listagem de posições a cada consulta.
+**menor preço de entrada**. As referências são rederivadas da listagem de posições a cada consulta.
 - **Vender**: a **+0,82% do preço de entrada** — **0,7% de lucro líquido + 0,12% de taxas**.
 - **Alvo por ciclo**: **0,7% líquido** (taxas e funding já descontados).
 - **Tamanho mínimo**: **1 contrato = US$1 de notional**, que a 1x custa **~0,000015 BTC (~R$5)** de margem.
@@ -59,7 +61,6 @@ O assinante paga porque a assinatura **mantém o capital em BTC, fora de uma moe
 - **Ativo**: **BTC** — margem e PnL em BTC. O notional é em USD, mas o resultado é em BTC.
 
 **Alavancagem (a regra de sobrevivência):**
-
 - **O padrão é 1x — a resposta mais conservadora possível.** A liquidação só ocorre com **~50% de queda** do preço de abertura.
 - **Limite máximo: 5x. Nada além disso.**
 - **Por quê:** o objetivo é **sobrevivência** — não queremos que o usuário perca valor. Em 5x a liquidação ocorre com **~−17% de queda**, ou seja, uma correção comum de BTC **zera a posição**. Exemplo real (em anexo, `btc_usd` inverse perp): 13 compras a **5x** entre 81.673 e 87.263 — a **5x estaria liquidada** com o preço em 64.632; a **2x** (liq ~56.400) e a **3x** (liq ~63.445) sobreviveriam.
@@ -124,6 +125,7 @@ Filosofia: o sistema não precisa acertar todas as operações. Perdas pequenas 
 ## 7. Monetização e pagamentos
 
 - Assinatura mensal: **R$59,90** (oferta beta, mantida até 100 usuários). Com cupom de afiliado: **10% de desconto** sobre o preço em vigor.
+- Depois do teste inicial, tentar **R$99,90/mês ou mais**.
 - Fluxo de caixa de lançamento: cliente paga **R$53,91** com o cupom de afiliado (10% de desconto sobre R$59,90). O Clark paga ao afiliado **R$13,48** (comissão Gold de 25% sobre o valor pago) em DEPIX. Clark líquido: **R$40,43** por usuário. A 100 usuários: Clark R$4.043; afiliado Gold R$1.348.
 - Comissão sobre o valor pago (R$53,91), não sobre o preço cheio. Bronze 10% → R$5,39; Prata 15% → R$8,09; Gold 25% → R$13,48 (mesma base de R$53,91).
 - Pagamento em **PIX** via DeflowExchange. O provedor do PIX pede CPF; isso não é KYC do Clark.
@@ -132,14 +134,14 @@ Filosofia: o sistema não precisa acertar todas as operações. Perdas pequenas 
 - **Afiliados:** comissão progressiva 10/15/25% (Bronze/Prata/Ouro, por número de usuários pagantes no canal do afiliado). Doses: **abaixo de 15 usuários = Bronze**; de **15 a 24 = Prata**; **25 ou mais = Ouro**. Paga em **DEPIX via Liquid Network** (carteira LQ1). Liberação 7 dias após confirmação do pagamento.
 - Nunca descrever o repasse como 'BTC via Liquid Network' ou 'Lightning': é **DEPIX via Liquid Network**.
 
-## 8. Distribuição e aquisição
+## 8. Landing e distribuição
 
-- **TikTok orgânico** (vídeos curtos de esperança/medo do real) e **YouTube** (vídeos detalhados).
-- Funil: TikTok → landing → cadastro → trial → operações fechando → assinatura.
-- **Trial é a alavanca principal.**
-- **Afiliados** como canal de aquisição.
-- **Tutoriais** (escritos e vídeos curtos) cobrindo o caminho completo: BRL → Depix → SWAP → SideShift → BloFin → Clark.
-- Meta inicial: **10 usuários pagantes**.
+**Landing:** responde quatro objeções do visitante antes de pedir qualquer cadastro:
+1. **Isso é para mim?** Sim, se você entende que o real é uma moeda fraca e falida, quer fugir dela e quer acumular BTC atrelado ao dólar sem precisar ser trader.
+2. **O que é isso?** Uma automação que compra e vende Bitcoin por você, a 1x, na BloFin, sem custódia do Clark.
+3. **O que resolve?** Tira seu dinheiro do real e coloca para trabalhar em dólar, com cada operação explicada (o que foi executado, por que, quanto custou e quanto ganhou).
+4. **Posso confiar?** Segurança e confiabilidade são pilares core: sem custódia do Clark (os fundos ficam na exchange do usuário), sem KYC no Clark, transparência total de cada operação e controle total para pausar quando quiser.
+**Canais:** TikTok, Twitter/X e YouTube direcionam o tráfego para o onboarding. Sem detalhamento tático, orçamentos ou critérios de corte nesta seção.
 
 ## 9. Prova social
 
@@ -205,11 +207,9 @@ O ICP não sabe usar carteira, API key ou exchange. O tutorial é o que torna o 
 - **Vídeo curto** (com roteiro, gerado por IA) é o formato de aquisição, para o TikTok/YouTube. Aponta para o tutorial escrito.
 - O tutorial escrito cobre o Fluxo B do onboarding (§14).
 
-## 14. Onboarding — dois fluxos (planejado)
+## 14. Onboarding — página de venda
 
-- **Fluxo A — Configurar automação** (existe): o que é o Clark → conectar exchange → definir estratégia → revisar risco → oferta/assinatura.
-- **Fluxo B — Como chegar ao Clark** (planejado): o caminho do dinheiro → comprar Depix → SWAP + SideShift → BloFin → conectar ao Clark.
-- Status: planejado, não implementado. Decisões em aberto: seletor de fluxo, telemetria por fluxo, copy final.
+O onboarding é uma página de venda, não um manual de instruções. Seu trabalho é converter: problema → solução, problema → esperança, moeda fraca → lucrar em dólar. Deixar claro que é simples de configurar e que qualquer pessoa consegue. Estabelecer confiança com o visitante antes de pedir o cadastro e o pagamento. A implementação do onboarding como página de venda (copy, fluxo de conversão, integração com pagamento) é tarefa de implementação e vai para o `diary.md`.
 
 ## 15. Status e prioridades
 
@@ -221,13 +221,30 @@ O ICP não sabe usar carteira, API key ou exchange. O tutorial é o que torna o 
   2. Confirmação de PIX não fecha o loop: sem webhook da Deflow, sem consumer de `Channel.INVOICE`, `get_payment_status` é stub.
 - **Validação:** divulgar no TikTok e validar na prática; testar divulgação pré-lançamento para medir resposta antes de investir mais.
 
-## 16. Métricas
+## 16. Métricas — requisitos de produto
 
-- Visitas da raiz `/` (contador com rótulo `route="/"`, exportado via OTel → Prometheus → Grafana).
-- Conversão do funil: visitas → cadastro → trial → pagamento.
-- Meta: 10 usuários pagantes.
+Métricas são requisito de produto, não complemento. Métricas obrigatórias:
 
-## 17. Referências técnicas
+- **Cadastro:** número de usuários cadastrados.
+- **Ativação de automação:** usuários que ativaram a automação após o cadastro.
+- **Trials de 7 dias ativos:** trials iniciados no `enable_automation` e ainda dentro do período de sete dias.
+- **Automações com erro:** automações que falharam na execução.
+- **Métrica de erro:** taxa de erro das automações (erros divididos pelo total de execuções).
+
+A implementação da instrumentação e dos dashboards é tarefa de implementação e vai para o `diary.md`.
+
+## 17. Confiança e transparência
+
+O usuário precisa saber, para cada operação executada pelo Clark: que executou, por que executou, quanto custou e quanto ganhou. Cada operação é exibida com resultado líquido, taxas e preço médio. Os valores são mostrados em reais (R$) como referência principal, ao lado do ativo em BTC e do valor em USD.
+
+## 18. Legal e compliance
+
+- Termos de uso.
+- Política de privacidade.
+- Página de excluir conta, com métrica associada (exclusões de conta rastreadas como produto).
+- Consentimento explícito no onboarding: checkbox **não pré-selecionado** para termos de uso e coleta de dados.
+
+## 19. Referências técnicas
 
 - `README.md` — arquitetura e engenharia.
 - `diary.md` — backlog e prioridades do projeto.

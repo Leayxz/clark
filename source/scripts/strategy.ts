@@ -48,6 +48,7 @@ class AutomationStrategyController {
 
     private async loadExchangeData(): Promise<void> {
         this.setPreviewLoading(true);
+        this.disableFormElements(true);
         try {
             const response = await this.fetchExchangeData();
 
@@ -275,11 +276,15 @@ class AutomationStrategyController {
         if (!messageElement || !csrf) return;       
         const body = this.buildConfigurationRequestBody();
 
+        const saveStrategyButton = this.getElementById<HTMLButtonElement>("save-strategy");
+        if (saveStrategyButton) saveStrategyButton.disabled = true;
+
         this.showConfigurationSaving(messageElement);
         const response = await this.sendConfigurationRequest(body, csrf.value);
 
         if (!response.ok) {
             this.showConfigurationError(messageElement);
+            if (saveStrategyButton) saveStrategyButton.disabled = false;
             return;
         }
 
@@ -342,11 +347,16 @@ class AutomationStrategyController {
         const payload = this.buildApiCredentialsPayload(apiKey, apiSecret, apiPassphrase);
         const csrf = this.resolveCsrfToken();
         if (!messageElement || !csrf) return;
+
+        const saveApiButton = this.getElementById<HTMLButtonElement>("save-api");
+        if (saveApiButton) saveApiButton.disabled = true;
+
         this.showApiSaving(messageElement);
         const response = await this.sendApiCredentialsRequest(payload, csrf.value);
 
         if (!response.ok) {
             this.showApiCredentialsError(messageElement);
+            if (saveApiButton) saveApiButton.disabled = false;
             return;
         }
 
@@ -402,6 +412,7 @@ class AutomationStrategyController {
     private async toggleAutomation(): Promise<void> {
         const button = this.getElementById<HTMLButtonElement>("enable_automation");
         if (!button) return;
+        button.disabled = true;
 
         const enabled = button.dataset.enabled === "true";
         const endpoint = this.resolveAutomationEndpoint(enabled);
@@ -433,6 +444,7 @@ class AutomationStrategyController {
 
     private handleToggleFailure(button: HTMLButtonElement, enabled: boolean): void {
         button.textContent = enabled ? "Desativar Automação" : "Ativar Automação";
+        button.disabled = false;
     }
 
     private redirectToStrategyPage(): void {

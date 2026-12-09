@@ -107,7 +107,7 @@
                         </div>
 
                         <p class="strategy-page__message" id="configuration_message" hidden></p>
-                        <button class="strategy-page__btn strategy-page__btn--primary" type="submit" id="save-strategy">Salvar Estratégia</button>
+                        <button class="strategy-page__btn strategy-page__btn--primary" type="submit" id="save-strategy" disabled>Salvar Estratégia</button>
 
                         </form>
                     </div>
@@ -151,7 +151,7 @@
                             </div>
 
                             <p class="strategy-page__message" id="api_message"></p>
-                            <button class="strategy-page__btn strategy-page__btn--primary" type="submit" id="save-api">Salvar e Testar Conexão</button>
+                            <button class="strategy-page__btn strategy-page__btn--primary" type="submit" id="save-api" disabled>Salvar e Testar Conexão</button>
 
                         </form>
                     </div>
@@ -173,7 +173,7 @@
                         <div class="strategy-page__status-desc" id="sub_status_automation">Execução Parada!</div>
                     </div>
                 </div>
-                <button class="strategy-page__toggle-btn" id="enable_automation" type="button">Ativar Automação</button>
+                <button class="strategy-page__toggle-btn" id="enable_automation" type="button" disabled>Ativar Automação</button>
             </div>
 
             <script type="module" src="{% static 'javascript/strategy.js' %}"></script>

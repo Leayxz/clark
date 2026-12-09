@@ -1,0 +1,185 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+    <head>
+        <meta charset="UTF-8">
+        <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Clark — Automação</title>
+        <meta name="description" content="Configure a estratégia, conecte sua exchange e ative a automação do Clark.">
+        <link rel="stylesheet" href="{% static 'strategy.css' %}">
+        <link rel="stylesheet" href="{% static 'sidebar.css' %}">
+    </head>
+
+    <body>
+        <div class="strategy-page">
+            {% include "sidebar.html" %}
+
+            <header class="strategy-page__header">
+                <div class="strategy-page__container-header">
+                    <div class="strategy-page__brand">Clark <span class="strategy-page__brand__mark">丰</span></div>
+                    <p class="strategy-page__subtitle">Configure sua estratégia e deixe o Clark operar por você.</p>
+                </div>
+            </header>
+
+            <div class="strategy-page__sections-row">
+                <section class="strategy-page__section">
+                    
+                    <h2 class="strategy-page__section-title">Estratégia</h2>
+                    
+                    <div class="strategy-page__card strategy-page__card--strategy">
+                        <form id="configuration_form" method="post"> {% csrf_token %}
+
+                        <div class="strategy-page__input-group">
+
+                            <div class="strategy-page__field">
+                                <label class="strategy-page__field-label" for="percentage_profit">Alvo Lucro (%)</label>
+                                <span class="input-wrapper is-loading">
+                                    <input class="strategy-page__input" type="number" id="percentage_profit" name="percentage_profit" min="0" step="0.1" required>
+                                </span>
+                                <div class="strategy-page__field-hint">Alvo de lucro por operação</div>
+                            </div>
+
+                            <div class="strategy-page__field">
+                                <label class="strategy-page__field-label" for="buy_variation">Variação Compra ($)</label>
+                                <span class="input-wrapper is-loading">
+                                    <input class="strategy-page__input" type="number" id="buy_variation" name="buy_variation" min="0" step="100" required>
+                                </span>
+                                <div class="strategy-page__field-hint">Variação mínima para disparar compra</div>
+                            </div>
+
+                        </div>
+
+                        <div class="strategy-page__input-group" style="margin-top: 16px;">
+                            
+                            <div class="strategy-page__field">
+                                <label class="strategy-page__field-label" for="margin_usd">Margem ($)</label>
+                                <span class="input-wrapper is-loading">
+                                    <input class="strategy-page__input" type="number" id="margin_usd" name="margin_usd" min="1" required>
+                                </span>
+                                <div class="strategy-page__field-hint">Capital exposto por operação</div>
+                            </div>
+
+                            <div class="strategy-page__field">
+                                <label class="strategy-page__field-label" for="leverage">Alavancagem</label>
+                                <span class="input-wrapper is-loading">
+                                    <input class="strategy-page__input" type="number" id="leverage" name="leverage" min="1" max="100" required>
+                                </span>
+                                <div class="strategy-page__field-hint">Multiplicador de posição</div>
+                            </div>
+
+                        </div>
+
+                        <div class="strategy-page__preview is-loading" id="strategy-preview">
+                            
+                            <div class="strategy-page__preview-title">Pré-Visualização da Configuração</div>
+                            
+                            <div class="strategy-page__preview-row">
+                                <span class="strategy-page__preview-row-label">Variação Compra $</span>
+                                <span class="input-wrapper is-loading">
+                                    <span class="strategy-page__preview-row-value" id="buy_variation_preview"></span>
+                                </span>
+                            </div>
+
+                            <div class="strategy-page__preview-row">
+                                <span class="strategy-page__preview-row-label">Alvo Lucro %</span>
+                                <span class="input-wrapper is-loading">
+                                    <span class="strategy-page__preview-row-value" id="percentage_profit_preview"></span>
+                                </span>
+                            </div>
+
+                            <div class="strategy-page__preview-row">
+                                <span class="strategy-page__preview-row-label">Exposição ($)</span>
+                                <span class="input-wrapper is-loading">
+                                    <span class="strategy-page__preview-row-value" id="margin_usd_preview"></span>
+                                </span>
+                            </div>
+
+                            <div class="strategy-page__preview-row">
+                                <span class="strategy-page__preview-row-label">Alavancagem</span>
+                                <span class="input-wrapper is-loading">
+                                    <span class="strategy-page__preview-row-value" id="leverage_preview"></span>
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <p class="strategy-page__message" id="configuration_message" hidden></p>
+                        <button class="strategy-page__btn strategy-page__btn--primary" type="submit" id="save-strategy">Salvar Estratégia</button>
+
+                        </form>
+                    </div>
+                </section>
+
+
+                <section class="strategy-page__section">
+                    <h2 class="strategy-page__section-title">Conexão Api</h2>
+                    <div class="strategy-page__card strategy-page__card--api">
+                        
+                        <div class="strategy-page__api-status strategy-page__api-status--disconnected" id="api-status">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"> <polyline points="20 6 9 17 4 12"/> </svg>
+                            <span id="api-status-text">Api Desconectada — Configure Suas Chaves</span>
+                        </div>
+
+                        <form id="form_api" method="post"> {% csrf_token %}
+
+                            <div id="blofin-fields">
+                                <div class="strategy-page__field">
+                                    <label class="strategy-page__field-label" for="api_key">Api Key</label>
+                                    <span class="input-wrapper is-loading">
+                                        <input class="strategy-page__input" type="password" id="api_key" name="API_KEY" value="" placeholder="cole sua api key" required>
+                                    </span>
+                                    <div class="strategy-page__field-hint">Chave de acesso à exchange</div>
+                                </div>
+
+                                <div class="strategy-page__field">
+                                    <label class="strategy-page__field-label" for="api_secret">Secret Key</label>
+                                    <span class="input-wrapper is-loading">
+                                        <input class="strategy-page__input" type="password" id="api_secret" name="API_SECRET" value="" placeholder="cole sua secret key" required>
+                                    </span>
+                                    <div class="strategy-page__field-hint">Chave secreta — Nunca compartilhada</div>
+                                </div>
+
+                                <div class="strategy-page__field">
+                                    <label class="strategy-page__field-label" for="api_passphrase">Passphrase</label>
+                                    <span class="input-wrapper is-loading">
+                                        <input class="strategy-page__input" type="password" id="api_passphrase" name="passphrase" value="" placeholder="sua passphrase">
+                                    </span>
+                                    <div class="strategy-page__field-hint">Passphrase da api (se necessário)</div>
+                                </div>
+                            </div>
+
+                            <p class="strategy-page__message" id="api_message"></p>
+                            <button class="strategy-page__btn strategy-page__btn--primary" type="submit" id="save-api">Salvar e Testar Conexão</button>
+
+                        </form>
+                    </div>
+                </section>
+            </div>
+
+            <div class="strategy-page__risk">
+                <svg class="strategy-page__risk-icon" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/> <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/> </svg>
+                <div class="strategy-page__risk-text">
+                    <strong>ATENÇÃO:</strong> O Clark executará ordens reais na sua exchange. Revise cuidadosamente os valores de margem e alavancagem antes de ativar. O clark nunca solicitará saques ou transferências.
+                </div>
+            </div>
+
+            <div class="strategy-page__status-banner">
+                <div class="strategy-page__status-info">
+                    <span class="strategy-page__banner-dot" id="dot_animation"></span>
+                    <div>
+                        <div class="strategy-page__status-label" id="status_label">Automação Inativa</div>
+                        <div class="strategy-page__status-desc" id="sub_status_automation">Execução Parada!</div>
+                    </div>
+                </div>
+                <button class="strategy-page__toggle-btn" id="enable_automation" type="button">Ativar Automação</button>
+            </div>
+
+            <script type="module" src="{% static 'javascript/strategy.js' %}"></script>
+            <script type="module" src="{% static 'javascript/sidebar.js' %}"></script>
+
+        </div>
+    </body>
+</html>

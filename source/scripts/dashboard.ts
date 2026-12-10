@@ -1,5 +1,5 @@
 interface OperationRecord {
-    tipo: string;
+    operationType: string;
     profit: number | null;
     closed_at: string | null;
 }
@@ -26,36 +26,23 @@ type PeriodType = "today" | "month" | "all_time";
 
 class Dashboard {
 
-    constructor() {
-        this.loadInitialData();
-        this.startListening();
-    }
+    constructor() { this.loadInitialData(); this.startListening(); }
 
     async loadInitialData(): Promise<void> {
-        await Promise.all([
-            this.loadDashboardOverview(),
-            this.loadPeriodOverview("today"),
-        ]);
+        await Promise.all([ this.loadDashboardOverview(), this.loadPeriodOverview("today"), ]);
     }
 
     startListening(): void {
-        document.getElementById("info_today")?.addEventListener("click", () => {
-            this.loadPeriodOverview("today");
-        });
-        document.getElementById("info_month")?.addEventListener("click", () => {
-            this.loadPeriodOverview("month");
-        });
-        document.getElementById("info_all_time")?.addEventListener("click", () => {
-            this.loadPeriodOverview("all_time");
-        });
+        document.getElementById("information_today")?.addEventListener("click", () => { this.loadPeriodOverview("today"); });
+        document.getElementById("information_month")?.addEventListener("click", () => { this.loadPeriodOverview("month"); });
+        document.getElementById("information_all_time")?.addEventListener("click", () => { this.loadPeriodOverview("all_time"); });
     }
 
     async loadPeriodOverview(period: PeriodType): Promise<void> {
+
         try {
-            const response = await fetch(
-                `/api/v1/dashboard/period?period=${period}`,
-                { method: "GET", credentials: "include" }
-            );
+            const response = await fetch( `/api/v1/dashboard/period?period=${period}`, { method: "GET", credentials: "include" } );
+
             if (response.status === 401) {
                 this.redirectToLogin();
                 return;
@@ -63,19 +50,22 @@ class Dashboard {
 
             const data: PeriodOverviewData = await response.json();
             this.renderPeriodOverview(data, period);
-        } catch {
+        }
+
+        catch {
             this.showNotAvailable();
-        } finally {
+        }
+
+        finally {
             this.removeLoadingState();
         }
     }
 
     async loadDashboardOverview(): Promise<void> {
+
         try {
-            const response = await fetch("/api/v1/dashboard", {
-                method: "GET",
-                credentials: "include",
-            });
+            const response = await fetch("/api/v1/dashboard", { method: "GET", credentials: "include", });
+
             if (response.status === 401) {
                 this.redirectToLogin();
                 return;
@@ -83,9 +73,13 @@ class Dashboard {
 
             const data: OverviewData = await response.json();
             this.renderDashboardOverview(data);
-        } catch {
+        }
+
+        catch {
             this.showNotAvailable();
-        } finally {
+        }
+
+        finally {
             this.removeLoadingState();
         }
     }
@@ -95,9 +89,7 @@ class Dashboard {
     }
 
     private removeLoadingState(): void {
-        document.querySelectorAll(".is-loading").forEach((element) => {
-            element.classList.remove("is-loading");
-        });
+        document.querySelectorAll(".is-loading").forEach((element) => { element.classList.remove("is-loading"); });
     }
 
     private showNotAvailable(): void {
@@ -106,26 +98,24 @@ class Dashboard {
     }
 
     private setAllOverviewFieldsToNotAvailable(): void {
+
         const fieldIds = [
             "total_patrimony", "usd_patrimony",
-            "resultado_acumulado", "resultado_acumulado_usd",
+            "accumulated_result", "accumulated_result_usd",
             "goal_target", "current_goal_state", "goal_remaining",
             "total_operations", "open_orders", "total_fees", "total_fees_usd",
             "total_margin_used", "total_margin_used_usd",
         ];
+
         fieldIds.forEach((fieldId) => {
             const element = document.getElementById(fieldId);
-            if (element) {
-                element.textContent = "N/A";
-            }
+            if (element) { element.textContent = "N/A"; }
         });
     }
 
     private resetGoalProgressBar(): void {
         const bar = document.getElementById("goal_progress_bar");
-        if (bar) {
-            bar.style.width = "0%";
-        }
+        if (bar) { bar.style.width = "0%"; }
     }
 
     private renderPeriodOverview(data: PeriodOverviewData, period: PeriodType): void {
@@ -134,37 +124,32 @@ class Dashboard {
     }
 
     private renderPeriodOverviewButtons(period: PeriodType): void {
-        this.setButtonActive("info_today", period === "today");
-        this.setButtonActive("info_month", period === "month");
-        this.setButtonActive("info_all_time", period === "all_time");
+        this.setButtonActive("information_today", period === "today");
+        this.setButtonActive("information_month", period === "month");
+        this.setButtonActive("information_all_time", period === "all_time");
     }
 
     private renderPeriodOverviewValues(data: PeriodOverviewData): void {
         this.setFieldText("total_operations", String(data.total_operations));
         this.setFieldText("total_fees", `丰 ${data.total_fees}`);
         this.setFieldText("total_fees_usd", this.formatUsdFromSatoshis(data.total_fees, data.btc_usd_price));
-        this.setFieldText("resultado_acumulado_usd", this.formatUsdFromSatoshis(data.total_profit, data.btc_usd_price));
-        this.setFieldText("resultado_acumulado", this.formatProfitSats(data.total_profit));
+        this.setFieldText("accumulated_result_usd", this.formatUsdFromSatoshis(data.total_profit, data.btc_usd_price));
+        this.setFieldText("accumulated_result", this.formatProfitSats(data.total_profit));
     }
 
     private setButtonActive(elementId: string, isActive: boolean): void {
         const element = document.getElementById(elementId);
-        if (element) {
-            element.classList.toggle("active", isActive);
-        }
+        if (element) { element.classList.toggle("clark__tab--active", isActive); }
     }
 
     private setFieldText(elementId: string, text: string): void {
         const element = document.getElementById(elementId);
-        if (element) {
-            element.textContent = text;
-        }
+        if (element) { element.textContent = text; }
     }
 
     private formatProfitSats(profit: number): string {
-        if (profit) {
-            return this.formatNumberWithSatsSuffix(profit);
-        }
+        if (profit) { return this.formatNumberWithSatsSuffix(profit); }
+
         return `丰 ${profit.toFixed(5)}`;
     }
 
@@ -212,7 +197,13 @@ class Dashboard {
 
     private renderGoalProgress(data: OverviewData): void {
         const progressPercent = Math.max((data.all_time_profit / data.goal_target) * 100, 0);
-        this.setFieldText("goal_progress_bar", `${progressPercent}%`);
+        const progressBar = document.getElementById("goal_progress_bar");
+        const progressContainer = progressBar?.parentElement;
+
+        if (progressBar) { progressBar.style.width = `${progressPercent}%`; }
+        
+        if (progressContainer) { progressContainer.setAttribute("aria-valuenow", String(progressPercent)); }
+
         this.setFieldText("goal_remaining", `· ${Math.abs(data.all_time_profit - data.goal_target)} sats restantes`);
     }
 
@@ -224,6 +215,7 @@ class Dashboard {
     private renderOperationsList(data: OverviewData): void {
         const container = this.getOperationsContainer();
         const template = this.getOperationTemplate();
+
         if (!container || !template) return;
 
         container.replaceChildren();
@@ -239,40 +231,38 @@ class Dashboard {
     }
 
     private getOperationTemplate(): HTMLTemplateElement | null {
-        const element = document.getElementById("op-template");
+        const element = document.getElementById("operation-template");
         if (!(element instanceof HTMLTemplateElement)) return null;
         return element;
     }
 
     private createOperationRow(operation: OperationRecord, template: HTMLTemplateElement): HTMLElement {
         const row = template.content.firstElementChild;
-        if (!(row instanceof HTMLElement)) {
-            throw new Error("Operation template row is not an HTMLElement");
-        }
+        if (!(row instanceof HTMLElement)) { throw new Error("Operation template row is not an HTMLElement"); }
         return this.cloneAndFillRow(row, operation);
     }
 
     private cloneAndFillRow(row: HTMLElement, operation: OperationRecord): HTMLElement {
         const clone = row.cloneNode(true);
-        if (!(clone instanceof HTMLElement)) {
-            throw new Error("Cloned row is not an HTMLElement");
-        }
+        if (!(clone instanceof HTMLElement)) { throw new Error("Cloned row is not an HTMLElement"); }
         this.fillOperationRow(clone, operation);
         return clone;
     }
 
     private fillOperationRow(row: HTMLElement, operation: OperationRecord): void {
         const side = this.determineOperationSide(operation);
-        const icon = row.querySelector(".clark-op-icon");
-        const type = row.querySelector(".clark-op-type");
-        const time = row.querySelector(".clark-op-time");
-        const result = row.querySelector(".clark-op-result");
+        const icon = row.querySelector("[data-operation-icon]");
+        const type = row.querySelector("[data-operation-type]");
+        const time = row.querySelector("[data-operation-time]");
+        const result = row.querySelector("[data-operation-result]");
+
         if (!icon || !type || !time || !result) {
             throw new Error("Operation row is missing required child elements");
         }
+
         const operationSide = side as "buy" | "sell";
-        icon.classList.add(operationSide);
-        type.classList.add(operationSide);
+        icon.classList.add(`clark__operation-icon--${operationSide}`);
+        type.classList.add(`clark__operation-type--${operationSide}`);
         type.textContent = this.isBuyOperation(operation) ? "Compra" : "Venda";
         time.textContent = operation.closed_at ?? "";
         this.setResultText(result, operation.profit);
@@ -283,90 +273,88 @@ class Dashboard {
     }
 
     private isBuyOperation(operation: OperationRecord): boolean {
-        return String(operation.tipo).toUpperCase().includes("COMPRA");
+        return String(operation.operationType).toUpperCase().includes("COMPRA");
     }
 
     private setResultText(result: Element, profit: number | null): void {
         const value = profit ?? 0;
         const isPositive = value >= 0;
+
         result.textContent = isPositive
             ? `+ ${value} Sats`
             : `− ${Math.abs(value)}`;
-        if (isPositive) {
-            result.classList.add("clark-positive");
-        } else {
-            result.classList.add("clark-negative");
-        }
+
+        if (isPositive) { result.classList.add("clark-positive"); }
+
+        else { result.classList.add("clark-negative"); }
     }
 }
 
 class GoalModal {
-    constructor(dashboard: Dashboard) {
-        this.dashboard = dashboard;
-        this.startListening();
-    }
 
-    private dashboard: Dashboard;
+    constructor(dashboard: Dashboard) { this.dashboard = dashboard; this.startListening(); }
 
     startListening(): void {
-        document.getElementById("change-goal")?.addEventListener("click", () => {
-            this.openModal();
-        });
-        document.getElementById("goal-cancel")?.addEventListener("click", () => {
-            this.closeModal();
-        });
-        document.getElementById("goal-save")?.addEventListener("click", async () => {
-            await this.saveGoal();
-        });
+        document.getElementById("change-goal")?.addEventListener("click", () => { this.openModal(); });
+        document.getElementById("goal-cancel")?.addEventListener("click", () => { this.closeModal(); });
+        document.getElementById("goal-form")?.addEventListener("submit", async (event) => { event.preventDefault(); await this.saveGoal(); });
     }
 
     private openModal(): void {
         const modal = this.getGoalModal();
         const input = this.getGoalInput();
         const error = this.getGoalError();
-        if (!modal || !input || !error) {
-            return;
-        }
+
+        if (!modal || !input || !error) { return; }
+
         error.hidden = true;
         input.value = "";
-        modal.classList.add("active");
+        modal.classList.add("clark__modal--open");
+        modal.classList.remove("clark__modal--closed");
         input.focus();
     }
 
     private closeModal(): void {
         const modal = document.getElementById("modal-goal");
+
         if (modal) {
-            modal.classList.remove("active");
+            modal.classList.remove("clark__modal--open");
+            modal.classList.add("clark__modal--closed");
         }
     }
 
     private async saveGoal(): Promise<void> {
         const input = this.getGoalInput();
         const error = this.getGoalError();
-        if (!input || !error) {
-            return;
-        }
+
+        if (!input || !error) { return; }
+
         const value = Number(input.value);
         if (!this.isValidGoalValue(value)) {
             error.textContent = "Informe um valor maior que zero.";
             error.hidden = false;
             return;
         }
-        const csrf = this.getCsrfToken();
-        if (!csrf) {
+
+        const securityToken = this.getSecurityToken();
+
+        if (!securityToken) {
             error.textContent = "Não foi possível enviar: token de segurança ausente.";
             error.hidden = false;
             return;
         }
-        const response = await fetch("/api/v1/dashboard/goal", {method: "PATCH", credentials: "include", headers: { "content-type": "application/json", "x-csrftoken": csrf.value, }, body: JSON.stringify({ goal_target: value }), });
+
+        const response = await fetch("/api/v1/dashboard/goal", { method: "PATCH", credentials: "include", headers: { "content-type": "application/json", "x-csrftoken": securityToken.value, }, body: JSON.stringify({ goal_target: value }), });
         if (response.status === 401) {
             this.redirectToLogin();
             return;
         }
+
         if (!response.ok) {
             await this.handleGoalSaveError(response, error);
             return;
         }
+
         this.closeModal();
         await this.dashboard.loadDashboardOverview();
     }
@@ -382,7 +370,7 @@ class GoalModal {
         error.hidden = false;
     }
 
-    private getCsrfToken(): HTMLInputElement | null {
+    private getSecurityToken(): HTMLInputElement | null {
         return document.querySelector("[name=csrfmiddlewaretoken]") as HTMLInputElement;
     }
 
@@ -401,11 +389,11 @@ class GoalModal {
     private getGoalError(): HTMLParagraphElement | null {
         return document.getElementById("goal-error") as HTMLParagraphElement;
     }
-}
 
+    private dashboard: Dashboard;
+}
 
 document.addEventListener("DOMContentLoaded", async () => {
     const dashboard = new Dashboard();
-    new LogOut();
     new GoalModal(dashboard);
 });

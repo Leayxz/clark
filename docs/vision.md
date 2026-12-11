@@ -94,53 +94,121 @@ Filosofia: o sistema não precisa acertar todas as operações. Perdas pequenas 
 ### A escolhida: BloFin
 
 - **Fundação:** **setembro de 2019**, por **Matt** — fundador também da **TokenInsight** (março de 2018). Sediada em Marshall Islands/Cayman.
-- **Tipo:** CEX, **sem KYC** para operar (com ressalvas de reputação e risco de KYC pós-depósito — ver `diary.md`).
+
+- **Tipo:** CEX, **com KYC obrigatório** para criação de API.
+
 - **Contrato:** **BTC-USD (Coin-M, inverso)** — margem e PnL em **BTC**; notional em USD.
+
 - **Mínimo:** **1 contrato = US$1 de notional**; a 1x a margem é **~0,000015 BTC (~R$5)**.
+
 - **Alavancagem:** máx. 100x; **operamos a 1x** — a liquidação só ocorre com **~50% de queda**.
-- **Taxas:** **0,06% taker / 0,02% maker por lado**.
+
+- **Taxas:** **0,06% taker / 0,02% maker por lado** = **0,12% o round trip**.
+
 - **Funding:** cobrado a cada **8h**; entra no custo da saída.
-- **Posições:** **individuais** (cada operação é uma posição própria).
-- **Por que ela:** sem KYC, margem mínima em BTC (acessível), **PnL contínuo (sem poeira)** e 1x com liquidação distante. É o "melhor dos dois mundos".
+
+- **Posições:** **individuais** (cada operação é uma posição própria, com margem própria e preço de liquidação próprio).
+
+- **Por que ela:** é a exchange que mais se aproxima do **requisito ideal** do Clark (coin-M, valor de entrada baixo, isolada separada), com taxas competitivas (0,12% round trip) e margem mínima acessível (~1 USD).
 
 ### As demais mapeadas (não escolhidas)
 
-- **Hyperliquid** — perp/spot **non-custodial**; mínimo de **US$10** de notional.
-- **GMX** — perp/spot (pool, Chainlink) non-custodial; mínimo **~US$2**; sem KYC.
-- **dYdX** — perp non-custodial; mínimo **~US$8** (0,0001 BTC); sem KYC.
-- **Lighter** — perp (order book ZK) non-custodial; mínimo **US$10**; **taxa 0%**; sem KYC.
-- **Phemex** — coin-M, no-KYC entry.
-- **BYDFi** — coin-M, no-KYC (saque até US$50k/dia).
-- **Toobit** — no-KYC (Level 0).
+- **LNMarkets** — **BTC-USD (Coin-M, inverso)**, margem e PnL em **BTC**, isolada separada. Exige KYC obrigatório no onboarding. Taxas: **0,10% taker / 0,10% maker** = **0,20% o round trip** — taxas muito altas para o modelo de grid de 0,7% do Clark.
+
+- **BingX** — **BTC-USD (Coin-M, inverso)**, margem e PnL em **BTC**, isolada separada. Exige KYC. Taxas: **0,05% taker / 0,02% maker** = **0,10% o round trip** — as taxas mais baixas das três, mas o **mínimo de margem é alto (0,0021 BTC)**, inviável para o modelo de operações pequenas do Clark.
+
+- **Hyperliquid** — perp/spot **non-custodial**; mínimo de **US$10** de notional; **não é coin-M** (USDT-margined).
+
+- **GMX** — perp/spot (pool, Chainlink) non-custodial; mínimo **~US$2**; sem KYC; **não é coin-M**.
+
+- **dYdX** — perp non-custodial; mínimo **~US$8** (0,0001 BTC); sem KYC; **não é coin-M**.
+
+- **Lighter** — perp (order book ZK) non-custodial; mínimo **US$10**; **taxa 0%**; sem KYC; **não é coin-M**.
+
+- **Phemex** — **coin-M**, no-KYC entry. **Limitações não confirmadas:** não foi possível verificar isolated margin separada, entrada mínima nem taxas atualizadas (documentação inacessível no momento da investigação).
+
+- **BYDFi** — **coin-M**, no-KYC (saque até US$50k/dia). Taxas: **0,02% maker / 0,06% taker** = **0,12% o round trip** (idêntico à BloFin). **Limitações não confirmadas:** não foi possível verificar isolated margin separada nem entrada mínima (documentação inacessível no momento da investigação).
+
+- **Toobit** — **no-KYC (Level 0)**. **Não é coin-M** (apenas USDT-M perpetual confirmado: BTCUSDT USDT Margined, min order 0,0001 BTC).
+
 - **Bitunix** — coin-M; **saque exige KYC**.
-- **Descartadas por KYC obrigatório:** Bybit, Binance, OKX, Deribit, KuCoin, HTX, BingX, Bitget, Gate.io, MEXC, WOO X.
+
+- **Descartadas por KYC obrigatório:** Bybit, Binance, OKX, Deribit, KuCoin, HTX, Bitget, Gate.io, MEXC, WOO X.
+
 - **BitMEX** encerrou as operações em set/2026.
-- **LNMarkets descontinuada** em 12/11/2026 por KYC obrigatório.
-- **Hyperliquid removida** em 16/11/2026 por decisão do fundador — fora do produto até segunda ordem.
+
+### Tabela comparativa — exchanges mapeadas
+
+| Exchange | Coin-M | Isolada separada | Entrada mínima | Taxas round trip | KYC | Limitação principal |
+|----------|--------|------------------|----------------|------------------|-----|---------------------|
+| **BloFin (escolhida)** | ✅ Sim | ✅ Sim | ~1 USD (~0,000015 BTC a 1x) | 0,12% | Obrigatório | Nenhuma nos 4 requisitos |
+| LNMarkets | ✅ Sim | ✅ Sim | ~1 USD (~0,000015 BTC a 1x) | 0,20% | Obrigatório | Taxas muito altas |
+| BingX | ✅ Sim | ✅ Sim | 0,0021 BTC (alto) | 0,10% | Obrigatório | Entrada mínima inviável |
+| Hyperliquid | ❌ Não | — | US$10 | — | Não-KYC | Não é coin-M |
+| GMX | ❌ Não | — | ~US$2 | — | Não-KYC | Não é coin-M |
+| dYdX | ❌ Não | — | ~US$8 | — | Não-KYC | Não é coin-M |
+| Lighter | ❌ Não | — | US$10 | — | Não-KYC | Não é coin-M |
+| Phemex | ✅ Sim | ❓ Não confirmado | ❓ Não confirmado | ❓ Não confirmado | Não-KYC (entry) | Dados não confirmados |
+| BYDFi | ✅ Sim | ❓ Não confirmado | ❓ Não confirmado | 0,12% | Não-KYC (até US$50k saque) | Dados não confirmados |
+| Toobit | ❌ Não (USDT-M) | — | 0,0001 BTC | — | Não-KYC (Level 0) | Não é coin-M |
+| Bitunix | ✅ Sim | ❓ Não confirmado | ❓ Não confirmado | ❓ Não confirmado | Saque exige KYC | KYC no saque |
+
+### Por que a BloFin é a escolhida
+
+O Clark busca uma exchange que atenda a **todos** os requisitos abaixo:
+
+1. **Coin-M (inverso):** margem e PnL na moeda subjacente (BTC), evitando resíduo de lote (poeira) no spot.
+2. **Valor de entrada baixo:** mínimo acessível por operação (ex.: ~1 USD de notional).
+3. **Isolada separada:** cada compra cria uma posição própria, com margem própria e preço de liquidação próprio — sem cross-margin entre operações.
+4. **KYC:** exigido pela exchange, não pelo Clark. O Clark nunca pede verificação de identidade ao usuário.
+
+**Decisão:** **BloFin** é a exchange que mais se aproxima desses requisitos. É a única que atende **todos os 4 requisitos confirmados**: coin-M, entrada baixa (~1 USD), isolada separada e taxas competitivas (0,12% round trip).
+
+**Por que não as outras:**
+- **LNMarkets:** atende coin-M e entrada baixa, mas taxas de 0,20% round trip — inviáveis para grid de 0,7%.
+- **BingX:** taxas mais baixas (0,10%), mas entrada mínima de 0,0021 BTC — inviável para operações pequenas.
+- **Phemex, BYDFi, Toobit:** sem KYC, mas não tiveram isolated margin e entrada mínima confirmadas; Toobit não é coin-M.
+- **Hyperliquid, GMX, dYdX, Lighter:** não são coin-M.
+- **Bybit, Binance, OKX, Deribit, KuCoin, HTX, Bitget, Gate.io, MEXC, WOO X:** descartadas por KYC obrigatório.
+- **BitMEX:** encerrou operações.
+
+**Trade-off aceito:** todas as exchanges viáveis exigem KYC. O Clark não pede KYC ao usuário; a KYC é responsabilidade da BloFin no momento da criação da conta e da API.
 
 ### Conexão
 
-- **BloFin:** API key (fundos na exchange — o Clark nunca tem custódia).
+- **BloFin:** API key (fundos na exchange — o Clark nunca tem custódia). A KYC é exigida pela BloFin no momento da criação da conta e da API, não pelo Clark.
 
 ## 7. Monetização e pagamentos
 
 - Assinatura mensal: **R$59,90** (oferta beta, mantida até 100 usuários). Com cupom de afiliado: **10% de desconto** sobre o preço em vigor.
+
 - Depois do teste inicial, tentar **R$99,90/mês ou mais**.
+
 - Fluxo de caixa de lançamento: cliente paga **R$53,91** com o cupom de afiliado (10% de desconto sobre R$59,90). O Clark paga ao afiliado **R$13,48** (comissão Gold de 25% sobre o valor pago) em DEPIX. Clark líquido: **R$40,43** por usuário. A 100 usuários: Clark R$4.043; afiliado Gold R$1.348.
+
 - Comissão sobre o valor pago (R$53,91), não sobre o preço cheio. Bronze 10% → R$5,39; Prata 15% → R$8,09; Gold 25% → R$13,48 (mesma base de R$53,91).
+
 - Pagamento em **PIX** via DeflowExchange. O provedor do PIX pede CPF; isso não é KYC do Clark.
+
 - **Decisão de meio de pagamento:** manter o fluxo de pagamento **somente com PIX** e não usar Lightning por enquanto. Isso porque o PIX é o principal meio de pagamento do Brasil. Não faz sentido adicionar carga cognitiva para o usuário ou poluir o checkout com métodos de pagamento que podem ser mais complicados.
+
 - **Trial de 7 dias**, one-shot por usuário, iniciado no `enable_automation`.
+
 - **Afiliados:** comissão progressiva 10/15/25% (Bronze/Prata/Ouro, por número de usuários pagantes no canal do afiliado). Doses: **abaixo de 15 usuários = Bronze**; de **15 a 24 = Prata**; **25 ou mais = Ouro**. Paga em **DEPIX via Liquid Network** (carteira LQ1). Liberação 7 dias após confirmação do pagamento.
+
 - Nunca descrever o repasse como 'BTC via Liquid Network' ou 'Lightning': é **DEPIX via Liquid Network**.
 
 ## 8. Landing e distribuição
 
 **Landing:** responde quatro objeções do visitante antes de pedir qualquer cadastro:
 1. **Isso é para mim?** Sim, se você entende que o real é uma moeda fraca e falida, quer fugir dela e quer acumular BTC atrelado ao dólar sem precisar ser trader.
+
 2. **O que é isso?** Uma automação que compra e vende Bitcoin por você, a 1x, na BloFin, sem custódia do Clark.
+
 3. **O que resolve?** Tira seu dinheiro do real e coloca para trabalhar em dólar, com cada operação explicada (o que foi executado, por que, quanto custou e quanto ganhou).
+
 4. **Posso confiar?** Segurança e confiabilidade são pilares core: sem custódia do Clark (os fundos ficam na exchange do usuário), sem KYC no Clark, transparência total de cada operação e controle total para pausar quando quiser.
+
 **Canais:** TikTok, Twitter/X e YouTube direcionam o tráfego para o onboarding. Sem detalhamento tático, orçamentos ou critérios de corte nesta seção.
 
 ## 9. Prova social
@@ -154,7 +222,8 @@ Decisão do fundador: usar claims de automações ativas, volume de operações 
 **Dentro:**
 
 - Automação de compra/venda por faixas de preço, 24/7.
-- Sem KYC e PIX; **BTC Coin-M (perp inverso) a 1x na BloFin**; sem custódia do Clark.
+- **O Clark não pede nem cobra KYC.** A KYC é exigida pela **BloFin**, a exchange subjacente, no momento da criação da conta e da API.
+- BTC Coin-M (perp inverso) a 1x na BloFin; sem custódia do Clark.
 - Trial, assinatura, afiliados.
 - Dashboard com transparência (resultado líquido, por operação).
 - Notificações (Telegram).
@@ -244,7 +313,16 @@ O usuário precisa saber, para cada operação executada pelo Clark: que executo
 - Página de excluir conta, com métrica associada (exclusões de conta rastreadas como produto).
 - Consentimento explícito no onboarding: checkbox **não pré-selecionado** para termos de uso e coleta de dados.
 
-## 19. Referências técnicas
+## 19. O não-problema do KYC
+
+Realizar KYC é um procedimento de identificação para evitar problemas de fraude. Não está relacionado com reporte ou entrega de dados financeiros.
+
+- **O Clark não pede KYC.** O usuário acessa o Clark sem qualquer verificação de identidade.
+- **A BloFin exige KYC.** A exchange subjacente exige verificação de identidade no onboarding para criar conta e gerar API Key. Esse KYC é de responsabilidade da BloFin, não do Clark.
+- **Não é reporte automático de dados financeiros.** O KYC da BloFin serve para identificação e prevenção de fraude (AML/CTF/sanções). Não implica que a BloFin reporte automaticamente dados financeiros do usuário ao Clark ou a terceiros por meio do Clark.
+- **O Clark não tem custódia.** Os fundos ficam na BloFin, na conta do usuário. O Clark apenas envia ordens via API Key.
+
+## 20. Referências técnicas
 
 - `README.md` — arquitetura e engenharia.
 - `diary.md` — backlog e prioridades do projeto.

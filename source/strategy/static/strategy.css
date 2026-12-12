@@ -119,6 +119,14 @@ body {
     background: var(--down);
 }
 
+.strategy-page__banner-dot.active {
+    background: var(--up);
+}
+
+.strategy-page__banner-dot.inactive {
+    background: var(--down);
+}
+
 @keyframes clark-pulse {
     0%, 100% { opacity: 1; transform: scale(1); }
     50% { opacity: 0.5; transform: scale(1.2); }
@@ -160,6 +168,10 @@ body {
 .strategy-page__toggle-btn:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+}
+
+.strategy-page__toggle-btn.active {
+    background: var(--up);
 }
 
 .strategy-page__risk {

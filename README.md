@@ -52,7 +52,4 @@
 
 ## Sobre o autor
 
-Leandro R. Martins — Engenheiro de Software  
-- GitHub: [Leayxz](https://github.com/Leayxz)  
-- LinkedIn: [leayx](https://linkedin.com/in/leayx)  
-- Email: leandromartinsr10@hotmail.com
+**Leandro R. Martins** — Engenheiro de Software construindo desde maio de 2025, colocando em prática tudo que aprendo na teoria. Descobri que queria seguir carreira na área pela CS50 HarvardX e hoje sou formando em Análise e Desenvolvimento de Software. Gosto de construir e oferecer valor no que construo.

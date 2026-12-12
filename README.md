@@ -46,7 +46,7 @@
 
 - **Docker Compose, GitHub Actions, GHCR e AWS EC2** — O ambiente sobe localmente com Docker Compose. O CI/CD roda no GitHub Actions: CI valida mudanças, CD constrói a imagem Docker, publica no GitHub Container Registry e reinicia os containers na EC2 via SSH.
 
-- **pytest e pytest-asyncio** — Testes automatizados cobrem a aplicação, com suporte a testes assíncronos do motor de trading e banco de dados descartável por fixture.
+- **Pytest e Pytest-Asyncio** — Testes automatizados cobrem a aplicação, com suporte a testes assíncronos do motor de trading e banco de dados descartável por fixture.
 
 ## Sobre o autor
 

@@ -1,12 +1,12 @@
 # Clark
 
-Clark é uma ferramenta de automação de compra e venda de Bitcoin (BTC) para quem quer proteger o dinheiro do real falido e lucrar em dólar, sem precisar ser trader. O Brasil tem uma moeda fraca que perde valor o tempo todo. Clark não vende retorno financeiro nem promete enriquecimento. Vende prosperidade e esperança: a possibilidade de sair do real, fechar posições em BTC atrelado ao dólar e acumular patrimônio em uma moeda forte.
+- Clark é uma ferramenta de automação de compra e venda de Bitcoin (BTC) para quem quer proteger o dinheiro do real falido e lucrar em dólar, sem precisar ser trader. O Brasil tem uma moeda fraca que perde valor o tempo todo. Clark não vende retorno financeiro nem promete enriquecimento. Vende prosperidade e esperança: a possibilidade de sair do real, fechar posições em BTC atrelado ao dólar e acumular patrimônio em uma moeda forte.
 
-O usuário não precisa entender de Bitcoin, não precisa ser trader, não quer ser trader e não quer estudar trading. Ele ativa a automação, o Clark compra e vende, e ele acompanha. Simplicidade é o diferencial: sem grids complicados, sem backtest, sem indicadores, sem jargão. Qualquer pessoa consegue configurar.
+- O usuário não precisa entender de Bitcoin, não precisa ser trader, não quer ser trader e não quer estudar trading. Ele ativa a automação, o Clark compra e vende, e ele acompanha. Simplicidade é o diferencial: sem grids complicados, sem backtest, sem indicadores, sem jargão. Qualquer pessoa consegue configurar.
 
 ## Como funciona
 
-O usuário se cadastra com e-mail e senha, recebe um trial de 7 dias e pode pagar a mensalidade via PIX gerado pelo provedor DeflowExchange. Após o pagamento, cria uma API key na BloFin (a exchange escolhida) e conecta ao Clark. Os fundos nunca saem da exchange do usuário — o Clark não tem custódia. Com a automação ativada, o Clark opera em futuros Coin-M BTC-USD na BloFin a 1x de alavancagem, comprando e vendendo em faixas de preço com grid de 0,7%, e o usuário acompanha cada operação em tempo real pelo dashboard e pelas notificações do Telegram.
+- O usuário se cadastra com e-mail e senha, recebe um trial de 7 dias e pode pagar a mensalidade via PIX gerado pelo provedor DeflowExchange. Após o pagamento, cria uma API key na BloFin (a exchange escolhida) e conecta ao Clark. Os fundos nunca saem da exchange do usuário — o Clark não tem custódia. Com a automação ativada, o Clark opera em futuros Coin-M BTC-USD na BloFin a 1x de alavancagem, comprando e vendendo em faixas de preço com grid de 0,7%, e o usuário acompanha cada operação em tempo real pelo dashboard e pelas notificações do Telegram.
 
 ## Funcionalidades
 

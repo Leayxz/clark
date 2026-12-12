@@ -1,11 +1,11 @@
-from .interfaces import AutomationProtocol
+from .interfaces import StrategyProtocol
 from ..dtos import ConfigurationDTO, ApiDTO
 from ..events import AutomationEvent, Channel
 
 
-class AutomationService:
+class StrategyService:
 
-    def __init__(self, repository: AutomationProtocol) -> None:
+    def __init__(self, repository: StrategyProtocol) -> None:
         self._repository = repository
 
 
@@ -17,7 +17,6 @@ class AutomationService:
 
 
     def enable_automation(self, exchange: str, user_id: str) -> bool:
-        """Ativa automação quando existir trial ou pagamento ativo, retornando True ou False."""
 
         if not self._repository.ensure_user_has_automation_access(user_id):
             return False
@@ -29,7 +28,6 @@ class AutomationService:
 
 
     def disable_automation(self, exchange: str, user_id: str) -> None:
-        """Desativa a automação publicando evento para o websocket parar de coletar/usar dados do usuário na exchange."""
         self._repository.remove_activated_automation(exchange, user_id)
         payload = {"type": AutomationEvent.STOPPED, "user_id": user_id, "exchange": exchange}
         self._repository.publish_event(Channel.AUTOMATION, payload)

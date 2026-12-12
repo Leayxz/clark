@@ -1,174 +1,56 @@
 # Clark
 
-> Sistema que toma decisões de compra e venda em tempo real, para múltiplos usuários ao mesmo tempo, sem precisar de mim no meio.
+Clark é uma ferramenta de automação de compra e venda de Bitcoin (BTC) para quem quer proteger o dinheiro do real falido e lucrar em dólar, sem precisar ser trader. O Brasil tem uma moeda fraca que perde valor o tempo todo. Clark não vende retorno financeiro nem promete enriquecimento. Vende prosperidade e esperança: a possibilidade de sair do real, fechar posições em BTC atrelado ao dólar e acumular patrimônio em uma moeda forte.
 
-## Engineering Highlights
+O usuário não precisa entender de Bitcoin, não precisa ser trader, não quer ser trader e não quer estudar trading. Ele ativa a automação, o Clark compra e vende, e ele acompanha. Simplicidade é o diferencial: sem grids complicados, sem backtest, sem indicadores, sem jargão. Qualquer pessoa consegue configurar.
 
-- **Arquitetura híbrida** — API Django síncrona coexistindo com motor de trading asyncio, comunicados via Redis Pub/Sub
-- **Multi-exchange via composição** — Providers (LNMarkets, Hyperliquid, BingX) implementando mesma interface
-- **Estado em memória** — Dados quentes no processo async, cache/banco como fallback de recuperação
-- **Observabilidade fim-a-fim** — OpenTelemetry SDK → Collector → Grafana/Prometheus/Loki/Tempo
-- **Repository Pattern + DI** — Protocols explícitas + container manual
-- **CI/CD** → GitHub Actions → GHCR → AWS EC2
+## Como funciona
 
-## Problema
-
-Operava manualmente em exchanges. Cada segundo de delay era decisão perdida. Construí a primeira versão: função única, estado espalhado em cache. Quando o processo caiu, perdi o estado de todas as ordens.
-
-A queda mostrou três coisas: estado em cache não sobrevive a restart do processo, não tinha tolerância a queda de processo — um kill e tudo se perde — e o código síncrono e o assíncrono estavam misturados, brigando pelo mesmo event loop.
-
-## Decisões Arquiteturais
-
-### Decisão 1: Separar sync de async
-
-Tentei Django REST Framework totalmente async com `sync_to_async`. Gastei dias tentando fazer o event loop do Redis conversar com o ciclo de vida assíncrono. O problema aparece quando o WebSocket reconecta — o event loop do Redis já foi fechado, mas o código tenta usá-lo de novo, e a quebra é silenciosa.
-
-| Abordagem | Trade-off |
-|-----------|-----------|
-| Tudo async | Event loop instável com Redis, complexidade alta |
-| Híbrido | API síncrona estável, motor async isolado, comunicação via Pub/Sub |
-
----
-
-### Decisão 2: Repository Pattern + DI
-
-Cada módulo define uma `Protocol`. Implementação injetada via `container.py`.
-
-| Sem | Com |
-|-----|-----|
-| ORM espalhado nos services | Trocar banco é trocar um arquivo de implementação, sem alteração em services |
-
----
-
-### Decisão 3: Estado em memória
-
-Bater em Redis a cada tick de preço adicionava latência sob carga.
-
-| Abordagem | Trade-off |
-|-----------|-----------|
-| Redis direto a cada tick | Latência sob carga |
-| Memória + fallback | Dados quentes em memória, cache/banco só em restart ou dessincronia |
-
----
-
-### Decisão 4: Separação por domínio
-
-Primeira versão separava por tipo de arquivo (models, views juntos). Misturava autenticação, trading e pagamento no mesmo escopo.
-
-Reestruturei por responsabilidade: `authentication/`, `automation/`, `payment/`, `notifier/`, `websockets/`, `dashboard/`. Separação técnica junta arquivos mas não reduz complexidade cognitiva — quando tudo está em `services.py`, você sabe onde está o arquivo, mas não sabe o que ele faz.
-
----
-
-### Decisão 5: Multi-exchange via composição
-
-Cada exchange é um provider em `websockets/providers/`. Todos implementam `ExchangeProtocol`.
-
-| Sem | Com |
-|-----|-----|
-| `if/else` por exchange no orchestrator | Adicionar exchange é criar um novo provider, e o orchestrator nem precisa saber que ele existe |
-
-Suporte: LNMarkets, Hyperliquid, BingX.
+O usuário se cadastra com e-mail e senha, recebe um trial de 7 dias e pode pagar a mensalidade via PIX gerado pelo provedor DeflowExchange. Após o pagamento, cria uma API key na BloFin (a exchange escolhida) e conecta ao Clark. Os fundos nunca saem da exchange do usuário — o Clark não tem custódia. Com a automação ativada, o Clark opera em futuros Coin-M BTC-USD na BloFin a 1x de alavancagem, comprando e vendendo em faixas de preço com grid de 0,7%, e o usuário acompanha cada operação em tempo real pelo dashboard e pelas notificações do Telegram.
 
 ## Funcionalidades
 
-- Cadastro e login (JWT com renovação automática)
-- Geração de invoices Lightning Network via QR Code
-- Configuração de automação por usuário
-- Trading automático: compras/vendas em faixas de preço
-- Notificação via Telegram
-- Dashboard em tempo real
+- **Cadastro e login com JWT** — O módulo de autenticação permite que novos usuários se cadastrem com e-mail e senha, gerando tokens de acesso e renovação automática. O fluxo protege endpoints sensíveis e mantém a sessão ativa entre requisições.
+
+- **Pagamento mensal via PIX** — O módulo de pagamento gera cobranças PIX através do provedor DeflowExchange, valida cupons de desconto de afiliados e armazena as invoices geradas. O pagamento é feito direto no app do banco, sem cobrança automática e sem dados de cartão.
+
+- **Trial de 7 dias** — Cada usuário novo recebe um trial único de sete dias, iniciado ao ativar a automação. Durante o período, o acesso à automação é liberado mesmo antes do primeiro pagamento.
+
+- **Configuração de automação por usuário** — O usuário define margem, alavancagem, variação de compra e porcentagem de lucro desejada. As configurações ficam armazenadas no Redis e são usadas pelo engine de trading para decidir quando comprar e vender.
+
+- **Trading automático em futuros Coin-M BTC-USD** — O Clark opera exclusivamente na BloFin, no contrato inverso BTC-USD, a 1x de alavancagem. Cada operação é uma posição independente, com margem própria e preço de liquidação próprio. A estratégia compra a cada 0,7% de alta ou queda sobre os preços de entrada e vende a +0,82% do preço de entrada, cobrindo taxas e funding para deixar 0,7% de lucro líquido por ciclo.
+
+- **Notificação via Telegram** — Toda compra e venda registrada dispara uma mensagem no Telegram com entrada, preço de saída, lucro líquido e número de ordens abertas, mantendo o usuário informado sem precisar abrir o dashboard.
+
+- **Dashboard em tempo real** — Exibe o patrimônio em reais como referência principal, ao lado do valor em BTC e USD. Mostra o resultado líquido de cada operação, taxas, preço médio, ordens abertas e histórico de operações fechadas, com transparência total sobre o que foi executado, por que e quanto custou.
+
+- **Programa de afiliados** — Usuários podem se cadastrar como afiliados com cupom próprio e endereço Liquid para recebimento de comissões. A comissão é progressiva (10%, 15% ou 25% sobre o valor pago por cada usuário indicado), paga em DEPIX via Liquid Network, liberada sete dias após a confirmação do pagamento.
+
+- **Observabilidade fim-a-fim** — OpenTelemetry instrumenta tracing, logging e métricas da aplicação. O Collector recebe tudo e distribui para o Grafana (visualização), Prometheus (métricas), Loki (logs) e Tempo (traces), permitindo monitorar o sistema de ponta a ponta.
 
 ## Stack
 
-| Camada | Tecnologias |
-|--------|-------------|
-| API | Python 3.13, Django 5, Django REST Framework |
-| Motor async | asyncio, WebSockets, SQLAlchemy, Alembic |
-| Mensageria | Redis Pub/Sub |
-| Persistência | PostgreSQL, Redis |
-| Pagamentos | LNMarkets, Bitcoin Lightning Network |
-| Observabilidade | OpenTelemetry, Grafana, Prometheus, Loki, Tempo |
-| Deploy | Docker Compose, GitHub Actions, GHCR, AWS EC2 |
-| Testes | pytest, pytest-asyncio |
+- **Python 3.13, Django 5 e Django REST Framework** — A API síncrona é construída com Django e DRF, expondo endpoints REST para cadastro, autenticação, pagamento, configuração de automação e dashboard. Django cuida da camada web, ORM e administração, enquanto o DRF padroniza serialização e validação de requisições.
 
-## Serviços
+- **asyncio, WebSockets, SQLAlchemy e Alembic** — O motor de trading roda assíncrono com asyncio e WebSockets, consumindo o ticker de preço da BloFin em tempo real. SQLAlchemy gerencia a persistência de ordens fechadas no banco relacional, com Alembic cuidando das migrações de esquema.
 
-| Serviço | Porta |
-|---------|-------|
-| nginx | 80, 443 |
-| web | — |
-| postgresql | 5432 |
-| redis | 6379 |
-| grafana | 3000 |
-| prometheus | 9090 |
-| loki | 3100 |
-| tempo | 3200 |
-| collector | 4317 |
+- **Redis Pub/Sub** — Redis é usado como cache de dados quentes, pub/sub para comunicação entre a API síncrona e o motor assíncrono, e armazenamento de estado das automações ativadas, evitando polling a cada tick de preço.
 
-**Total: 9 serviços.**
+- **PostgreSQL e Redis** — PostgreSQL armazena usuários, invoices, afiliados e ordens fechadas. Redis mantém dados em memória para baixa latência, servindo como fallback de recuperação em caso de reinício do processo.
 
-## Observabilidade
+- **PIX via DeflowExchange** — O único meio de pagamento é PIX, processado pelo provedor DeflowExchange. Não há suporte a Lightning Network nem a outros métodos de pagamento. O CPF do pagador é exigido pelo provedor, não pelo Clark.
 
-A aplicação instrumenta tracing, logging e metrics via OpenTelemetry SDK. O Collector recebe tudo na porta 4317 — traces, logs e métricas juntos — e distribui para os backends corretos: traces para o Tempo, logs para o Loki, métricas para o Prometheus, tudo consultável pelo Grafana.
+- **BloFin Coin-M (futuros BTC-USD)** — A exchange operada é exclusivamente a BloFin, no contrato inverso BTC-USD (Coin-M), com margem e PnL em BTC e notional em USD. A operação é a 1x de alavancagem, não spot, porque o contrato inverso permite entrada mínima menor (~1 USD de notional) e elimina o resíduo de lote do spot, com liquidação só em torno de 50% de queda do preço de abertura.
 
-| Tipo | Backend |
-|------|---------|
-| Traces | Tempo |
-| Logs | Loki |
-| Métricas | Prometheus |
+- **OpenTelemetry, Grafana, Prometheus, Loki e Tempo** — A pilha de observabilidade coleta traces, logs e métricas via OpenTelemetry SDK, exportando para o Collector, que distribui para Prometheus (métricas), Loki (logs), Tempo (traces) e Grafana (dashboards unificados).
 
-- Pipeline: `telemetry/collector.yaml`
-- Instrumentação: `source/telemetry/`
+- **Docker Compose, GitHub Actions, GHCR e AWS EC2** — O ambiente sobe localmente com Docker Compose. O CI/CD roda no GitHub Actions: CI valida mudanças, CD constrói a imagem Docker, publica no GitHub Container Registry e reinicia os containers na EC2 via SSH.
 
-## Testes
+- **pytest e pytest-asyncio** — Testes automatizados cobrem a aplicação, com suporte a testes assíncronos do motor de trading e banco de dados descartável por fixture.
 
-| Ferramenta | Uso |
-|------------|-----|
-| pytest | Runner |
-| pytest-asyncio | Testes do motor assíncrono |
-| SQLite in-memory | Banco descartável por fixture |
-| AsyncMock | Mock de dependências externas |
+## Sobre o autor
 
-Local: `source/websockets/test_repository.py`
-
-## Deploy
-
-| Workflow | Arquivo | Trigger |
-|----------|---------|---------|
-| CI | `.github/workflows/ci.yml` | Push/PR |
-| CD | `.github/workflows/cd.yml` | CI concluído |
-
-Quando o CI termina com sucesso, o CD entra em ação: faz build da imagem Docker, sobe para o GitHub Container Registry, acessa a EC2 via SSH, e reinicia os containers com a nova imagem.
-
-## Estrutura
-
-```
-clark/
-├── compose.yml
-├── telemetry/
-├── alembic/
-├── config/
-├── source/
-│   ├── authentication/
-│   ├── automation/
-│   ├── dashboard/
-│   ├── notifier/
-│   ├── payment/
-│   ├── telemetry/
-│   ├── websockets/
-│   ├── operations/
-│   ├── onboarding/
-│   ├── affiliates/
-│   ├── web/
-│   ├── scripts/
-│   ├── container.py
-│   └── ...
-└── .github/workflows/
-```
-
----
-
-**Leandro R. Martins** — Back-end Python
-- GitHub: [Leayxz](https://github.com/Leayxz)
-- LinkedIn: [leayx](https://linkedin.com/in/leayx)
+Leandro R. Martins — Engenheiro de Software  
+- GitHub: [Leayxz](https://github.com/Leayxz)  
+- LinkedIn: [leayx](https://linkedin.com/in/leayx)  
 - Email: leandromartinsr10@hotmail.com

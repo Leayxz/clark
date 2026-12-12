@@ -1,25 +1,24 @@
 interface AutomationConfigDTO {
-    apiKey: string;
-    apiSecret: string;
-    apiPassphrase: string;
+    API_KEY: string;
+    API_SECRET: string;
+    API_PASSPHRASE: string;
     isAutomationActive: boolean;
-    marginUsd: number;
+    margin_usd: number;
     leverage: number;
-    percentageProfit: number;
-    buyVariation: number;
+    percentage_profit: number;
+    buy_variation: number;
 }
 
 class AutomationStrategyController {
 
-    constructor() {
-        this.initialize();
-    }
+    constructor() { this.initialize(); }
 
     initialize(): void {
         this.setupInitialLoad();
         this.setupConfigurationFormListener();
         this.setupApiFormListener();
         this.setupAutomationToggleListener();
+        this.setupApiInputListeners();
     }
 
     private setupInitialLoad(): void {
@@ -41,14 +40,13 @@ class AutomationStrategyController {
     }
 
     private setupAutomationToggleListener(): void {
-        document.getElementById("enable_automation")?.addEventListener("click", async () => {
-            await this.toggleAutomation();
-        });
+        document.getElementById("enable_automation")?.addEventListener("click", async () => { await this.toggleAutomation(); });
     }
 
     private async loadExchangeData(): Promise<void> {
         this.setPreviewLoading(true);
         this.disableFormElements(true);
+
         try {
             const response = await this.fetchExchangeData();
 
@@ -64,6 +62,7 @@ class AutomationStrategyController {
             this.renderOperationValues(automationConfig);
             this.disableFormElements(false);
             this.togglePasswordPlaceholders(false);
+            this.updateToggleButtonState();
         }
 
         catch {
@@ -82,10 +81,7 @@ class AutomationStrategyController {
     }
 
     private fetchExchangeData(): Promise<Response> {
-        return fetch(`/api/v1/strategy/dashboard`, {
-            method: "GET",
-            credentials: "include",
-        });
+        return fetch(`/api/v1/strategy/dashboard`, { method: "GET", credentials: "include", });
     }
 
     private handleExchangeLoadError(): void {
@@ -99,6 +95,7 @@ class AutomationStrategyController {
 
     private setDotsInactive(): void {
         const dots = this.getElementById<HTMLElement>("dot_animation");
+
         if (dots) {
             dots.classList.remove("active");
             dots.classList.add("inactive");
@@ -134,28 +131,28 @@ class AutomationStrategyController {
 
     private fillInputIdsWithNotAvailable(ids: string[]): void {
         ids.forEach((id) => {
-            const el = this.getElementById<HTMLInputElement>(id);
-            if (el) el.value = "N/A";
+            const element = this.getElementById<HTMLInputElement>(id);
+            if (element) element.value = "N/A";
         });
     }
 
     private fillSpanIdsWithNotAvailable(ids: string[]): void {
         ids.forEach((id) => {
-            const el = this.getElementById(id);
-            if (el) el.textContent = "N/A";
+            const element = this.getElementById(id);
+            if (element) element.textContent = "N/A";
         });
     }
 
     private fillApiInputs(data: AutomationConfigDTO): void {
-        this.setInputValue("api_key", data.apiKey || "");
-        this.setInputValue("api_secret", data.apiSecret || "");
-        this.setInputValue("api_passphrase", data.apiPassphrase || "");
+        this.setInputValue("api_key", data.API_KEY || "");
+        this.setInputValue("api_secret", data.API_SECRET || "");
+        this.setInputValue("api_passphrase", data.API_PASSPHRASE || "");
     }
 
     private renderApiStatus(data: AutomationConfigDTO): void {
         const apiStatus = this.getElementById<HTMLDivElement>("api-status");
         const apiStatusText = this.getElementById<HTMLSpanElement>("api-status-text");
-        const isConnected = Boolean(data.apiKey && data.apiSecret);
+        const isConnected = Boolean(data.API_KEY && data.API_SECRET);
         if (apiStatus) apiStatus.classList.toggle("disconnected", !isConnected);
 
         if (apiStatusText) {
@@ -206,24 +203,24 @@ class AutomationStrategyController {
     }
 
     private renderOperationValues(data: AutomationConfigDTO): void {
-        this.setInputValue("margin_usd", String(data.marginUsd));
+        this.setInputValue("margin_usd", String(data.margin_usd));
         this.setInputValue("leverage", String(data.leverage));
-        this.setInputValue("percentage_profit", String(data.percentageProfit));
-        this.setInputValue("buy_variation", String(data.buyVariation));
-        this.setSpanText("buy_variation_preview", String(data.buyVariation));
-        this.setSpanText("percentage_profit_preview", String(data.percentageProfit));
-        this.setSpanText("margin_usd_preview", String(data.marginUsd));
+        this.setInputValue("percentage_profit", String(data.percentage_profit));
+        this.setInputValue("buy_variation", String(data.buy_variation));
+        this.setSpanText("buy_variation_preview", String(data.buy_variation));
+        this.setSpanText("percentage_profit_preview", String(data.percentage_profit));
+        this.setSpanText("margin_usd_preview", String(data.margin_usd));
         this.setSpanText("leverage_preview", String(data.leverage));
     }
 
     private setInputValue(id: string, value: string): void {
-        const el = this.getElementById<HTMLInputElement>(id);
-        if (el) el.value = value;
+        const element = this.getElementById<HTMLInputElement>(id);
+        if (element) element.value = value;
     }
 
     private setSpanText(id: string, text: string): void {
-        const el = this.getElementById(id);
-        if (el) el.textContent = text;
+        const element = this.getElementById(id);
+        if (element) element.textContent = text;
     }
 
     private disableFormElements(disabled: boolean): void {
@@ -257,11 +254,30 @@ class AutomationStrategyController {
         passwordIds.forEach((id) => {
             const input = this.getElementById<HTMLInputElement>(id);
             const wrapper = input?.parentElement as HTMLElement | null;
-            
+
             if (wrapper) {
                 wrapper.classList.toggle("input-wrapper--placeholder-hidden", hidden);
             }
         });
+    }
+
+    private setupApiInputListeners(): void {
+        const apiInputIds = ["api_key", "api_secret"];
+
+        apiInputIds.forEach((id) => {
+            const input = this.getElementById<HTMLInputElement>(id);
+            input?.addEventListener("input", () => this.updateToggleButtonState());
+        });
+    }
+
+    private updateToggleButtonState(): void {
+        const button = this.getElementById<HTMLButtonElement>("enable_automation");
+        if (!button) return;
+
+        const apiKey = this.getInputValueById("api_key").trim();
+        const apiSecret = this.getInputValueById("api_secret").trim();
+
+        button.disabled = !(apiKey.length >= 32 && apiSecret.length >= 32);
     }
 
     private removeAllLoadingStates(): void {
@@ -273,13 +289,23 @@ class AutomationStrategyController {
     private async saveConfiguration(): Promise<void> {
         const messageElement = this.getElementById<HTMLParagraphElement>("configuration_message");
         const csrf = this.resolveCsrfToken();
-        if (!messageElement || !csrf) return;       
-        const body = this.buildConfigurationRequestBody();
+        if (!messageElement || !csrf) return;
+
+        const marginUsd = this.getInputValueById("margin_usd");
+        const leverage = this.getInputValueById("leverage");
+        const buyVariation = this.getInputValueById("buy_variation");
+        const percentageProfit = this.getInputValueById("percentage_profit");
+
+        if (!marginUsd || !leverage || !buyVariation || !percentageProfit) {
+            this.showConfigurationError(messageElement);
+            return;
+        }
 
         const saveStrategyButton = this.getElementById<HTMLButtonElement>("save-strategy");
         if (saveStrategyButton) saveStrategyButton.disabled = true;
 
         this.showConfigurationSaving(messageElement);
+        const body = this.buildConfigurationRequestBody();
         const response = await this.sendConfigurationRequest(body, csrf.value);
 
         if (!response.ok) {
@@ -289,6 +315,7 @@ class AutomationStrategyController {
         }
 
         const responseData = await response.json();
+
         if (responseData.message) {
             this.showConfigurationSuccess(messageElement);
         }
@@ -339,8 +366,13 @@ class AutomationStrategyController {
         const apiSecret = this.getInputValueById("api_secret").trim();
         const apiPassphrase = this.getInputValueById("api_passphrase").trim();
 
-        if (!this.validateApiCredentials(apiKey, apiSecret)) {
-            this.showCredentialValidationError(messageElement);
+        if (!apiKey) {
+            this.showCredentialValidationError(messageElement, "API Key é obrigatória.");
+            return;
+        }
+
+        if (!apiSecret) {
+            this.showCredentialValidationError(messageElement, "Secret Key é obrigatória.");
             return;
         }
 
@@ -370,20 +402,25 @@ class AutomationStrategyController {
         return Boolean(apiKey && apiSecret);
     }
 
-    private showCredentialValidationError(element: HTMLParagraphElement | null): void {
+    private showCredentialValidationError(element: HTMLParagraphElement | null, message: string): void {
         if (element) {
-            element.textContent = "Api Key e Secret Key são obrigatórios.";
+            element.textContent = message;
             element.className = "strategy-page__message strategy-page__message--error";
             element.hidden = false;
         }
     }
 
     private buildApiCredentialsPayload(apiKey: string, apiSecret: string, apiPassphrase: string): object {
-        return {
+        const payload: Record<string, string> = {
             API_KEY: apiKey,
             API_SECRET: apiSecret,
-            API_PASSPHRASE: apiPassphrase,
         };
+
+        if (apiPassphrase) {
+            payload.API_PASSPHRASE = apiPassphrase;
+        }
+
+        return payload;
     }
 
     private sendApiCredentialsRequest(payload: object, csrf: string): Promise<Response> {
@@ -405,8 +442,10 @@ class AutomationStrategyController {
 
     private showApiCredentialsSuccess(element: HTMLParagraphElement): void {
         element.className = "strategy-page__message strategy-page__message--success";
+        element.hidden = false;
         element.textContent = "API salva com sucesso.";
-        setTimeout(() => { element.hidden = true; element.textContent = ""; }, 2000);
+        const saveApiButton = this.getElementById<HTMLButtonElement>("save-api");
+        setTimeout(() => { element.hidden = true; element.textContent = ""; element.className = "strategy-page__message"; if (saveApiButton) saveApiButton.disabled = false; }, 2000);
     }
 
     private async toggleAutomation(): Promise<void> {

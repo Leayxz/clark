@@ -162,16 +162,6 @@ body {
     outline-offset: 2px;
 }
 
-.strategy-page__toggle-btn--active {
-    background: var(--up);
-    border: 1px solid var(--border);
-    color: var(--text);
-}
-
-.strategy-page__toggle-btn--active:hover {
-    background: var(--surface-2);
-}
-
 .strategy-page__risk {
     opacity: 0;
     animation: clark-fade-up 0.6s ease-out forwards;
@@ -261,8 +251,8 @@ body {
     flex: 1;
 }
 
-.strategy-page__card--strategy .strategy-page__btn--primary { margin: 2% 0 0 0; }
-.strategy-page__card--api .strategy-page__btn--primary { margin: -3% 0 0 0; }
+.strategy-page__card--strategy .strategy-page__btn--primary {margin: 3% 0 0 0;}
+.strategy-page__card--api .strategy-page__btn--primary {margin: 3% 0 0 0;}
 
 .strategy-page__field {
     margin-bottom: 5%;
@@ -447,7 +437,7 @@ body {
 }
 
 .strategy-page__card--strategy .strategy-page__message { margin: 2% 0% -1% 0%; }
-.strategy-page__card--api .strategy-page__message { margin: -3% 0% 4% 0%; }
+.strategy-page__card--api .strategy-page__message {margin: 2% 0% -1% 0%;}
 
 .strategy-page__message--success,
 .strategy-page__message--error,

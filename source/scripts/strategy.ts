@@ -86,11 +86,10 @@ class AutomationStrategyController {
 
     private handleExchangeLoadError(): void {
         this.setDotsInactive();
-        this.setStatusLabel("Erro interno no servidor.");
-        this.setSubStatus("Aguarde alguns minutos e tente novamente.");
         this.disableFormElements(true);
         this.togglePasswordPlaceholders(true);
         this.showNotAvailableValues();
+        this.showAutomationError("Erro interno no servidor. Aguarde e atualize a página.");
     }
 
     private setDotsInactive(): void {
@@ -102,16 +101,6 @@ class AutomationStrategyController {
         }
     }
 
-    private setStatusLabel(text: string): void {
-        const label = this.getElementById<HTMLParagraphElement>("status_label");
-        if (label) label.textContent = text;
-    }
-
-    private setSubStatus(text: string): void {
-        const sub = this.getElementById<HTMLParagraphElement>("sub_status_automation");
-        if (sub) sub.textContent = text;
-    }
-
     private showNotAvailableValues(): void {
 
         this.fillInputIdsWithNotAvailable([
@@ -120,7 +109,7 @@ class AutomationStrategyController {
             "margin_usd",
             "leverage",
         ]);
-        
+
         this.fillSpanIdsWithNotAvailable([
             "buy_variation_preview",
             "percentage_profit_preview",
@@ -185,6 +174,9 @@ class AutomationStrategyController {
         }
         
         if (toggleButton) toggleButton.dataset.enabled = String(data.isAutomationActive);
+
+        const errorMessage = this.getElementById<HTMLParagraphElement>("automation_error_message");
+        if (errorMessage) errorMessage.hidden = true;
     }
 
     private setDotsActive(dots: HTMLElement | null): void {
@@ -398,10 +390,6 @@ class AutomationStrategyController {
         }
     }
 
-    private validateApiCredentials(apiKey: string, apiSecret: string): boolean {
-        return Boolean(apiKey && apiSecret);
-    }
-
     private showCredentialValidationError(element: HTMLParagraphElement | null, message: string): void {
         if (element) {
             element.textContent = message;
@@ -483,7 +471,16 @@ class AutomationStrategyController {
 
     private handleToggleFailure(button: HTMLButtonElement, enabled: boolean): void {
         button.textContent = enabled ? "Desativar Automação" : "Ativar Automação";
-        button.disabled = false;
+        button.disabled = true;
+        this.showAutomationError("Erro interno no servidor. Aguarde e atualize a página.");
+    }
+
+    private showAutomationError(message: string): void {
+        const element = this.getElementById<HTMLParagraphElement>("automation_error_message");
+        if (element) {
+            element.textContent = message;
+            element.hidden = false;
+        }
     }
 
     private redirectToStrategyPage(): void {

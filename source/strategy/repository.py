@@ -5,7 +5,7 @@ from typing import cast
 
 from django.utils import timezone
 
-from .interfaces import AutomationProtocol
+from .interfaces import StrategyProtocol
 from ..authentication.models import User
 from ..constants import CacheKeys, PaymentStatus
 from ..dtos import ConfigurationDTO, ApiDTO
@@ -16,11 +16,10 @@ TRIAL_DURATION_IN_DAYS = 7
 ACTIVE_PAYMENT_STATUSES = (PaymentStatus.PAID, PaymentStatus.PROCESSED)
 
 
-class AutomationRepository(AutomationProtocol):
+class StrategyRepository(StrategyProtocol):
 
     def __init__(self, client: redis.Redis):
         self._client = client
-
 
     def add_activated_automation(self, exchange: str, user_id: str):
         payload = {"exchange": exchange, "user_id": user_id}
@@ -28,14 +27,15 @@ class AutomationRepository(AutomationProtocol):
 
 
     def get_configuration(self, exchange: str, user_id: str) -> ConfigurationDTO:
-        # a configuracao vive em um hash por exchange, compartilhado com o websocket
         configuration = cast(dict[str, str], self._client.hgetall(f"{CacheKeys.AUTOMATION_CONFIGURATION}:{exchange}:{user_id}"))
-        if not configuration: return ConfigurationDTO(exchange=exchange)
 
-        payload = {"margin_usd": int(configuration.get("margin_usd", 0)),
-                   "leverage": int(configuration.get("leverage", 0)),
-                   "percentage_profit": Decimal(configuration.get("percentage_profit", "0")),
-                   "buy_variation": Decimal(configuration.get("buy_variation", "0")),
+        if not configuration:
+            return ConfigurationDTO(exchange=exchange)
+
+        payload = {"margin_usd": int(configuration.get("margin_usd", 1)),
+                   "leverage": int(configuration.get("leverage", 1)),
+                   "percentage_profit": Decimal(configuration.get("percentage_profit", "0.1")),
+                   "buy_variation": Decimal(configuration.get("buy_variation", "300")),
                    "last_buy_up": Decimal(configuration.get("last_buy_up", "0")),
                    "last_buy_down": Decimal(configuration.get("last_buy_down", "0")),
                    "exchange": exchange}
@@ -97,7 +97,6 @@ class AutomationRepository(AutomationProtocol):
 
 
     def ensure_user_has_automation_access(self, user_id: str) -> bool:
-        """Libera o acesso se houver pagamento ativo ou trial vigente; senão, tenta iniciar o trial uma única vez."""
 
         if Invoice.objects.filter(user_id=user_id, payment_status__in=ACTIVE_PAYMENT_STATUSES, expires_at__gt=timezone.now()).exists():
             return True

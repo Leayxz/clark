@@ -55,7 +55,17 @@ class AutomationStrategyController {
                 return;
             }
 
-            const automationConfig: AutomationConfigDTO = await response.json();
+            const responseData = await response.json();
+            const automationConfig: AutomationConfigDTO = {
+                API_KEY: responseData.API_KEY,
+                API_SECRET: responseData.API_SECRET,
+                API_PASSPHRASE: responseData.API_PASSPHRASE,
+                isAutomationActive: Boolean(responseData.status_automation),
+                margin_usd: responseData.margin_usd,
+                leverage: responseData.leverage,
+                percentage_profit: responseData.percentage_profit,
+                buy_variation: responseData.buy_variation,
+            };
             this.fillApiInputs(automationConfig);
             this.renderApiStatus(automationConfig);
             this.renderAutomationStatus(automationConfig);
@@ -449,6 +459,11 @@ class AutomationStrategyController {
         if (!csrf) return;
         const response = await this.sendAutomationToggleRequest(endpoint, payload, csrf.value);
 
+        if (response.status === 402) {
+            await this.handlePaymentRequired(button, enabled, response);
+            return;
+        }
+
         if (!response.ok) {
             this.handleToggleFailure(button, enabled);
             return;
@@ -473,6 +488,23 @@ class AutomationStrategyController {
         button.textContent = enabled ? "Desativar Automação" : "Ativar Automação";
         button.disabled = true;
         this.showAutomationError("Erro interno no servidor. Aguarde e atualize a página.");
+    }
+
+    private async handlePaymentRequired(button: HTMLButtonElement, enabled: boolean, response: Response): Promise<void> {
+        button.textContent = enabled ? "Desativar Automação" : "Ativar Automação";
+        button.disabled = false;
+
+        const errorData = await this.readToggleErrorBody(response);
+        const message = errorData?.error ?? "Pagamento necessário. Assine um plano para continuar.";
+        this.showAutomationError(message);
+    }
+
+    private async readToggleErrorBody(response: Response): Promise<{ error?: string } | null> {
+        try {
+            return (await response.json()) as { error?: string };
+        } catch {
+            return null;
+        }
     }
 
     private showAutomationError(message: string): void {

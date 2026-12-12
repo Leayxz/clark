@@ -52,4 +52,4 @@
 
 ## Sobre o autor
 
-**Leandro R. Martins** — Engenheiro de Software construindo desde maio de 2025, colocando em prática tudo que aprendo na teoria. Descobri que queria seguir carreira na área pela CS50 HarvardX e hoje sou formando em Análise e Desenvolvimento de Software. Gosto de construir e oferecer valor no que construo.
+**Leandro R. Martins** — Engenheiro de Software construindo desde maio de 2025, colocando em prática tudo que aprendo na teoria. Descobri que queria seguir carreira na área pela CS50 HarvardX e hoje sou formando em Análise e Desenvolvimento de Sistemas. Gosto de construir e oferecer valor no que construo.

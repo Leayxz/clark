@@ -7,6 +7,8 @@ class User(models.Model):
     email = models.EmailField(unique=True)
     hashed_password = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
+    trial_started_at = models.DateTimeField(blank=True, null=True)
+    trial_ends_at = models.DateTimeField(blank=True, db_index=True, null=True)
 
     class Meta:
         db_table = "user"

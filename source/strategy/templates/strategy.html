@@ -37,7 +37,7 @@
                             <div class="strategy-page__field">
                                 <label class="strategy-page__field-label" for="percentage_profit">Alvo Lucro (%)</label>
                                 <span class="input-wrapper is-loading">
-                                    <input class="strategy-page__input" type="number" id="percentage_profit" name="percentage_profit" min="0" step="0.1" required>
+                                    <input class="strategy-page__input" type="number" id="percentage_profit" name="percentage_profit" min="0.1" step="0.1" required>
                                 </span>
                                 <div class="strategy-page__field-hint">Alvo de lucro por operação</div>
                             </div>
@@ -45,7 +45,7 @@
                             <div class="strategy-page__field">
                                 <label class="strategy-page__field-label" for="buy_variation">Variação Compra ($)</label>
                                 <span class="input-wrapper is-loading">
-                                    <input class="strategy-page__input" type="number" id="buy_variation" name="buy_variation" min="0" step="100" required>
+                                    <input class="strategy-page__input" type="number" id="buy_variation" name="buy_variation" min="300" step="100" required>
                                 </span>
                                 <div class="strategy-page__field-hint">Variação mínima para disparar compra</div>
                             </div>
@@ -65,7 +65,7 @@
                             <div class="strategy-page__field">
                                 <label class="strategy-page__field-label" for="leverage">Alavancagem</label>
                                 <span class="input-wrapper is-loading">
-                                    <input class="strategy-page__input" type="number" id="leverage" name="leverage" min="1" max="100" required>
+                                    <input class="strategy-page__input" type="number" id="leverage" name="leverage" min="1" max="5" required>
                                 </span>
                                 <div class="strategy-page__field-hint">Multiplicador de posição</div>
                             </div>
@@ -128,7 +128,7 @@
                                 <div class="strategy-page__field">
                                     <label class="strategy-page__field-label" for="api_key">Api Key</label>
                                     <span class="input-wrapper is-loading">
-                                        <input class="strategy-page__input" type="password" id="api_key" name="API_KEY" value="" placeholder="cole sua api key" required>
+                                        <input class="strategy-page__input" type="password" id="api_key" name="API_KEY" value="" placeholder="Cole sua api key" required maxlength="32">
                                     </span>
                                     <div class="strategy-page__field-hint">Chave de acesso à exchange</div>
                                 </div>
@@ -136,7 +136,7 @@
                                 <div class="strategy-page__field">
                                     <label class="strategy-page__field-label" for="api_secret">Secret Key</label>
                                     <span class="input-wrapper is-loading">
-                                        <input class="strategy-page__input" type="password" id="api_secret" name="API_SECRET" value="" placeholder="cole sua secret key" required>
+                                        <input class="strategy-page__input" type="password" id="api_secret" name="API_SECRET" value="" placeholder="Cole sua secret key" required maxlength="32">
                                     </span>
                                     <div class="strategy-page__field-hint">Chave secreta — Nunca compartilhada</div>
                                 </div>
@@ -144,7 +144,7 @@
                                 <div class="strategy-page__field">
                                     <label class="strategy-page__field-label" for="api_passphrase">Passphrase</label>
                                     <span class="input-wrapper is-loading">
-                                        <input class="strategy-page__input" type="password" id="api_passphrase" name="passphrase" value="" placeholder="sua passphrase">
+                                        <input class="strategy-page__input" type="password" id="api_passphrase" name="API_PASSPHRASE" value="" placeholder="Cole sua passphrase">
                                     </span>
                                     <div class="strategy-page__field-hint">Passphrase da api (se necessário)</div>
                                 </div>

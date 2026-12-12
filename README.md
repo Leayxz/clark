@@ -32,6 +32,8 @@
 
 - **Python 3.13, Django 5 e Django REST Framework** — A API síncrona é construída com Django e DRF, expondo endpoints REST para cadastro, autenticação, pagamento, configuração de automação e dashboard. Django cuida da camada web, ORM e administração, enquanto o DRF padroniza serialização e validação de requisições.
 
+- **TypeScript** — O frontend interativo é construído com 12 módulos TypeScript puros, sem React ou qualquer outro framework, carregados sobre templates Django. Cada módulo define DTOs tipados e controladores próprios que consomem a API REST do Django, com tokens CSRF e credenciais de mesma origem, cobrindo login, cadastro, pagamento PIX com QR Code, calculadora de operações, dashboard de patrimônio e ordens, sidebar de status da automação, configuração de estratégia e API da BloFin, notificador e afiliados.
+
 - **asyncio, WebSockets, SQLAlchemy e Alembic** — O motor de trading roda assíncrono com asyncio e WebSockets, consumindo o ticker de preço da BloFin em tempo real. SQLAlchemy gerencia a persistência de ordens fechadas no banco relacional, com Alembic cuidando das migrações de esquema.
 
 - **Redis Pub/Sub** — Redis é usado como cache de dados quentes, pub/sub para comunicação entre a API síncrona e o motor assíncrono, e armazenamento de estado das automações ativadas, evitando polling a cada tick de preço.

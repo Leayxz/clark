@@ -21,6 +21,7 @@ class Error(Enum):
     INVALID_TAX_NUMBER = "CPF/CNPJ inválido."
     DUPLICATE_DEPOSIT = "Depósito recente. Aguarde."
     DEFLOW_ERROR = "Erro no provedor de pagamento."
+    TRIAL_EXPIRED = "Trial expirado. Assine um plano para continuar."
 
 
 ERROR_CODE_MAPPING = {
@@ -29,7 +30,6 @@ ERROR_CODE_MAPPING = {
     Error.INVALID_CREDENTIALS: status.HTTP_401_UNAUTHORIZED,
     Error.INVALID_COUPON: status.HTTP_400_BAD_REQUEST,
     Error.TOO_MANY_REQUESTS: status.HTTP_429_TOO_MANY_REQUESTS,
-
     Error.AUTOMATION_ALREADY_RUNNING: status.HTTP_409_CONFLICT,
     Error.USER_ALREADY_EXISTS: status.HTTP_409_CONFLICT,
     Error.BTC_PRICE_UNAVAILABLE: status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -41,4 +41,5 @@ ERROR_CODE_MAPPING = {
     Error.INVALID_TAX_NUMBER: status.HTTP_400_BAD_REQUEST,
     Error.DUPLICATE_DEPOSIT: status.HTTP_409_CONFLICT,
     Error.DEFLOW_ERROR: status.HTTP_502_BAD_GATEWAY,
+    Error.TRIAL_EXPIRED: status.HTTP_402_PAYMENT_REQUIRED,
 }

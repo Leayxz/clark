@@ -15,8 +15,7 @@ from ..payment.models import Invoice
 
 
 class StrategyRepository(StrategyProtocol):
-    TRIAL_DURATION_IN_DAYS = 7
-
+    _TRIAL_DURATION_IN_DAYS = 7
 
     def __init__(self, client: redis.Redis):
         self._client = client
@@ -121,5 +120,5 @@ class StrategyRepository(StrategyProtocol):
 
     def _start_trial_for_user(self, user_id: str):
         now = timezone.now()
-        started = (User.objects.filter(id=user_id, trial_started_at__isnull=True).update(trial_started_at=now, trial_ends_at=now + timedelta(days=self.TRIAL_DURATION_IN_DAYS)))
+        started = (User.objects.filter(id=user_id, trial_started_at__isnull=True).update(trial_started_at=now, trial_ends_at=now + timedelta(days=self._TRIAL_DURATION_IN_DAYS)))
         return True if started else False

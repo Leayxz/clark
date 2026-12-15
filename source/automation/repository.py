@@ -143,9 +143,9 @@ class AutomationRepository:
         if open_positions is None:
             open_positions = await self._client.get_open_positions(credentials)
             self._open_positions[user_id] = open_positions
+            self.update_up_and_down_references(user_id, open_positions, current_price)
             await self.save_total_margin_exposed(user_id, open_positions)
             await self.save_count_of_open_orders(user_id, open_positions)
-            await self.update_up_and_down_references(user_id, open_positions, current_price)
 
             print(f"Ordens buscadas na exchange | Usuário: {user_id} | Quantidade: {len(open_positions)}")
 
@@ -282,7 +282,7 @@ class AutomationRepository:
         )
 
 
-    async def update_up_and_down_references(self, user_id: UUID, positions: list[OpenOrderDTO], current_price: Decimal) -> None:
+    def update_up_and_down_references(self, user_id: UUID, positions: list[OpenOrderDTO], current_price: Decimal) -> None:
 
         configuration = self._configurations.get(user_id)
 

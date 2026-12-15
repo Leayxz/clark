@@ -27,7 +27,7 @@ class Telegram:
 
     async def send_sell_message(self, profit: Decimal, open_positions_count: int, user_id: UUID) -> None:
 
-        daily = await self._repository.closed_orders_today(user_id)
+        daily = await self._repository.get_closed_orders_today(user_id)
 
         message = (
             f"🟡 Nova Ordem Vendida\n\n"

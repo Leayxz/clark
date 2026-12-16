@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
+from uuid import UUID
 
 from .errors import Error
 
@@ -64,12 +65,6 @@ class DeflowExchangeDTO:
 
 
 @dataclass
-class LNMarketsDTO:
-    deposit_id: str
-    payment_request: str
-
-
-@dataclass
 class PaymentDTO:
     coupon_code: str
     payer_tax_number: str
@@ -122,19 +117,19 @@ class ApiDTO:
 class CredentialsDTO:
     API_KEY: str
     API_SECRET: str
-    API_PASSPHRASE: str
-    EXCHANGE: str
+    API_PASSPHRASE: str | None = None
 
 
 @dataclass
 class ConfigurationDTO:
-    marginUSD: int = 0
-    leverage: int = 0
-    percentage_profit: Decimal = Decimal("0.000")
-    buy_variation: Decimal = Decimal("0")
+    margin_usd: int = 1
+    leverage: int = 1
+    percentage_profit: Decimal = Decimal("0.1")
+    buy_variation: Decimal = Decimal("300")
+    margin_used: Decimal = Decimal("0")
     last_buy_up: Decimal = Decimal("0")
     last_buy_down: Decimal = Decimal("0")
-    exchange: str = ""
+    total_balance_available: Decimal = Decimal("0")
 
 
 @dataclass
@@ -186,3 +181,64 @@ class OperationsResultDTO:
     total_balance: Decimal
     total_balance_available: Decimal
     total_balance_exposed: Decimal
+
+
+
+@dataclass
+class OpenOrderDTO:
+    order_id: str
+    entry_price: Decimal
+    margin_used: Decimal
+    opened_at: int = 0
+
+
+@dataclass
+class ClosedOrderDTO:
+    user_id: UUID
+    order_id: str
+    closed_at: datetime
+    profit: Decimal
+    fees: Decimal
+    exit_price: Decimal
+
+
+@dataclass
+class EvaluateParamsDTO:
+    user_id: UUID
+    credentials: CredentialsDTO
+    configuration: ConfigurationDTO
+    current_price: Decimal
+    open_positions: list[OpenOrderDTO]
+
+
+@dataclass(frozen=True)
+class PositionMode:
+    position_mode: str
+    multi_position: bool
+
+
+@dataclass(frozen=True)
+class FundingRate:
+    rate: Decimal
+    funding_time_ms: int
+
+
+@dataclass(frozen=True)
+class FundingFee:
+    bill_id: str
+    position_id: str
+    funding_fee_btc: Decimal
+    funding_time_ms: int
+    position_size: Decimal
+
+
+@dataclass(frozen=True)
+class PerpFill:
+    order_id: str
+    side: str
+    price: Decimal
+    size: Decimal
+    fee_btc: Decimal
+    fill_pnl_btc: Decimal
+    position_id: str
+    filled_at_ms: int

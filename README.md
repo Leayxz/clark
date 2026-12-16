@@ -8,6 +8,8 @@
 
 - O usuário se cadastra com e-mail e senha, recebe um trial de 7 dias e pode pagar a mensalidade via PIX gerado pelo provedor DeflowExchange. Após o pagamento, cria uma API key na BloFin (a exchange escolhida) e conecta ao Clark. Os fundos nunca saem da exchange do usuário — o Clark não tem custódia. Com a automação ativada, o Clark opera em futuros Coin-M BTC-USD na BloFin a 1x de alavancagem, comprando e vendendo em faixas de preço com grid de 0,7%, e o usuário acompanha cada operação em tempo real pelo dashboard e pelas notificações do Telegram.
 
+- A assinatura custa R$ 59,90 por mês na beta, mantida até 100 usuários. Esse valor é o benefício fundador: preço travado enquanto o usuário estiver ativo (não é promoção). Se o usuário ficar 60 dias (2 meses completos) sem um pagamento confirmado, perde o benefício e a vaga passa para o próximo usuário que realizar um pagamento. Depois dos 100 usuários, o preço passa para R$ 99,90 por mês ou mais. Com cupom de afiliado, o desconto é de 10% sobre o preço em vigor.
+
 ## Funcionalidades
 
 - **Cadastro e login com JWT** — O módulo de autenticação permite que novos usuários se cadastrem com e-mail e senha, gerando tokens de acesso e renovação automática. O fluxo protege endpoints sensíveis e mantém a sessão ativa entre requisições.

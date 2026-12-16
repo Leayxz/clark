@@ -135,6 +135,35 @@ class AutomationRepository:
         self._open_positions: dict[UUID, list[OpenOrderDTO]] = {}
         self._total_balance_available: dict[UUID, Decimal] = {}
 
+    async def get_paid_or_processed_invoice(self, user_id: UUID) -> bool:
+        now = datetime.now(timezone.utc)
+        async with self._database_client() as session:
+            result = await session.execute(
+                select(Invoice.user_id)
+                .where(
+                    Invoice.user_id == user_id.hex,
+                    Invoice.payment_status.in_((PaymentStatus.PAID, PaymentStatus.PROCESSED)),
+                    Invoice.expires_at > now,
+                )
+                .limit(1)
+            )
+        return result.first() is not None
+
+    async def has_active_trial(self, user_id: UUID) -> bool:
+
+        now = datetime.now(timezone.utc)
+
+        async with self._database_client() as session:
+            result = await session.execute(select(User.trial_ends_at).where(User.id == user_id.hex))
+            trial_ends_at = result.scalar_one_or_none()
+
+        if trial_ends_at is None:
+            return False
+
+        if trial_ends_at.tzinfo is None:
+            trial_ends_at = trial_ends_at.replace(tzinfo=timezone.utc)
+
+        return trial_ends_at > now
 
     async def get_all_open_positions(self, user_id: UUID, credentials: CredentialsDTO, current_price: Decimal) -> list[OpenOrderDTO]:
 

@@ -1,8 +1,8 @@
 import os, lwk
+
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
-
 from dotenv import load_dotenv
 
 from ..affiliate.repository import AffiliatePayoutRepository
@@ -19,8 +19,16 @@ class PaymentService:
         self._repository = repository
         self._provider = provider
 
+
     def validate_coupon(self, coupon_code: str) -> bool:
         return self._repository.validate_coupon(coupon_code)
+
+
+    def ensure_user_has_automation_access(self, user_id: UUID) -> bool:
+        if self._repository.get_paid_or_processed_invoice(user_id): return True
+        if self._repository.has_active_trial(user_id): return True
+        return False
+
 
     def generate_payment_invoice_pix(self, user_id: UUID, payment: PaymentDTO) -> DeflowExchangeDTO | Error:
         coupon_applied = self._validate_coupon_for_discount(payment.coupon_code)
@@ -38,31 +46,46 @@ class PaymentService:
 
         return invoice
 
+
     def _calculate_commission(self, amount_in_brl: Decimal, rate: int) -> Decimal:
         return amount_in_brl * Decimal(rate) / Decimal(100)
+
 
     def _apply_commission_to_invoice(self, invoice: DeflowExchangeDTO, coupon_code: str, rate: int, commission_amount: Decimal) -> None:
         invoice.coupon = coupon_code
         invoice.affiliate_commission_rate = rate
         invoice.affiliate_commission_amount = commission_amount
 
+
     def _validate_coupon_for_discount(self, coupon_code: str) -> bool:
         return bool(coupon_code and self._repository.validate_coupon(coupon_code))
+
 
     def _apply_discount(self, coupon_applied: bool) -> Decimal:
         return Automation.DISCOUNT_PRICE_IN_BRL if coupon_applied else Automation.FULL_PRICE_IN_BRL
 
+
 class AffiliatePayoutService:
+
+    # TECHDEBT - REFACTOR:
+    # não faço a menor ideia do que acontece aqui, mas idealmente, deveria ser o pagamento de afiliados.
+    # pagamento de afiliados só devem acontecer após 7 dias sem pedido de reembolso, enviando para lq1 do afiliado.
 
     def __init__(self, affiliate_repository: AffiliatePayoutRepository) -> None:
         self._affiliate_repository = affiliate_repository
 
     def pay_pending_commissions(self, mainnet: bool = True) -> list[str]:
+
+
         """Pays affiliate commissions for invoices PAID for more than 7 days."""
         pending = self._affiliate_repository.get_invoices_ready_for_payout()
+
         if not pending: return []
+
         txid = self._send_liquid_batch(pending, mainnet=mainnet)
-        self._affiliate_repository.mark_commissions_paid([invoice_id for invoice_id, _, _ in pending])
+
+        self._affiliate_repository.mark_commission_paid(txid)
+
         return [txid]
 
     def _send_liquid_batch(self, payments: list[tuple[str, str, Decimal]], mainnet: bool = True) -> str:

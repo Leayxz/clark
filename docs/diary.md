@@ -52,7 +52,12 @@
 
 - **Saída em BTC** — avaliar o saque do saldo total (poeira incluída) como forma de não perder o residual.
 
-- **Validar o KYC pós-depósito da BloFin** — há relatos (Trustpilot e fóruns) de que a BloFin **restringe a conta e exige verificação depois do depósito**, o que pode prender o dinheiro do usuário. Testar com um depósito pequeno antes do grosso: criar conta sem KYC → depositar → tentar sacar → ver se pedem verificação. Se confirmar, a BloFin quebra a proposta de “sem KYC” do Clark e o veículo muda.
+- **Validação do KYC pós-depósito da BloFin** — há relatos (Trustpilot e fóruns) de que a BloFin **restringe a conta e exige verificação depois do depósito**, o que pode prender o dinheiro do usuário. Testar com um depósito pequeno antes do grosso: criar conta sem KYC → depositar → tentar sacar → ver se pedem verificação. Se confirmar, a BloFin quebra a proposta de “sem KYC” do Clark e o veículo muda.
+- **Remoção da BloFin do fluxo atual** — motivo: limitação de ordens (máximo 10 posições por contrato na mesma direção, Multi-Position + Isolated Margin). Tornar a BloFin legada e removê-la do fluxo de automação. Provedor, websocket, credenciais, serializadores, DTOs e menções na UI entram como legados. Substituir por exchange que não imponha teto de ordens.
+
+- **Exigir confirmação de email para evitar spam** — registro de usuário hoje não exige verificação de email, permitindo contas falsas/spam. Avaliar alternativas: (1) email de confirmação com token de ativação; (2) envio de código por email no cadastro; (3) integração com provedor de email transacional (ex.: Resend, SendGrid, AWS SES). Estudar e entender todas as alternativas antes de escolher a implementação. Detalhes em `vision.md` se houver.
+
+- **Benefício Fundador (pricing de lançamento):** desconto fixo de R$ 59,90 para os primeiros 100 usuários pagantes. Mecânica: benefício não é permanente — se o usuário ficar 60 dias (2 meses completos) sem um pagamento confirmado, perde o benefício e a vaga passa para o próximo usuário que realizar um pagamento. Comunicar como benefício fundador ("preço de fundador travado enquanto você estiver ativo"), não como promoção. A condição de atividade deve estar nos termos de uso desde o dia um. Usuário 101 em diante paga R$ 99,90. Estimativa: 100 × R$ 59,90 = R$ 5.990 brutos; ~R$ 4.200 líquidos após desconto/afiliado. Fonte: conversa WhatsApp 16/12/2026 (Leandro R.).
 
 ## ✅ Concluído
 

@@ -136,17 +136,19 @@ class AutomationRepository:
         self._total_balance_available: dict[UUID, Decimal] = {}
 
     async def get_paid_or_processed_invoice(self, user_id: UUID) -> bool:
+
         now = datetime.now(timezone.utc)
+
         async with self._database_client() as session:
             result = await session.execute(
                 select(Invoice.user_id)
                 .where(
                     Invoice.user_id == user_id.hex,
                     Invoice.payment_status.in_((PaymentStatus.PAID, PaymentStatus.PROCESSED)),
-                    Invoice.expires_at > now,
-                )
+                    Invoice.expires_at > now)
                 .limit(1)
             )
+
         return result.first() is not None
 
     async def has_active_trial(self, user_id: UUID) -> bool:

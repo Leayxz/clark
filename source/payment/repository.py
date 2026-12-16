@@ -1,9 +1,11 @@
 import redis, json
-from datetime import datetime, timedelta, timezone
 from uuid import UUID
+from django.utils import timezone
+from datetime import datetime, timedelta
 
 from source.affiliate.models import Affiliate
 
+from ..authentication.models import User
 from ..constants import AffiliateTier, PaymentStatus
 from ..dtos import DeflowExchangeDTO
 from ..events import Channel, InvoiceEvent
@@ -57,6 +59,16 @@ class PaymentRepository(PaymentProtocol):
             expires_at=expires_at,
         )
 
+
     def publish_event(self) -> None:
         payload = {"type": InvoiceEvent.VALIDATION}
         self._cache_client.publish(Channel.INVOICE, json.dumps(payload))
+
+
+    def get_paid_or_processed_invoice(self, user_id: UUID) -> bool:
+        return Invoice.objects.filter(user_id=user_id, payment_status__in=(PaymentStatus.PAID, PaymentStatus.PROCESSED), expires_at__gt=timezone.now()).exists()
+
+
+    def has_active_trial(self, user_id: UUID) -> bool:
+        trial_ends_at = (User.objects.filter(id=user_id).values_list("trial_ends_at", flat=True).first())
+        return True if trial_ends_at is not None and trial_ends_at > timezone.now() else False

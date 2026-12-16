@@ -82,8 +82,13 @@ class AutomationService:
                 await self._notifier.send_sell_message(closed_order.profit, len(params.open_positions), params.user_id)
 
 
-    def _user_should_have_margin(self, params: EvaluateParamsDTO) -> bool:
+    async def ensure_user_has_automation_access(self, user_id: UUID) -> bool:
+        if await self._repository.get_paid_or_processed_invoice(user_id): return True
+        if await self._repository.has_active_trial(user_id): return True
+        return False
 
+
+    def _user_should_have_margin(self, params: EvaluateParamsDTO) -> bool:
         if params.configuration.margin_usd < 1: return False
         margin_btc = params.configuration.margin_usd / (params.current_price * params.configuration.leverage)
         return margin_btc <= params.configuration.total_balance_available

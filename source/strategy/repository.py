@@ -7,11 +7,8 @@ from django.utils import timezone
 
 from .interfaces import StrategyProtocol
 from ..authentication.models import User
-from ..constants import CacheKeys, PaymentStatus, Exchange
+from ..constants import CacheKeys, Exchange
 from ..dtos import ConfigurationDTO, ApiDTO
-from ..payment.models import Invoice
-
-
 
 
 class StrategyRepository(StrategyProtocol):
@@ -101,24 +98,7 @@ class StrategyRepository(StrategyProtocol):
         self._client.publish(channel, json.dumps(payload))
 
 
-    def ensure_user_has_automation_access(self, user_id: str) -> bool:
-        if self._get_paid_or_processed_invoice(user_id): return True
-        if self._trial_is_eligible(user_id): return True
-        started = self._start_trial_for_user(user_id)
-        return True if started else False
-
-
-    def _get_paid_or_processed_invoice(self, user_id: str) -> bool:
-        invoice = (Invoice.objects.filter(user_id=user_id, payment_status__in=(PaymentStatus.PAID, PaymentStatus.PROCESSED), expires_at__gt=timezone.now()).exists())
-        return True if invoice else False
-
-
-    def _trial_is_eligible(self, user_id: str) -> bool:
-        trial_ends_at = User.objects.filter(id=user_id).values_list("trial_ends_at", flat=True).first()
-        return True if trial_ends_at is not None and trial_ends_at > timezone.now() else False
-
-
-    def _start_trial_for_user(self, user_id: str):
+    def start_trial_for_user(self, user_id: str):
         now = timezone.now()
         started = (User.objects.filter(id=user_id, trial_started_at__isnull=True).update(trial_started_at=now, trial_ends_at=now + timedelta(days=self._TRIAL_DURATION_IN_DAYS)))
         return True if started else False

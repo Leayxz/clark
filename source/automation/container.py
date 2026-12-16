@@ -16,7 +16,8 @@ redis_client = async_redis.Redis(decode_responses=True, socket_connect_timeout=1
 
 ws_repository = WSUserStateRepository(redis_client, SessionLocal)
 
-automation_repository: AutomationRepository = AutomationRepository(redis_client, SessionLocal)
-blofin_client: BlofinClient = BlofinClient()
+blofin_client: BlofinClient = BlofinClient(base_url="https://demo-trading-openapi.blofin.com", ws_url="wss://demo-trading-openapi.blofin.com/ws/public")
+
+automation_repository: AutomationRepository = AutomationRepository(redis_client, SessionLocal, blofin_client)
 notifier_client: Telegram = Telegram(automation_repository)
 automation_service: AutomationService = AutomationService(automation_repository, blofin_client, notifier_client)

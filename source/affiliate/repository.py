@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from uuid import UUID
 
@@ -28,9 +29,14 @@ class AffiliateRepository:
     def get_affiliate_dashboard_data(self, coupon_code: str) -> AffiliateDashboardDTO:
         with tracer.start_as_current_span("repository.get_affiliate_dashboard_data"):
 
-            aggregate = Invoice.objects.filter(coupon_code=coupon_code).aggregate(
-                paying_users=Count("id", filter=Q(payment_status__in=[PaymentStatus.PAID, PaymentStatus.PROCESSED])),
-                total_commissions=Sum("affiliate_commission_amount", filter=Q(payment_status=PaymentStatus.PROCESSED))
+            aggregate = (
+                Invoice.objects
+                .filter(coupon_code=coupon_code)
+                .aggregate(
+                    paying_users=Count("id",
+                    filter=Q(payment_status__in=[PaymentStatus.PAID, PaymentStatus.PROCESSED])),
+                    total_commissions=Sum("affiliate_commission_amount", filter=Q(payment_status=PaymentStatus.PROCESSED)),
+                )
             )
 
             invoices = Invoice.objects.filter(coupon_code=coupon_code).order_by("-created_at")[:10]
@@ -101,3 +107,32 @@ class AffiliateRepository:
                 return Error.PROVIDER_ERROR
 
             return None
+
+
+class AffiliatePayoutRepository:
+
+    def get_invoices_ready_for_payout(self) -> list[tuple[str, str, Decimal]]:
+        """Retorna invoices PAID há mais de 7 dias com comissão não paga."""
+        cutoff = datetime.now(timezone.utc) - timedelta(days=7)
+
+        invoices = (
+            Invoice.objects
+            .filter(payment_status=PaymentStatus.PAID, created_at__lte=cutoff)
+            .exclude(payment_status=PaymentStatus.PROCESSED)
+            .select_related("affiliate")
+        )
+
+        result: list[tuple[str, str, Decimal]] = []
+
+        for invoice in invoices:
+
+            affiliate = Affiliate.objects.filter(coupon_code=invoice.coupon_code).first()
+
+            if affiliate and affiliate.liquid_address:
+                result.append((invoice.deposit_id, affiliate.liquid_address, invoice.affiliate_commission_amount))
+
+        return result
+
+    def mark_commission_paid(self, invoice_id: str) -> None:
+        """Marca o invoice como PROCESSED (comissão do afiliado paga)."""
+        Invoice.objects.filter(deposit_id=invoice_id).update(payment_status=PaymentStatus.PROCESSED)

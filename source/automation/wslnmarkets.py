@@ -1,7 +1,7 @@
 import asyncio, traceback
 from decimal import Decimal
 from uuid import UUID
-from datetime import datetime, timezone
+from datetime import datetime
 
 from ..constants import Exchange
 from ..events import AutomationEvent, Channel
@@ -34,8 +34,10 @@ class WSLNM:
 
     async def start_automation(self) -> None:
 
-        await self._recover_all_active_automations()
-        await asyncio.gather(self.listen_price_tick(), self.listen_enable_disable_automations())
+        await asyncio.gather(
+            self.listen_price_tick(),
+            self.listen_enable_disable_automations()
+        )
 
     async def listen_price_tick(self) -> None:
 
@@ -115,23 +117,17 @@ class WSLNM:
 
         paid_or_processed = self._paid_or_processed_invoices.get(user_id)
         trial_ends_at = self._trial_ends_at.get(user_id)
+        if paid_or_processed or trial_ends_at: return True
 
-        if not paid_or_processed:
-            paid_or_processed = await self._repository.get_paid_or_processed_invoice(user_id)
-            self._paid_or_processed_invoices[user_id] = paid_or_processed
-            if paid_or_processed and paid_or_processed > datetime.now(timezone.utc): return True
+        paid_or_processed = await self._repository.get_paid_or_processed_invoice(user_id)
+        self._paid_or_processed_invoices[user_id] = paid_or_processed
+        if paid_or_processed and paid_or_processed > datetime.now(): return True
 
-        if not trial_ends_at:
-            trial_ends_at = await self._repository.get_trial_ends_at(user_id)
-            self._trial_ends_at[user_id] = trial_ends_at
-            if trial_ends_at and trial_ends_at > datetime.now(timezone.utc): return True
+        trial_ends_at = await self._repository.get_trial_ends_at(user_id)
+        self._trial_ends_at[user_id] = trial_ends_at
+        if trial_ends_at and trial_ends_at > datetime.now(): return True
 
         return False
-
-    async def _recover_all_active_automations(self) -> None:
-
-        activated = await self._ws_lnm_repository.get_activated_automations()
-        await self._ws_lnm_repository.save_activated_automations(activated)
 
 try:
     Telemetry.initialize()

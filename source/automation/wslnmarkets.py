@@ -7,7 +7,7 @@ from ..constants import Exchange
 from ..events import AutomationEvent, Channel
 from ..telemetry.logging import logger
 from .container import automation_repository, lnmarkets_service, lnmarkets_client, ws_lnm_repository
-from .repository import AutomationRepository, WSUserStateRepository
+from .repository import AutomationRepository, WSRepository
 from .service import AutomationService
 from .apps import Telemetry
 from .providers.lnmarkets import LNMClient
@@ -20,7 +20,7 @@ class WSLNM:
             repository: AutomationRepository,
             client: LNMClient,
             lnmarkets_service: AutomationService,
-            ws_lnm_repository: WSUserStateRepository) -> None:
+            ws_lnm_repository: WSRepository) -> None:
 
             self._repository = repository
             self._client = client
@@ -32,12 +32,10 @@ class WSLNM:
             self._paid_or_processed_invoices: dict[UUID, datetime | None] = {}
             self._trial_ends_at: dict[UUID, datetime | None] = {}
 
-
     async def start_automation(self) -> None:
 
         await self._recover_all_active_automations()
         await asyncio.gather(self.listen_price_tick(), self.listen_enable_disable_automations())
-
 
     async def listen_price_tick(self) -> None:
 
@@ -54,7 +52,6 @@ class WSLNM:
                 self._pending_automation_tasks.add(task)
                 task.add_done_callback(self._pending_automation_tasks.discard)
 
-
     async def process_user_automation(self, user_id: UUID, current_price: Decimal) -> None:
 
         try:
@@ -70,7 +67,6 @@ class WSLNM:
         finally:
             await self._cleanup_user_automation(user_id)
 
-
     async def _clear_state_for_access_denied(self, user_id: UUID) -> None:
 
         print(f"🧹 Limpando estado de memória | Usuário: {user_id}")
@@ -81,11 +77,9 @@ class WSLNM:
         logger.info("Desativando automação na exchange | Usuário: %s", user_id)
         await self._ws_lnm_repository.deactivate_user_automation(user_id, Exchange.LNMARKETS)
 
-
     async def _cleanup_user_automation(self, user_id: UUID) -> None:
 
         self._users_with_running_automation.discard(user_id)
-
 
     async def listen_enable_disable_automations(self) -> None:
 
@@ -138,7 +132,6 @@ class WSLNM:
 
         activated = await self._ws_lnm_repository.get_activated_automations()
         await self._ws_lnm_repository.save_activated_automations(activated)
-
 
 try:
     Telemetry.initialize()

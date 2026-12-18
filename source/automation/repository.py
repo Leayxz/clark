@@ -2,7 +2,7 @@ import json, traceback
 import redis.asyncio as async_redis
 
 from collections.abc import AsyncIterator
-from datetime import datetime, timezone
+from datetime import datetime
 from decimal import Decimal
 from typing import cast
 from uuid import UUID
@@ -36,22 +36,12 @@ class WSRepository:
 
     async def get_activated_automations(self) -> list[UUID]:
 
+        if self._all_activated_automations: return self._all_activated_automations
         raw = await self._cache_client.smembers(f"{Automation.ALL_ACTIVATED_AUTOMATIONS}:{self._exchange}")
         activated_automations = [UUID(str(user_id)) for user_id in raw]
         self._all_activated_automations = activated_automations
-        print(f"🤖 AUTOMAÇOES ENCONTRADAS: {activated_automations}")
+        print(f"🤖 AUTOMAÇOES ENCONTRADAS EM CACHE ::::::::::::::::::::::::::::::::::::::::::::: {activated_automations}")
         return activated_automations
-
-    async def save_activated_automations(self, user_ids: list[UUID]) -> None:
-
-        self._all_activated_automations = [uid for uid in user_ids if uid not in self._all_activated_automations]
-
-        key = f"{Automation.ALL_ACTIVATED_AUTOMATIONS}:{self._exchange}"
-        pipeline = self._cache_client.pipeline()
-        for user_id in user_ids:
-            pipeline.sadd(key, str(user_id))
-        await pipeline.execute()
-        await self._cache_client.expire(key, CacheKeys.THIRTY_DAYS_IN_SECONDS)
 
     async def subscribe_channel(self, channel: str) -> AsyncIterator[dict]:
         
@@ -88,15 +78,13 @@ class AutomationRepository:
 
     async def get_paid_or_processed_invoice(self, user_id: UUID) -> datetime | None:
 
-        now = datetime.now(timezone.utc)
-
         async with self._database_client() as session:
             result = await session.execute(
                 select(Invoice.expires_at)
                 .where(
                     Invoice.user_id == user_id.hex,
                     Invoice.payment_status.in_((PaymentStatus.PAID, PaymentStatus.PROCESSED)),
-                    Invoice.expires_at > now)
+                    Invoice.expires_at > datetime.now())
                 .limit(1)
             )
 
@@ -153,13 +141,11 @@ class AutomationRepository:
 
     async def get_closed_orders_today(self, user_id: UUID) -> int:
 
-        today_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
-
         async with self._database_client.begin() as session:
             result = await session.execute(
                 select(func.count(ClosedOrder.order_id))
                 .where(ClosedOrder.user_id == str(user_id))
-                .where(ClosedOrder.closed_at >= today_start)
+                .where(ClosedOrder.closed_at >= datetime.now())
             )
 
         return result.scalar() or 0

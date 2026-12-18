@@ -1,9 +1,7 @@
 from decimal import Decimal
 from uuid import UUID
 
-from ..dtos import CredentialsDTO, EvaluateParamsDTO
-from ..telemetry.logging import logger
-from ..constants import Exchange
+from ..dtos import EvaluateParamsDTO
 from .interfaces import ExchangeClient, NotifierProtocol
 from .repository import AutomationRepository
 
@@ -34,7 +32,6 @@ class AutomationService:
         await self._evaluate_buy_condition(params)
         await self._evaluate_sell_condition(params)
 
-
     async def _evaluate_buy_condition(self, params: EvaluateParamsDTO) -> None:
 
         triggered = (
@@ -52,7 +49,6 @@ class AutomationService:
             await self._repository.update_total_balance_available(params.user_id, params.balance_available, -position.balance_exposed)
             await self._notifier.send_buy_message(position.entry_price, len(params.open_positions))
 
-
     async def _evaluate_sell_condition(self, params: EvaluateParamsDTO) -> None:
 
         for position in params.open_positions.copy():
@@ -69,14 +65,8 @@ class AutomationService:
                 await self._repository.update_total_balance_available(params.user_id, params.balance_available, position.balance_exposed)
                 await self._notifier.send_sell_message(closed_order.profit, len(params.open_positions), params.user_id)
 
-
-    async def ensure_user_has_automation_access(self, user_id: UUID) -> bool:
-        if await self._repository.get_paid_or_processed_invoice(user_id): return True
-        if await self._repository.has_active_trial(user_id): return True
-        return False
-
-
     def _user_should_have_margin(self, params: EvaluateParamsDTO) -> bool:
+
         if params.configuration.margin_usd < 1: return False
         margin_exposed = params.configuration.margin_usd / (params.current_price * params.configuration.leverage)
         return True if margin_exposed <= params.balance_available else False

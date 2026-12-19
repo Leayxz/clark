@@ -2,7 +2,6 @@ import os, lwk
 
 from decimal import Decimal
 from typing import Any
-from uuid import UUID
 from dotenv import load_dotenv
 
 from ..affiliate.repository import AffiliatePayoutRepository
@@ -19,18 +18,15 @@ class PaymentService:
         self._repository = repository
         self._provider = provider
 
-
     def validate_coupon(self, coupon_code: str) -> bool:
         return self._repository.validate_coupon(coupon_code)
 
-
-    def ensure_user_has_automation_access(self, user_id: UUID) -> bool:
-        if self._repository.get_paid_or_processed_invoice(user_id): return True
+    def ensure_user_has_automation_access(self, user_id: str) -> bool:
+        if self._repository.get_paid_or_processed_invoice(user_id): return True        
         if self._repository.has_active_trial(user_id): return True
         return False
 
-
-    def generate_payment_invoice_pix(self, user_id: UUID, payment: PaymentDTO) -> DeflowExchangeDTO | Error:
+    def generate_payment_invoice_pix(self, user_id: str, payment: PaymentDTO) -> DeflowExchangeDTO | Error:
         coupon_applied = self._validate_coupon_for_discount(payment.coupon_code)
         amount_in_brl = self._apply_discount(coupon_applied)
 
@@ -46,20 +42,16 @@ class PaymentService:
 
         return invoice
 
-
     def _calculate_commission(self, amount_in_brl: Decimal, rate: int) -> Decimal:
         return amount_in_brl * Decimal(rate) / Decimal(100)
-
 
     def _apply_commission_to_invoice(self, invoice: DeflowExchangeDTO, coupon_code: str, rate: int, commission_amount: Decimal) -> None:
         invoice.coupon = coupon_code
         invoice.affiliate_commission_rate = rate
         invoice.affiliate_commission_amount = commission_amount
 
-
     def _validate_coupon_for_discount(self, coupon_code: str) -> bool:
         return bool(coupon_code and self._repository.validate_coupon(coupon_code))
-
 
     def _apply_discount(self, coupon_applied: bool) -> Decimal:
         return Automation.DISCOUNT_PRICE_IN_BRL if coupon_applied else Automation.FULL_PRICE_IN_BRL

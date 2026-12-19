@@ -266,6 +266,49 @@ body {
 .strategy-page__card--strategy .strategy-page__btn--primary {margin: 3% 0 0 0;}
 .strategy-page__card--api .strategy-page__btn--primary {margin: 3% 0 0 0;}
 
+.strategy-page__exchange-selector {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.strategy-page__btn--exchange {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    width: auto;
+}
+
+.strategy-page__btn--exchange:hover:not(.strategy-page__btn--exchange--selected) {
+    background: color-mix(in srgb, var(--surface-2) 75%, var(--text) 12%);
+    border-color: var(--hairline-strong);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.strategy-page__btn--exchange:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.strategy-page__btn--exchange--selected {
+    background: var(--up);
+    color: var(--bg);
+    border-color: var(--up);
+    box-shadow: 0 0 0 3px rgba(52, 192, 124, 0.25), 0 0 16px rgba(52, 192, 124, 0.35);
+}
+
+.strategy-page__btn--exchange--selected:hover {
+    background: color-mix(in srgb, var(--up) 90%, var(--bg));
+    border-color: var(--up);
+    box-shadow: 0 0 0 3px rgba(52, 192, 124, 0.4), 0 0 20px rgba(52, 192, 124, 0.5);
+}
+
 .strategy-page__field {
     margin-bottom: 5%;
 }
@@ -412,10 +455,6 @@ body {
     transition: background 0.15s, opacity 0.15s;
     margin-top: 8px;
     font-family: inherit;
-}
-
-.strategy-page__btn:hover {
-    background: var(--surface-2);
 }
 
 .strategy-page__btn:focus-visible {

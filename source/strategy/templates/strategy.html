@@ -114,9 +114,14 @@
                 </section>
 
                 <section class="strategy-page__section">
+
                     <h2 class="strategy-page__section-title">Conexão Api</h2>
                     <div class="strategy-page__card strategy-page__card--api">
                         
+                        <div class="strategy-page__exchange-selector">
+                            <button type="button" class="strategy-page__btn strategy-page__btn--exchange strategy-page__btn--exchange--selected" data-exchange="lnmarkets">lnmarkets</button>
+                        </div>
+
                         <div class="strategy-page__api-status strategy-page__api-status--disconnected" id="api-status">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"> <polyline points="20 6 9 17 4 12"/> </svg>
                             <span id="api-status-text">Api Desconectada — Configure Suas Chaves</span>
@@ -124,30 +129,30 @@
 
                         <form id="form_api" method="post"> {% csrf_token %}
 
-                            <div id="blofin-fields">
+                            <div id="lnmarkets-fields">
+                                <input type="hidden" id="api_exchange" name="exchange" value="lnmarkets">
+
                                 <div class="strategy-page__field">
                                     <label class="strategy-page__field-label" for="api_key">Api Key</label>
                                     <span class="input-wrapper is-loading">
-                                        <input class="strategy-page__input" type="password" id="api_key" name="API_KEY" value="" placeholder="Cole sua api key" required maxlength="32">
+                                        <input class="strategy-page__input" type="password" id="api_key" name="api_key" value="" placeholder="Cole sua api key" required maxlength="44">
                                     </span>
-                                    <div class="strategy-page__field-hint">Chave de acesso à exchange</div>
                                 </div>
 
                                 <div class="strategy-page__field">
                                     <label class="strategy-page__field-label" for="api_secret">Secret Key</label>
                                     <span class="input-wrapper is-loading">
-                                        <input class="strategy-page__input" type="password" id="api_secret" name="API_SECRET" value="" placeholder="Cole sua secret key" required maxlength="32">
+                                        <input class="strategy-page__input" type="password" id="api_secret" name="secret_key" value="" placeholder="Cole sua secret key" required maxlength="88">
                                     </span>
-                                    <div class="strategy-page__field-hint">Chave secreta — Nunca compartilhada</div>
                                 </div>
 
                                 <div class="strategy-page__field">
                                     <label class="strategy-page__field-label" for="api_passphrase">Passphrase</label>
                                     <span class="input-wrapper is-loading">
-                                        <input class="strategy-page__input" type="password" id="api_passphrase" name="API_PASSPHRASE" value="" placeholder="Cole sua passphrase">
+                                        <input class="strategy-page__input" type="password" id="api_passphrase" name="passphrase" value="" placeholder="Cole sua passphrase">
                                     </span>
-                                    <div class="strategy-page__field-hint">Passphrase da api (se necessário)</div>
                                 </div>
+
                             </div>
 
                             <p class="strategy-page__message" id="api_message"></p>

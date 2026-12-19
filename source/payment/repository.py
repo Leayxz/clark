@@ -66,7 +66,16 @@ class PaymentRepository(PaymentProtocol):
 
 
     def get_paid_or_processed_invoice(self, user_id: UUID) -> bool:
-        return Invoice.objects.filter(user_id=user_id, payment_status__in=(PaymentStatus.PAID, PaymentStatus.PROCESSED), expires_at__gt=timezone.now()).exists()
+
+        paid_or_processed = (
+            Invoice.objects
+            .filter(
+                user_id=user_id,
+                payment_status__in=(PaymentStatus.PAID, PaymentStatus.PROCESSED),
+                expires_at__gt=timezone.now())
+            .first())
+
+        return True if paid_or_processed else False
 
 
     def has_active_trial(self, user_id: UUID) -> bool:

@@ -91,18 +91,17 @@ class StrategyRepository(StrategyProtocol):
         self._client.srem(f"{Automation.ALL_ACTIVATED_AUTOMATIONS}:{self.EXCHANGE}", user_id)
 
     def save_activated_automation(self, user_id: str) -> None:
-        raw_data = self._client.sadd(f"{Automation.ALL_ACTIVATED_AUTOMATIONS}:{self.EXCHANGE}", user_id)
-        print(f"SALVOU COM SUCESSO: {raw_data}")
+        self._client.sadd(f"{Automation.ALL_ACTIVATED_AUTOMATIONS}:{self.EXCHANGE}", user_id)
 
     def publish_event(self, channel, payload) -> None:
         self._client.publish(channel, json.dumps(payload))
 
-    def start_trial_for_user(self, user_id: str):
+    def save_trial_for_user(self, user_id: str):
 
         started = (
             User.objects
             .filter(id=user_id, trial_started_at__isnull=True)
-            .update(trial_started_at=datetime.now(timezone.utc), trial_ends_at=datetime.now(timezone.utc) + timedelta(days=self._TRIAL_DURATION_IN_DAYS))    
+            .update(trial_started_at=datetime.now(), trial_ends_at=datetime.now() + timedelta(days=self._TRIAL_DURATION_IN_DAYS))    
         )
 
         return True if started else False

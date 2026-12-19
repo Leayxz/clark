@@ -9,7 +9,7 @@ from django.db.models import Sum, Count, Q
 
 from .models import ClosedOrder
 from .interfaces import DashboardProtocol
-from ..constants import CacheKeys
+from ..constants import CacheKeys, DashboardOverview, Automation
 from ..dtos import Overview, OverviewPeriod, SidebarStatus
 from ..constants import Period
 from ..telemetry.tracing import tracer
@@ -20,16 +20,14 @@ class DashboardRepository(DashboardProtocol):
     def __init__(self, client: redis.Redis) -> None:
         self._cache_client = client
 
-
-    def get_overview(self, exchange: str, user_id: UUID) -> Overview:
+    def get_overview(self, user_id: UUID) -> Overview:
 
         with self._cache_client.pipeline() as pipe:
-            pipe.hgetall(f"{CacheKeys.USER_BALANCE}:{user_id}")
+            pipe.hgetall(f"{DashboardOverview.KEY_DASHBOARD_OVERVIEW}:{user_id}")
             pipe.get(f"{CacheKeys.GOAL_TARGET}:{user_id}")
-            pipe.hget(f"{CacheKeys.DASHBOARD_ACCOUNT_OVERVIEW}:{user_id}", CacheKeys.DASHBOARD_OPEN_ORDERS_COUNT)
             pipe.get(f"BTC_USD_PRICE")
 
-            user_balance, goal_target, open_orders, btc_usd_price = cast(tuple[dict[str, str], str | None, str | None, str | None], pipe.execute())
+            dashboard_data, goal_target, btc_usd_price = cast(tuple[dict[str, str], str | None, str | None], pipe.execute())
 
         thirty_days_ago = timezone.now() - timedelta(days=30)
         last_operations = list(ClosedOrder.objects.filter(user_id=user_id).order_by("-closed_at")[:10])
@@ -40,18 +38,18 @@ class DashboardRepository(DashboardProtocol):
         ))
 
         return Overview(
-            btc_usd_price=int(btc_usd_price) if btc_usd_price else 0,
-            total_patrimony=int(user_balance.get("total_balance", "0")),
-            total_margin_exposed=int(user_balance.get("total_balance_exposed", "0")),
-            open_orders=int(open_orders) if open_orders else 0,
+            btc_usd_price=Decimal(btc_usd_price) if btc_usd_price else Decimal("0"),
+            total_patrimony=int(dashboard_data.get(DashboardOverview.TOTAL_BALANCE, "0") or "0"),
+            total_margin_exposed=int(dashboard_data.get(DashboardOverview.TOTAL_MARGIN_EXPOSE, "0") or "0"),
+            open_orders=int(dashboard_data.get(DashboardOverview.COUNT_OPEN_ORDERS, "0") or "0"),
             all_time_profit=result.get("profit") or 0,
             last_month_profit=result.get("last_month_profit") or 0,
             goal_target=int(goal_target) if goal_target else 0,
             last_operations=[{"tipo": "Venda", "profit": operation.profit, "closed_at": timezone.localtime(operation.closed_at).strftime("%H:%M") if operation.closed_at else None} for operation in last_operations],
         )
 
+    def get_overview_period(self, user_id: UUID, period: Period) -> OverviewPeriod:
 
-    def get_overview_period(self, exchange: str, user_id: UUID, period: Period) -> OverviewPeriod:
         with tracer.start_as_current_span("repository.get_dashboard_data"):
 
             btc_usd_price = self._cache_client.get(f"BTC_USD_PRICE") or 0
@@ -73,14 +71,12 @@ class DashboardRepository(DashboardProtocol):
                 total_fees=result.get("fees") or 0,
             )
 
-
     def get_sidebar_data(self, exchange: str, user_id: UUID) -> SidebarStatus:
 
         with tracer.start_as_current_span("repository.get_sidebar_data"):
 
             with self._cache_client.pipeline() as pipe:
-                payload = {"exchange": exchange, "user_id": user_id}
-                pipe.sismember(f"{CacheKeys.ALL_ACTIVATED_AUTOMATION}", json.dumps(payload))
+                pipe.sismember(f"{Automation.ALL_ACTIVATED_AUTOMATIONS}:{exchange}", str(user_id))
                 pipe.get(f"{CacheKeys.NOTIFIER_TELEGRAM}:{user_id}")
                 pipe.hgetall(f"{CacheKeys.AUTOMATION_CONFIGURATION}:{exchange}:{user_id}")
 
@@ -101,6 +97,5 @@ class DashboardRepository(DashboardProtocol):
                 percentage_profit=Decimal(configuration.get("percentage_profit") or 0),
             )
 
-
-    def update_goal_target(self, exchange: str, user_id: UUID, goal_target: int) -> None:
+    def update_goal_target(self, user_id: UUID, goal_target: int) -> None:
         self._cache_client.set(f"{CacheKeys.GOAL_TARGET}:{user_id}", str(goal_target), CacheKeys.THIRTY_DAYS_IN_SECONDS)

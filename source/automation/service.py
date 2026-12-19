@@ -40,7 +40,8 @@ class AutomationService:
         )
 
         if triggered and self._user_should_have_margin(params):
-            position = await self._client.open_purchase_order(params.user_id, params.credentials, params.configuration.margin_usd)
+
+            position = await self._client.open_purchase_order(params)
 
             self._repository.add_open_order(params.user_id, position)
             self._repository.update_up_and_down_references(params.user_id, params.current_price)

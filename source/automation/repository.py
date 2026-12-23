@@ -24,6 +24,8 @@ class WSRepository:
         self._cache_client = cache_client
         self._database_client = database_client
         self._exchange = exchange
+        self._THIRTY_DAYS_IN_SECONDS = 60 * 60 * 24 * 30
+
         self._all_activated_automations: list[UUID] = []
         self._trial_ends_at: dict[UUID, datetime | None] = {}
 
@@ -32,7 +34,7 @@ class WSRepository:
         self._all_activated_automations.append(user_id)
         key = f"{Automation.ALL_ACTIVATED_AUTOMATIONS}:{self._exchange}"
         await self._cache_client.sadd(key, str(user_id))
-        await self._cache_client.expire(key, CacheKeys.THIRTY_DAYS_IN_SECONDS)
+        await self._cache_client.expire(key, self._THIRTY_DAYS_IN_SECONDS)
 
     async def get_activated_automations(self) -> list[UUID]:
 
@@ -70,6 +72,7 @@ class AutomationRepository:
         self._cache_client = cache_client
         self._database_client = database_client
         self._client = client
+        self._THIRTY_DAYS_IN_SECONDS = 60 * 60 * 24 * 30
 
         self._configurations: dict[UUID, ConfigurationDTO] = {}
         self._credentials: dict[UUID, CredentialsDTO] = {}
@@ -159,7 +162,7 @@ class AutomationRepository:
         balance_exposed = sum((position.balance_exposed for position in positions), 0)
         key = f"{DashboardOverview.KEY_DASHBOARD_OVERVIEW}:{user_id}"
         await self._cache_client.hset(key, DashboardOverview.BALANCE_EXPOSED, str(balance_exposed))
-        await self._cache_client.expire(key, 1800)
+        await self._cache_client.expire(key, self._THIRTY_DAYS_IN_SECONDS)
 
 
     async def save_closed_order(self, closed_order: ClosedOrderDTO) -> None:
@@ -198,52 +201,48 @@ class AutomationRepository:
         balance_exposed = sum((position.balance_exposed for position in positions))
         key = f"{DashboardOverview.KEY_DASHBOARD_OVERVIEW}:{user_id}"
         await self._cache_client.hset(key, DashboardOverview.TOTAL_BALANCE, str(balance_available + balance_exposed))
-        await self._cache_client.expire(key, 1800)
+        await self._cache_client.expire(key, self._THIRTY_DAYS_IN_SECONDS)
 
 
     async def save_balance_available(self, user_id: UUID, balance_available: int) -> None:
         self._balance_available[user_id] = balance_available
         key = f"{DashboardOverview.KEY_DASHBOARD_OVERVIEW}:{user_id}"
         await self._cache_client.hset(key, DashboardOverview.BALANCE_AVAILABLE, str(balance_available))
-        await self._cache_client.expire(key, 1800)
+        await self._cache_client.expire(key, self._THIRTY_DAYS_IN_SECONDS)
 
 
     async def save_count_open_orders(self, user_id: UUID, positions: list[OpenOrderDTO]) -> None:
-        """Bootstrap: define contagem absoluta vinda da exchange (hset)."""
         key = f"{DashboardOverview.KEY_DASHBOARD_OVERVIEW}:{user_id}"
         await self._cache_client.hset(key, DashboardOverview.COUNT_OPEN_ORDERS, str(len(positions)))
-        await self._cache_client.expire(key, 1800)
+        await self._cache_client.expire(key, self._THIRTY_DAYS_IN_SECONDS)
 
 
     async def update_count_open_orders(self, user_id: UUID, delta: int) -> None:
-        """Incremental: ajusta contagem via HINCRBY atômico (delta = +1 buy, -1 sell)."""
         key = f"{DashboardOverview.KEY_DASHBOARD_OVERVIEW}:{user_id}"
         await self._cache_client.hincrby(key, DashboardOverview.COUNT_OPEN_ORDERS, delta)
-        await self._cache_client.expire(key, 1800)
+        await self._cache_client.expire(key, self._THIRTY_DAYS_IN_SECONDS)
 
 
     async def update_total_balance(self, user_id: UUID, closed_order: ClosedOrderDTO) -> None:
         key = f"{DashboardOverview.KEY_DASHBOARD_OVERVIEW}:{user_id}"
         await self._cache_client.hincrby(key, DashboardOverview.TOTAL_BALANCE, int(closed_order.profit))
-        await self._cache_client.expire(key, 1800)
+        await self._cache_client.expire(key, self._THIRTY_DAYS_IN_SECONDS)
 
 
     async def update_balance_available(self, user_id: UUID, delta: int) -> None:
-        """Incrementa balance_available via HINCRBY atômico (delta com sinal definido pelo service)."""
         self._balance_available[user_id] = self._balance_available.get(user_id, 0) + delta
         key = f"{DashboardOverview.KEY_DASHBOARD_OVERVIEW}:{user_id}"
         await self._cache_client.hincrby(key, DashboardOverview.BALANCE_AVAILABLE, delta)
-        await self._cache_client.expire(key, 1800)
+        await self._cache_client.expire(key, self._THIRTY_DAYS_IN_SECONDS)
 
 
-    async def update_balance_exposed(self, user_id: UUID, margin_sats: int) -> None:
+    async def update_balance_exposed(self, user_id: UUID, balance_exposed: int) -> None:
         key = f"{DashboardOverview.KEY_DASHBOARD_OVERVIEW}:{user_id}"
-        await self._cache_client.hincrby(key, DashboardOverview.BALANCE_EXPOSED, margin_sats)
-        await self._cache_client.expire(key, 1800)
+        await self._cache_client.hincrby(key, DashboardOverview.BALANCE_EXPOSED, balance_exposed)
+        await self._cache_client.expire(key, self._THIRTY_DAYS_IN_SECONDS)
 
 
     def update_up_and_down_references(self, user_id: UUID, current_price: Decimal) -> None:
-
         if self._open_positions.get(user_id):
             self._configurations[user_id].last_buy_up = Decimal(max(position.entry_price for position in self._open_positions[user_id]))
             self._configurations[user_id].last_buy_down = Decimal(min(position.entry_price for position in self._open_positions[user_id]))
@@ -260,7 +259,6 @@ class AutomationRepository:
 
 
     def remove_closed_order(self, positions: list[OpenOrderDTO], order_id: str) -> None:
-
         for position in positions:
             if position.order_id == order_id:
                 positions.remove(position)
@@ -268,7 +266,6 @@ class AutomationRepository:
 
 
     def clear_user_memory_state(self, user_id: UUID) -> None:
-
         self._configurations.pop(user_id, None)
         self._credentials.pop(user_id, None)
         self._open_positions.pop(user_id, None)

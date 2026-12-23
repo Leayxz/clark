@@ -46,8 +46,8 @@ class AutomationService:
 
             self._repository.add_open_order(params.user_id, position)
             self._repository.update_up_and_down_references(params.user_id, params.current_price)
-            await self._repository.update_balance_available(params.user_id, -position.margin_sats)
-            await self._repository.update_balance_exposed(params.user_id, position.margin_sats)
+            await self._repository.update_balance_available(params.user_id, -position.balance_exposed)
+            await self._repository.update_balance_exposed(params.user_id, position.balance_exposed)
             await self._repository.update_count_open_orders(params.user_id, 1)
             await self._notifier.send_buy_message(position.entry_price, len(params.open_positions))
 
@@ -64,8 +64,8 @@ class AutomationService:
                 self._repository.update_up_and_down_references(params.user_id, params.current_price)
                 await self._repository.save_closed_order(closed_order)
                 await self._repository.update_total_balance(params.user_id, closed_order)
-                await self._repository.update_balance_available(params.user_id, closed_order.margin_sats + int(closed_order.profit))
-                await self._repository.update_balance_exposed(params.user_id, -closed_order.margin_sats)
+                await self._repository.update_balance_available(params.user_id, closed_order.balance_exposed + int(closed_order.profit))
+                await self._repository.update_balance_exposed(params.user_id, -closed_order.balance_exposed)
                 await self._repository.update_count_open_orders(params.user_id, -1)
                 await self._notifier.send_sell_message(closed_order.profit, len(params.open_positions), params.user_id)
 

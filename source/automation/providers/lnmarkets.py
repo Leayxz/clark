@@ -52,11 +52,14 @@ class LNMClient(ExchangeClient):
     def __init__(self, *, config: LNMConfig | None = None) -> None:
         self._config = config or LNMConfig()
 
+
     async def __aenter__(self) -> "LNMClient":
         return self
 
+
     async def __aexit__(self, exc_type, exc, tb) -> None:
         await self.close()
+
 
     async def close(self) -> None:
         """Fecha o cliente HTTP subjacente, se houver.
@@ -66,9 +69,78 @@ class LNMClient(ExchangeClient):
         """
         return None
 
+
     @staticmethod
     def _sats(value) -> int:
         return int(Decimal(str(value))) if value not in (None, "") else 0
+
+
+    async def get_open_orders(self, credentials: CredentialsDTO) -> list[OpenOrderDTO]:
+        """
+        [
+        PerpRunningTradeRead(
+            canceled=False,
+            closed=False,
+            closed_at=None,
+            created_at='2026-12-17T18:24:52.559Z',
+
+            margin=1952,
+            entry_margin=1952,
+
+            entry_price=46098,
+            entry_btc_price=46098,
+
+            exit_price=None,
+            filled_at='2026-12-17T18:24:52.559Z',
+            id='197e4693-347e-4057-a118-d3723af4d9d8',
+            leverage=10,
+            liquidation=41908,
+            maintenance_margin=21,
+            open=False,
+
+            opening_fee=19,
+            closing_fee=0,
+            sum_funding_fees=0,
+            sum_quanto_adjustment_fees=0, label=None)
+
+            pl=-2,
+            price=46098,
+            quantity=9,
+            running=True,
+            side='buy',
+            stoploss=0,
+            stoploss_trailing_distance=0,
+            sum_cash_in_margin=0,
+            sum_cash_in_pl=0,
+            takeprofit=0,
+            type='market',
+            client_id='02e5bce1-eb6f-489f-848b-28083498d855',
+            instrument='inverse_perp', pair='btc_usd', entry_notional_usd=9, exit_notional_usd=None,
+        ]
+        """
+
+        with tracer.start_as_current_span("clients.lnmarkets.get_open_orders"):
+
+            auth = APIAuthContext(key=credentials.api_key, secret=credentials.secret_key, passphrase=credentials.passphrase)
+            config = APIClientConfig(authentication=auth, network=self._config.network, timeout=LNMConstants.HTTP_TIMEOUT_SECONDS)
+
+            async with SDKLNMClient(config) as client:
+                orders = await client.perp.isolated.get_running_trades()
+
+            positions: list[OpenOrderDTO] = []
+
+            positions = [
+                OpenOrderDTO(
+                    order_id=str(order.id), 
+                    entry_price=Decimal(str(order.entry_price)), 
+                    balance_exposed=int(order.margin + order.maintenance_margin)
+                )
+                for order in orders
+            ]
+
+
+            print(f"📊 ORDENS BUSCADAS NA EXCHANGE:::::::::::::::::::::::::::::: {len(positions)}")
+            return positions
 
 
     async def get_balance_available(self, credentials: CredentialsDTO) -> int:
@@ -100,7 +172,50 @@ class LNMClient(ExchangeClient):
             print(f"💰 Saldo LN Markets: {int(account.balance)} sats")
             return int(account.balance)
 
+
     async def open_purchase_order(self, params: EvaluateParamsDTO) -> OpenOrderDTO:
+        """
+        EXEMPLO:
+        canceled=False
+        closed=False
+        closed_at=None
+        created_at='2026-12-23T17:24:43.539Z'
+        entry_price=46974
+        exit_price=None
+        filled_at='2026-12-23T17:24:43.539Z'
+        id='9b2f4032-d106-4df2-8d3b-8355d49b1dfa'
+        leverage=1 liquidation=23491.5
+
+        margin=2128
+        entry_margin=2128
+
+        open=False
+
+        opening_fee=2
+        closing_fee=0
+        maintenance_margin=4
+
+        pl=0
+        price=46974
+        quantity=1
+        running=True
+        side='buy'
+        stoploss=0
+        stoploss_trailing_distance=0
+        sum_cash_in_margin=0
+        sum_cash_in_pl=0
+        sum_funding_fees=0
+        takeprofit=0
+        type='market'
+        client_id=None
+        instrument='inverse_perp'
+        pair='btc_usd'
+        entry_notional_usd=1
+        exit_notional_usd=None
+        entry_btc_price=46974
+        sum_quanto_adjustment_fees=0
+        label=None
+        """
 
         with tracer.start_as_current_span("clients.lnmarkets.open_purchase_order"):
 
@@ -120,11 +235,12 @@ class LNMClient(ExchangeClient):
                     )
                 )
 
+                print(order)
+
             open_order = OpenOrderDTO(
                 order_id=str(order.id),
                 entry_price=Decimal(order.entry_price or 0),
-                balance_exposed=int(order.margin),
-                margin_sats=int(order.margin)
+                balance_exposed=int(order.margin + order.maintenance_margin)
             )
 
             logger.info(
@@ -144,6 +260,47 @@ class LNMClient(ExchangeClient):
 
 
     async def close_profitable_order(self, user_id: UUID, credentials: CredentialsDTO, position_id: str) -> ClosedOrderDTO:
+        """
+        EXEMPLO:
+        canceled=False
+        closed=True
+        closed_at='2026-12-23T15:00:32.276Z'
+        created_at='2026-12-23T14:34:15.637Z'
+        entry_margin=2156
+        entry_price=46368.5
+        exit_price=46703
+        filled_at='2026-12-23T14:34:15.637Z'
+        id='e4242b05-2fff-4d5e-8980-37e1662d3349'
+        leverage=1
+        liquidation=23187.5
+        margin=2156
+        open=False
+
+        opening_fee=2
+        closing_fee=2
+        maintenance_margin=2
+
+        pl=15
+        price=46368.5
+        quantity=1
+        running=False
+        side='buy'
+        stoploss=0
+        stoploss_trailing_distance=0
+        sum_cash_in_margin=0
+        sum_cash_in_pl=0
+        sum_funding_fees=0
+        takeprofit=0
+        type='market'
+        client_id=None
+        instrument='inverse_perp'
+        pair='btc_usd'
+        entry_notional_usd=1
+        exit_notional_usd=1
+        entry_btc_price=46368.5
+        sum_quanto_adjustment_fees=0
+        label=None
+        """
 
         with tracer.start_as_current_span("clients.lnmarkets.close_profitable_order"):
 
@@ -152,14 +309,13 @@ class LNMClient(ExchangeClient):
 
             async with SDKLNMClient(config) as client:
                 closed = await client.perp.isolated.close(PerpTradeParams(id=position_id, instrument="inverse_perp", pair="btc_usd"))
-                print(f"CLOSED::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: {closed}")
 
             closed_order = ClosedOrderDTO(
                 user_id=user_id,
                 order_id=position_id,
-                profit=Decimal(str(closed.pl)),
-                margin_sats=int(closed.margin),
-                fees=Decimal("0"),
+                profit=int(closed.pl - closed.opening_fee - closed.opening_fee),
+                balance_exposed=int(closed.margin + closed.maintenance_margin),
+                fees=int(closed.opening_fee + closed.closing_fee),
                 exit_price=Decimal(str(closed.exit_price)),
                 closed_at=datetime.fromisoformat(closed.closed_at.replace("Z", "+00:00")),
             )
@@ -175,70 +331,6 @@ class LNMClient(ExchangeClient):
 
             print(f"💰 Venda LN Markets :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: | Preço: {closed_order.exit_price}")
             return closed_order
-
-
-    async def get_open_orders(self, credentials: CredentialsDTO) -> list[OpenOrderDTO]:
-        """
-        [PerpRunningTradeRead(
-            canceled=False,
-            closed=False,
-            closed_at=None,
-            closing_fee=0,
-            created_at='2026-12-17T18:24:52.559Z',
-
-            margin=1952,
-            entry_margin=1952,
-
-            entry_price=46098,
-            entry_btc_price=46098,
-
-            exit_price=None,
-            filled_at='2026-12-17T18:24:52.559Z',
-            id='197e4693-347e-4057-a118-d3723af4d9d8',
-            leverage=10,
-            liquidation=41908,
-            maintenance_margin=21,
-            open=False,
-            opening_fee=19,
-            pl=-2,
-            price=46098,
-            quantity=9,
-            running=True,
-            side='buy',
-            stoploss=0,
-            stoploss_trailing_distance=0,
-            sum_cash_in_margin=0,
-            sum_cash_in_pl=0,
-            sum_funding_fees=0,
-            takeprofit=0,
-            type='market',
-            client_id='02e5bce1-eb6f-489f-848b-28083498d855',
-            instrument='inverse_perp', pair='btc_usd', entry_notional_usd=9, exit_notional_usd=None,
-            sum_quanto_adjustment_fees=0, label=None)]
-        """
-
-        with tracer.start_as_current_span("clients.lnmarkets.get_open_orders"):
-
-            auth = APIAuthContext(key=credentials.api_key, secret=credentials.secret_key, passphrase=credentials.passphrase)
-            config = APIClientConfig(authentication=auth, network=self._config.network, timeout=LNMConstants.HTTP_TIMEOUT_SECONDS)
-
-            async with SDKLNMClient(config) as client:
-                orders = await client.perp.isolated.get_running_trades()
-
-            positions: list[OpenOrderDTO] = []
-
-            positions = [
-                OpenOrderDTO(
-                    order_id=str(order.id), 
-                    entry_price=Decimal(str(order.entry_price)), 
-                    balance_exposed=int(order.margin),
-                    margin_sats=int(order.margin)
-                )
-                for order in orders
-            ]
-
-            print(f"📊 ORDENS BUSCADAS NA EXCHANGE:::::::::::::::::::::::::::::: {len(positions)}")
-            return positions
 
 
     async def listen_ticket(self) -> AsyncGenerator[Decimal, None]:

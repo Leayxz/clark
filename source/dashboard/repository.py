@@ -1,6 +1,6 @@
 import redis, json
+
 from typing import Any, cast
-from uuid import UUID
 from datetime import timedelta
 from decimal import Decimal
 
@@ -8,19 +8,20 @@ from django.utils import timezone
 from django.db.models import Sum, Count, Q
 
 from .models import ClosedOrder
-from .interfaces import DashboardProtocol
 from ..constants import CacheKeys, DashboardOverview, Automation
 from ..dtos import Overview, OverviewPeriod, SidebarStatus
 from ..constants import Period
 from ..telemetry.tracing import tracer
 
 
-class DashboardRepository(DashboardProtocol):
+class DashboardRepository:
 
     def __init__(self, client: redis.Redis) -> None:
         self._cache_client = client
+        self._THIRTY_DAYS_IN_SECONDS = 60 * 60 * 24 * 30
 
-    def get_overview(self, user_id: UUID) -> Overview:
+
+    def get_overview(self, user_id: str) -> Overview:
 
         with self._cache_client.pipeline() as pipe:
             pipe.hgetall(f"{DashboardOverview.KEY_DASHBOARD_OVERVIEW}:{user_id}")
@@ -30,17 +31,23 @@ class DashboardRepository(DashboardProtocol):
             dashboard_data, goal_target, btc_usd_price = cast(tuple[dict[str, str], str | None, str | None], pipe.execute())
 
         thirty_days_ago = timezone.now() - timedelta(days=30)
-        last_operations = list(ClosedOrder.objects.filter(user_id=user_id).order_by("-closed_at")[:10])
+        
+        last_operations = list(
+            ClosedOrder.objects
+            .filter(user_id=user_id)
+            .order_by("-closed_at")[:10]
+        )
 
-        result = (ClosedOrder.objects.filter(user_id=user_id).aggregate(
-            last_month_profit=Sum("profit", filter=Q(closed_at__gte=thirty_days_ago)),
-            profit=Sum("profit"),
-        ))
+        result = (
+            ClosedOrder.objects
+            .filter(user_id=user_id)
+            .aggregate(last_month_profit=Sum("profit", filter=Q(closed_at__gte=thirty_days_ago)), profit=Sum("profit"))
+        )
 
         return Overview(
             btc_usd_price=Decimal(btc_usd_price) if btc_usd_price else Decimal("0"),
             total_patrimony=int(dashboard_data.get(DashboardOverview.TOTAL_BALANCE, "0") or "0"),
-            total_margin_exposed=int(dashboard_data.get(DashboardOverview.TOTAL_MARGIN_EXPOSE, "0") or "0"),
+            total_margin_exposed=int(dashboard_data.get(DashboardOverview.BALANCE_EXPOSED, "0") or "0"),
             open_orders=int(dashboard_data.get(DashboardOverview.COUNT_OPEN_ORDERS, "0") or "0"),
             all_time_profit=result.get("profit") or 0,
             last_month_profit=result.get("last_month_profit") or 0,
@@ -48,7 +55,8 @@ class DashboardRepository(DashboardProtocol):
             last_operations=[{"tipo": "Venda", "profit": operation.profit, "closed_at": timezone.localtime(operation.closed_at).strftime("%H:%M") if operation.closed_at else None} for operation in last_operations],
         )
 
-    def get_overview_period(self, user_id: UUID, period: Period) -> OverviewPeriod:
+
+    def get_overview_period(self, user_id: str, period: Period) -> OverviewPeriod:
 
         with tracer.start_as_current_span("repository.get_dashboard_data"):
 
@@ -71,7 +79,8 @@ class DashboardRepository(DashboardProtocol):
                 total_fees=result.get("fees") or 0,
             )
 
-    def get_sidebar_data(self, exchange: str, user_id: UUID) -> SidebarStatus:
+
+    def get_sidebar_data(self, exchange: str, user_id: str) -> SidebarStatus:
 
         with tracer.start_as_current_span("repository.get_sidebar_data"):
 
@@ -84,10 +93,13 @@ class DashboardRepository(DashboardProtocol):
 
             notifier: dict[str, str] = json.loads(notifier_raw) if notifier_raw else {}
 
-            last_operation = (ClosedOrder.objects.filter(user_id=user_id)
-                              .order_by("-closed_at")
-                              .values_list("closed_at", flat=True)
-                              .first())
+            last_operation = (
+                ClosedOrder.objects
+                .filter(user_id=user_id)
+                .order_by("-closed_at")
+                .values_list("closed_at", flat=True)
+                .first()
+            )
 
             return SidebarStatus(
                 last_operation=timezone.localtime(last_operation).strftime("%H:%M") if last_operation else "",
@@ -97,5 +109,6 @@ class DashboardRepository(DashboardProtocol):
                 percentage_profit=Decimal(configuration.get("percentage_profit") or 0),
             )
 
-    def update_goal_target(self, user_id: UUID, goal_target: int) -> None:
-        self._cache_client.set(f"{CacheKeys.GOAL_TARGET}:{user_id}", str(goal_target), CacheKeys.THIRTY_DAYS_IN_SECONDS)
+
+    def update_goal_target(self, user_id: str, goal_target: int) -> None:
+        self._cache_client.set(f"{CacheKeys.GOAL_TARGET}:{user_id}", str(goal_target), self._THIRTY_DAYS_IN_SECONDS)

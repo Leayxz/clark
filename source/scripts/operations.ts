@@ -26,8 +26,8 @@ interface OperationsProtocol {
     all_time_operations: number
     all_time_profit: number
     total_balance: number
-    total_balance_available: number
-    total_balance_exposed: number
+    balance_available: number
+    balance_exposed: number
 }
 
 const SATS = 100_000_000;
@@ -75,8 +75,8 @@ class Operations {
 
     private render_capital(data: OperationsProtocol): void {
         set_element_text("total_balance", `${data.total_balance} BTC`);
-        set_element_text("total_balance_available", `${data.total_balance_available} BTC`);
-        set_element_text("total_balance_exposed", `${data.total_balance_exposed} BTC`);
+        set_element_text("balance_available", `${data.balance_available} BTC`);
+        set_element_text("balance_exposed", `${data.balance_exposed} BTC`);
     }
 }
 

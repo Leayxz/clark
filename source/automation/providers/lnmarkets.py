@@ -1,27 +1,15 @@
 import asyncio
-import uuid
-from collections.abc import AsyncIterator
-from datetime import datetime, timezone
+
+from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
-from lnmarkets_sdk.rest.v3.http.client import (
-    APIAuthContext,
-    APIClientConfig,
-    LNMClient as SDKLNMClient,
-)
+from lnmarkets_sdk.rest.v3.http.client import APIAuthContext, APIClientConfig, LNMClient as SDKLNMClient
 from lnmarkets_sdk.rest.v3.models.account import Account
-from lnmarkets_sdk.rest.v3.models.perp import (
-    PerpMarketKey,
-    PerpOrder,
-    PerpTradeParams,
-)
+from lnmarkets_sdk.rest.v3.models.perp import PerpOrder, PerpTradeParams
 from typing import AsyncGenerator, Literal
 
-from lnmarkets_sdk.stream.v1 import (
-    StreamClientConfig,
-    create_stream_client,
-)
+from lnmarkets_sdk.stream.v1 import StreamClientConfig, create_stream_client
 from lnmarkets_sdk.stream.v1.models import SubscribeParams
 
 from ...dtos import ClosedOrderDTO, CredentialsDTO, OpenOrderDTO, EvaluateParamsDTO
@@ -29,28 +17,13 @@ from ...telemetry.logging import logger
 from ...telemetry.tracing import tracer
 from ..interfaces import ExchangeClient
 
-BTC_USD_MARKET = PerpMarketKey(instrument="inverse_perp", pair="btc_usd")
-TICKER_TOPIC = "futures/inverse/btc_usd/ticker"
-
-SATS_PER_BTC = Decimal(100_000_000)
-
 
 class LNMConstants:
-    DEFAULT_LEVERAGE = 10
     HTTP_TIMEOUT_SECONDS = 60
-    WS_PING_INTERVAL_SECONDS = 30
-
-
-class LNMAPIError(Exception):
-    """Erro da API LN Markets: falha de autenticação, transporte ou regra de negocio."""
+    TICKER_TOPIC = "futures/inverse/btc_usd/ticker"
 
 
 class LNMConfig:
-    """Configuracao de rede da LN Markets.
-
-    Permite alternar entre signet (testnet) e mainnet simplesmente
-    trocando a instancia da classe, sem espalhar URLs pelo codigo.
-    """
 
     def __init__(self, network: Literal["mainnet", "signet"] = "signet") -> None:
 
@@ -97,40 +70,8 @@ class LNMClient(ExchangeClient):
     def _sats(value) -> int:
         return int(Decimal(str(value))) if value not in (None, "") else 0
 
-    @staticmethod
-    def _utc_now_ms() -> int:
-        return int(datetime.now(tz=timezone.utc).timestamp() * 1000)
 
-    @staticmethod
-    def _parse_opened_at(value) -> int:
-        """Converte created_at da trade para int (ms), lidando com vários tipos."""
-        if value is None:
-            return 0
-        if isinstance(value, (int, float)):
-            return int(value)
-        try:
-            return int(Decimal(str(value)))
-        except Exception:
-            return 0
-
-
-
-    async def set_position_mode(self, credentials: CredentialsDTO) -> dict:
-        """LN Markets /perp não expõe set_position_mode; margem é definida por ordem."""
-        logger.warning(
-            "LN Markets /perp não expõe set_position_mode; margem é definida por ordem."
-        )
-        return {}
-
-    async def set_leverage(self, credentials: CredentialsDTO, leverage: int) -> dict:
-        """LN Markets /perp não expõe set_leverage; alavancagem é definida por ordem."""
-        logger.warning(
-            "LN Markets /perp não expõe set_leverage; alavancagem é definida por ordem."
-        )
-        return {}
-
-
-    async def get_balance_available(self, credentials: CredentialsDTO) -> tuple[int, int]:
+    async def get_balance_available(self, credentials: CredentialsDTO) -> int:
         """
         username='fit-peerage-3615'
         synthetic_usd_balance=0
@@ -148,17 +89,16 @@ class LNMClient(ExchangeClient):
 
             async with SDKLNMClient(config) as client:
                 account: Account = await client.account.get_account()
-                balance_available = self._sats(account.balance)
 
             logger.info("💰 Saldo LN Markets consultado",
                 extra={
-                    "balance_sats": str(balance_available),
+                    "balance_sats": str(int(account.balance)),
                     "synthetic_usd_balance": str(account.synthetic_usd_balance),
                 },
             )
 
-            print(f"💰 Saldo LN Markets: {balance_available} sats")
-            return balance_available, balance_available
+            print(f"💰 Saldo LN Markets: {int(account.balance)} sats")
+            return int(account.balance)
 
     async def open_purchase_order(self, params: EvaluateParamsDTO) -> OpenOrderDTO:
 
@@ -169,98 +109,62 @@ class LNMClient(ExchangeClient):
 
             async with SDKLNMClient(config) as client:
 
-                # Preco atual do BTC para converter margin_usd em satoshis.
-                ticker = await client.perp.get_ticker(BTC_USD_MARKET)
-                btc_price = Decimal(str(ticker.mark))
-                if btc_price <= 0:
-                    raise LNMAPIError("LN Markets nao retornou preco valido do BTC para dimensionar a ordem.")
-
-                margin_usd = Decimal(str(params.configuration.margin_usd))
-                margin_sats = int((margin_usd / btc_price) * SATS_PER_BTC)
-                if margin_sats < 1:
-                    raise LNMAPIError(
-                        f"Margem calculada ({margin_sats} sats) abaixo do minimo de 1 sat para "
-                        f"{margin_usd} USD a preco {btc_price}."
-                    )
-
-                opened = await client.perp.isolated.new_trade(
+                order = await client.perp.isolated.new_trade(
                     PerpOrder(
-                        **BTC_USD_MARKET.model_dump(),
-                        type="market",
-                        side="buy",
-                        margin=margin_sats,
+                        quantity=params.configuration.margin_usd,
                         leverage=params.configuration.leverage,
-                        client_id=str(uuid.uuid4()),
+                        instrument="inverse_perp",
+                        pair="btc_usd",
+                        type="market",
+                        side="buy"
                     )
                 )
 
-            entry_price = Decimal(str(opened.price or opened.entry_price or 0))
-            margin_used = int(opened.margin or margin_sats)
-
-            position = OpenOrderDTO(
-                order_id=str(opened.id),
-                entry_price=entry_price,
-                balance_exposed=margin_used,
+            open_order = OpenOrderDTO(
+                order_id=str(order.id),
+                entry_price=Decimal(order.entry_price or 0),
+                balance_exposed=int(order.margin),
+                margin_sats=int(order.margin)
             )
 
             logger.info(
                 "💵 Compra LN Markets executada",
                 extra={
                     "user_id": params.user_id,
-                    "position_id": position.order_id,
-                    "price": str(position.entry_price),
-                    "margin_used": str(position.balance_exposed),
+                    "position_id": open_order.order_id,
+                    "price": str(open_order.entry_price),
+                    "margin_used": str(open_order.balance_exposed),
                     "leverage": params.configuration.leverage,
                 },
             )
 
-            print(f"💵 Nova compra LN Markets realizada | Preço: {position.entry_price}")
-            return position
+            print(f"💵 Nova compra LN Markets realizada | Preço: {open_order.entry_price}")
+            print(f"COMPARANDO PRICE: {order.price} | ENTRY PRICE: {order.entry_price}")
+            return open_order
 
-    async def close_profitable_order(
-        self,
-        user_id: UUID,
-        credentials: CredentialsDTO,
-        position_id: str,
-    ) -> ClosedOrderDTO:
-        """Fecha a posicao de `position_id` na LN Markets.
 
-        O fechamento e feito pelo id recebido, sem validacao de lucro:
-        recebeu o id, fechou a ordem.
-        """
+    async def close_profitable_order(self, user_id: UUID, credentials: CredentialsDTO, position_id: str) -> ClosedOrderDTO:
+
         with tracer.start_as_current_span("clients.lnmarkets.close_profitable_order"):
-            close_started_ms = self._utc_now_ms()
-            api_key = str(credentials.api_key).strip()
-            secret_key = str(credentials.secret_key).strip()
-            passphrase = str(credentials.passphrase or "").strip()
 
-            auth = APIAuthContext(key=api_key, secret=secret_key, passphrase=passphrase)
+            auth = APIAuthContext(key=credentials.api_key, secret=credentials.secret_key, passphrase=credentials.passphrase)
             config = APIClientConfig(authentication=auth, network=self._config.network, timeout=LNMConstants.HTTP_TIMEOUT_SECONDS)
-            client = SDKLNMClient(config)
-            async with client:
 
-                closed = await client.perp.isolated.close(
-                    PerpTradeParams(
-                        id=position_id,
-                        **BTC_USD_MARKET.model_dump(),
-                    )
-                )
-
-            exit_price = Decimal(str(closed.exit_price or closed.price or 0))
-            pl = Decimal(str(closed.pl or 0))
-            closed_at = datetime.fromtimestamp(close_started_ms / 1000, tz=timezone.utc)
+            async with SDKLNMClient(config) as client:
+                closed = await client.perp.isolated.close(PerpTradeParams(id=position_id, instrument="inverse_perp", pair="btc_usd"))
+                print(f"CLOSED::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: {closed}")
 
             closed_order = ClosedOrderDTO(
                 user_id=user_id,
                 order_id=position_id,
-                closed_at=closed_at,
-                profit=pl,
+                profit=Decimal(str(closed.pl)),
+                margin_sats=int(closed.margin),
                 fees=Decimal("0"),
-                exit_price=exit_price,
+                exit_price=Decimal(str(closed.exit_price)),
+                closed_at=datetime.fromisoformat(closed.closed_at.replace("Z", "+00:00")),
             )
 
-            logger.info(
-                "💰 Venda LN Markets registrada",
+            logger.info("💰 Venda LN Markets registrada",
                 extra={
                     "user_id": user_id,
                     "position_id": closed_order.order_id,
@@ -268,8 +172,10 @@ class LNMClient(ExchangeClient):
                     "pl": str(closed_order.profit),
                 },
             )
-            print(f"💰 Venda LN Markets realizada | Preço: {closed_order.exit_price}")
+
+            print(f"💰 Venda LN Markets :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: | Preço: {closed_order.exit_price}")
             return closed_order
+
 
     async def get_open_orders(self, credentials: CredentialsDTO) -> list[OpenOrderDTO]:
         """
@@ -325,12 +231,15 @@ class LNMClient(ExchangeClient):
                 OpenOrderDTO(
                     order_id=str(order.id), 
                     entry_price=Decimal(str(order.entry_price)), 
-                    balance_exposed=int(order.margin))
-                    for order in orders
+                    balance_exposed=int(order.margin),
+                    margin_sats=int(order.margin)
+                )
+                for order in orders
             ]
 
             print(f"📊 ORDENS BUSCADAS NA EXCHANGE:::::::::::::::::::::::::::::: {len(positions)}")
             return positions
+
 
     async def listen_ticket(self) -> AsyncGenerator[Decimal, None]:
         """Emite o preco do BTC em tempo real via Stream v1 da LN Markets.
@@ -351,11 +260,11 @@ class LNMClient(ExchangeClient):
                 except Exception:  # noqa: BLE001 - ignora payload invalido
                     logger.debug("LNM listen_ticket payload invalido: %s", data)
 
-        stream.on(TICKER_TOPIC, on_ticker)
+        stream.on(LNMConstants.TICKER_TOPIC, on_ticker)
 
         await stream.connect()
         await stream.subscription.subscribe(
-            SubscribeParams(topics=[TICKER_TOPIC])
+            SubscribeParams(topics=[LNMConstants.TICKER_TOPIC])
         )
 
         try:

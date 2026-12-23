@@ -22,6 +22,6 @@ def operations_overview(request):
         "month_profit": float(overview.month_profit),
         "all_time_profit": float(overview.all_time_profit),
         "total_balance": float(overview.total_balance),
-        "total_balance_available": float(overview.total_balance_available),
-        "total_balance_exposed": float(overview.total_balance_exposed),
+        "balance_available": float(overview.balance_available),
+        "balance_exposed": float(overview.balance_exposed),
     }, status.HTTP_200_OK)

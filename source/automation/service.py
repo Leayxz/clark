@@ -14,11 +14,11 @@ class AutomationService:
         self._notifier = notifier
         self._roundtrip_tax: Decimal = roundtrip_tax
 
+
     async def execute_automation(self, user_id: UUID, current_price: Decimal) -> None:
 
         credentials, configuration = await self._repository.get_requirements(user_id)
-        open_positions = await self._repository.get_open_orders(user_id, credentials, current_price)
-        balance_available = await self._repository.get_balance_available(user_id, credentials)
+        open_positions, balance_available = await self._repository.get_positions_and_balance(user_id, credentials, current_price)
 
         params = EvaluateParamsDTO(
             user_id=user_id,
@@ -31,6 +31,7 @@ class AutomationService:
 
         await self._evaluate_buy_condition(params)
         await self._evaluate_sell_condition(params)
+
 
     async def _evaluate_buy_condition(self, params: EvaluateParamsDTO) -> None:
 
@@ -45,10 +46,11 @@ class AutomationService:
 
             self._repository.add_open_order(params.user_id, position)
             self._repository.update_up_and_down_references(params.user_id, params.current_price)
-            await self._repository.save_total_margin_exposed(params.user_id, params.open_positions)
-            await self._repository.save_count_of_open_orders(params.user_id, params.open_positions)
-            await self._repository.update_total_balance_available(params.user_id, params.balance_available, -position.balance_exposed)
+            await self._repository.update_balance_available(params.user_id, -position.margin_sats)
+            await self._repository.update_balance_exposed(params.user_id, position.margin_sats)
+            await self._repository.update_count_open_orders(params.user_id, 1)
             await self._notifier.send_buy_message(position.entry_price, len(params.open_positions))
+
 
     async def _evaluate_sell_condition(self, params: EvaluateParamsDTO) -> None:
 
@@ -61,10 +63,12 @@ class AutomationService:
                 self._repository.remove_closed_order(params.open_positions, position.order_id)
                 self._repository.update_up_and_down_references(params.user_id, params.current_price)
                 await self._repository.save_closed_order(closed_order)
-                await self._repository.save_total_margin_exposed(params.user_id, params.open_positions)
-                await self._repository.save_count_of_open_orders(params.user_id, params.open_positions)
-                await self._repository.update_total_balance_available(params.user_id, params.balance_available, position.balance_exposed)
+                await self._repository.update_total_balance(params.user_id, closed_order)
+                await self._repository.update_balance_available(params.user_id, closed_order.margin_sats + int(closed_order.profit))
+                await self._repository.update_balance_exposed(params.user_id, -closed_order.margin_sats)
+                await self._repository.update_count_open_orders(params.user_id, -1)
                 await self._notifier.send_sell_message(closed_order.profit, len(params.open_positions), params.user_id)
+
 
     def _user_should_have_margin(self, params: EvaluateParamsDTO) -> bool:
 

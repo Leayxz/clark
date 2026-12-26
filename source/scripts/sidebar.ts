@@ -12,12 +12,8 @@ class SideBar {
 
     async refreshSidebar(): Promise<void> {
 
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000);
-
         try {
-            const response = await fetch(`/api/v1/sidebar?exchange=${this.getActiveExchange()}`, { method: "GET", credentials: "include", signal: controller.signal });
-            clearTimeout(timeoutId);
+            const response = await fetch(`/api/v1/sidebar?exchange=${this.getActiveExchange()}`, { method: "GET", credentials: "include" });
             if (response.status === 401) { window.location.href = "/"; return; }
             if (!response.ok) { return; }
 
@@ -30,16 +26,7 @@ class SideBar {
         }
 
         catch (error) {
-
-            clearTimeout(timeoutId);
-
-            if ((error as DOMException).name === "AbortError") {
-                console.warn("[Sidebar] request timed out after 10s");
-            }
-
-            else {
-                console.error("[Sidebar] request failed:", error);
-            }
+            console.error("[Sidebar] request failed:", error);
         }
 
         finally {
@@ -82,7 +69,7 @@ class SideBar {
             automationLabelElement?.classList.remove("clark-sidebar__automation-label--inactive");
             if (automationTextElement) { automationTextElement.textContent = "Executando"; }
         }
-
+        
         else {
             statusDotElement?.classList.remove("clark-sidebar__status-dot--active");
             statusDotElement?.classList.add("clark-sidebar__status-dot--inactive");

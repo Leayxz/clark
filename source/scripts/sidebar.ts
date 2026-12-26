@@ -12,8 +12,12 @@ class SideBar {
 
     async refreshSidebar(): Promise<void> {
 
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+
         try {
-            const response = await fetch(`/api/v1/sidebar?exchange=${this.getActiveExchange()}`, { method: "GET", credentials: "include" });
+            const response = await fetch(`/api/v1/sidebar?exchange=${this.getActiveExchange()}`, { method: "GET", credentials: "include", signal: controller.signal });
+            clearTimeout(timeoutId);
             if (response.status === 401) { window.location.href = "/"; return; }
             if (!response.ok) { return; }
 
@@ -25,17 +29,28 @@ class SideBar {
             this.updateAutomationStatus(data);
         }
 
-        catch {
-        } 
+        catch (error) {
+
+            clearTimeout(timeoutId);
+
+            if ((error as DOMException).name === "AbortError") {
+                console.warn("[Sidebar] request timed out after 10s");
+            }
+
+            else {
+                console.error("[Sidebar] request failed:", error);
+            }
+        }
 
         finally {
-            document.getElementById("automation-block")?.classList.remove("is-loading");
+            const block = document.getElementById("automation-block");
+            block?.classList.remove("clark-sidebar__automation-block--loading");
         }
     }
 
     private getActiveExchange(): string {
         const activeElement = document.querySelector(".clark-exchange-card--active") as HTMLElement | null;
-        return activeElement?.dataset.exchange || "blofin";
+        return activeElement?.dataset.exchange || "lnmarkets";
     }
 
     private updateLastOperation(data: SidebarStatusProtocol): void {
@@ -57,30 +72,29 @@ class SideBar {
 
         const statusDotElement = document.getElementById("status-dot");
         const automationTextElement = document.getElementById("automation-text");
-        const automationStatusElement = document.querySelector(".clark-automation-status") as HTMLElement;
-        const automationLabelElement = document.querySelector(".clark-automation-label") as HTMLElement;
+        const automationStatusElement = document.querySelector(".clark-sidebar__automation-status") as HTMLElement;
+        const automationLabelElement = document.querySelector(".clark-sidebar__automation-label") as HTMLElement;
 
         if (data.status_automation) {
-            statusDotElement?.classList.remove("inactive");
-            statusDotElement?.classList.add("active");
-            automationStatusElement?.classList.remove("inactive");
-            automationLabelElement?.classList.remove("inactive");
+            statusDotElement?.classList.remove("clark-sidebar__status-dot--inactive");
+            statusDotElement?.classList.add("clark-sidebar__status-dot--active");
+            automationStatusElement?.classList.remove("clark-sidebar__automation-status--inactive");
+            automationLabelElement?.classList.remove("clark-sidebar__automation-label--inactive");
             if (automationTextElement) { automationTextElement.textContent = "Executando"; }
-        } 
+        }
 
         else {
-            statusDotElement?.classList.remove("active");
-            statusDotElement?.classList.add("inactive");
-            automationStatusElement?.classList.add("inactive");
-            automationLabelElement?.classList.add("inactive");
+            statusDotElement?.classList.remove("clark-sidebar__status-dot--active");
+            statusDotElement?.classList.add("clark-sidebar__status-dot--inactive");
+            automationStatusElement?.classList.add("clark-sidebar__automation-status--inactive");
+            automationLabelElement?.classList.add("clark-sidebar__automation-label--inactive");
             if (automationTextElement) { automationTextElement.textContent = "Inativo"; }
         }
     }
 }
 
-
 class LogOut {
-    
+
     constructor() { this.start_listener_logout_button(); }
 
     start_listener_logout_button() {

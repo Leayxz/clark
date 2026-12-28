@@ -1,147 +1,89 @@
-class AffiliateRegistrationController {
+class AffiliateRegister {
 
-    private readonly form: HTMLFormElement;
-    private readonly formErrorDiv: HTMLDivElement;
-    private readonly formErrorText: HTMLSpanElement;
-    private readonly modalOverlay: HTMLDivElement;
-    private readonly modalCloseBtn: HTMLButtonElement;
-    private readonly openPanelBtn: HTMLAnchorElement | null;
-    private readonly affiliateError: HTMLDivElement | null;
-    private readonly descriptionInput: HTMLTextAreaElement | null;
-    private readonly charCounter: HTMLElement | null;
-    private readonly charCounterWrapper: HTMLElement | null;
-    private readonly submitBtn: HTMLButtonElement | null;
-    private readonly btnSpinner: HTMLElement | null;
-    private errorTimer: number | null;
-    private releaseTrap: (() => void) | null;
-    private static readonly maxDescriptionChars: number = 300;
+    private errorTimer: number | null = null;
+    private releaseTrap: (() => void) | null = null;
+    private static readonly liquidAddressLength: number = 100;
+    private static readonly couponMinLength: number = 5;
+    private static readonly couponMaxLength: number = 15;
+    private static readonly promotionDescriptionMinLength: number = 100;
+    private static readonly promotionDescriptionMaxLength: number = 300;
 
-    constructor() {
-        this.form = document.getElementById('affiliate-form') as HTMLFormElement;
-        this.formErrorDiv = document.getElementById('form-error') as HTMLDivElement;
-        this.formErrorText = document.getElementById('form-error-text') as HTMLSpanElement;
-        this.modalOverlay = document.getElementById('modal-overlay') as HTMLDivElement;
-        this.modalCloseBtn = document.getElementById('modal-close-button') as HTMLButtonElement;
-        this.openPanelBtn = document.getElementById('open-panel-btn') as HTMLAnchorElement | null;
-        this.affiliateError = document.getElementById('affiliate-error') as HTMLDivElement | null;
-        this.descriptionInput = document.getElementById('description') as HTMLTextAreaElement | null;
-        this.charCounter = document.getElementById('char-counter-count') as HTMLElement | null;
-        this.charCounterWrapper = this.charCounter?.closest('.form-field__char-counter') as HTMLElement | null;
-        this.submitBtn = document.getElementById('submit-button') as HTMLButtonElement | null;
-        this.btnSpinner = this.submitBtn?.querySelector('.button__spinner') as HTMLElement | null;
-        this.errorTimer = null;
-        this.releaseTrap = null;
-        this.initialize();
-    }
-
-    public initialize(): void { this.bindEventListeners(); this.setLoadingState(false); this.updateCharacterCounter(); }
+    constructor() { this.setupEventListeners(); }
 
     public async handleFormSubmit(event: SubmitEvent): Promise<void> { event.preventDefault();
 
         const liquidAddress = this.getLiquidAddressValue();
         const couponCode = this.getCouponValue();
-        const promotionDescription = this.getDescriptionValue();
+        const promotionDescription = this.getPromotionDescriptionValue();
         const termsAccepted = this.getTermsChecked();
+        const fieldError = this.validateRegistrationFields(liquidAddress, couponCode, promotionDescription, termsAccepted);
 
-        if (!this.areRequiredFieldsFilled(liquidAddress, couponCode, promotionDescription)) {
-            this.showFormError('All fields are required.');
+        if (fieldError) {
+            this.showFormError(fieldError.message);
+            this.focusField(fieldError.field);
             return;
         }
 
-        if (!this.isLiquidAddressValid(liquidAddress)) {
-            this.showFormError('The address must start with lq1 (Liquid Network).');
-            this.focusLiquidAddressInput();
-            return;
-        }
-
-        if (!this.isCouponValid(couponCode)) {
-            this.showFormError('The coupon must have at least 3 characters.');
-            this.focusCouponInput();
-            return;
-        }
-
-        if (!this.isDescriptionValid(promotionDescription)) {
-            this.showFormError('The description must have at least 10 characters.');
-            this.focusDescriptionInput();
-            return;
-        }
-
-        if (!termsAccepted) {
-            this.showFormError('You must accept the terms.');
-            this.focusTermsInput();
-            return;
-        }
-
-        const csrfToken = this.getCsrfToken();
-        const payload = this.buildRegistrationPayload(liquidAddress, couponCode, promotionDescription);
-        this.setLoadingState(true);
+        this.setSubmitButtonLoadingState(true);
         this.hideBackendError();
 
-        try {
+        const response = await this.registerAffiliate(liquidAddress, couponCode, promotionDescription);
 
-            const response = await this.registerAffiliate(csrfToken, payload);
-
-            if (!response.ok) {
-                const responseData = await response.json();
-                this.showBackendError(responseData.error || 'Error registering affiliate application.');
-                return;
-            }
-
-            this.openModalWindow();
-            this.resetFormAndCounters();
-        }
-
-        catch {
-            this.showBackendError('Connection error. Try again.');
-        }
-
-        finally {
-            this.setLoadingState(false);
-        }
-    }
-
-    public async handleOpenPanelClick(event: MouseEvent): Promise<void> { event.preventDefault();
-
-        const csrfToken = this.getCsrfToken();
-        const response = await this.validateExistingAffiliation(csrfToken);
-
-        if (response.ok) {
-            this.navigateToAffiliateDashboard();
+        if (!response.ok) {
+            const responseData = await response.json();
+            this.showBackendError(responseData.error);
+            this.setSubmitButtonLoadingState(false);
             return;
         }
 
-        this.showAffiliateError('You are not registered as an affiliate yet. Complete your registration below.');
+        this.openSuccessModal();
+        this.resetFormAndCharacterCounter();
+        this.setSubmitButtonLoadingState(false);
     }
 
-    private bindEventListeners(): void {
-        this.modalCloseBtn.addEventListener('click', () => this.closeModalWindow());
 
-        this.modalOverlay.addEventListener('click', (event: MouseEvent) => {
-            if (event.target === this.modalOverlay) this.closeModalWindow();
+    private setupEventListeners(): void {
+        (document.querySelector('.affiliate-modal__close-button') as HTMLButtonElement).addEventListener('click', () => this.closeModal());
+
+        const modalOverlay = document.querySelector('.affiliate-modal__overlay') as HTMLDivElement;
+        modalOverlay.addEventListener('click', (event: MouseEvent) => {
+            if (event.target === modalOverlay) this.closeModal();
         });
 
         document.addEventListener('keydown', (event: KeyboardEvent) => {
-            if (event.key === 'Escape' && !this.modalOverlay.hidden) this.closeModalWindow();
+            if (event.key === 'Escape' && !this.getModalOverlay().hidden) this.closeModal();
         });
 
-        this.openPanelBtn?.addEventListener('click', (event: MouseEvent) => { this.handleOpenPanelClick(event); });
-        this.descriptionInput?.addEventListener('input', () => this.updateCharacterCounter());
-        this.form?.addEventListener('submit', (event: SubmitEvent) => { this.handleFormSubmit(event); });
+        (document.querySelector('.affiliate-form__input--promotion') as HTMLTextAreaElement | null)?.addEventListener('input', () => this.updateCharacterCounter());
+        (document.querySelector('.affiliate-form') as HTMLFormElement).addEventListener('submit', (event: SubmitEvent) => { this.handleFormSubmit(event); });
     }
+
 
     private showFormError(message: string): void {
         if (this.errorTimer) { clearTimeout(this.errorTimer); }
-        this.formErrorText.textContent = message;
-        this.formErrorDiv.hidden = false;
-        this.errorTimer = window.setTimeout(() => { this.formErrorDiv.hidden = true; }, 5000);
+        const formErrorText = document.querySelector('.affiliate-form__error-text') as HTMLSpanElement;
+        const formErrorDiv = document.querySelector('.affiliate-form__error') as HTMLDivElement;
+        if (!formErrorText || !formErrorDiv) return;
+        formErrorText.textContent = message;
+        formErrorDiv.hidden = false;
+        this.errorTimer = window.setTimeout(() => { this.hideFormErrorBanner(); }, 5000);
     }
 
-    private showBackendError(message: string): void {
-        const errorDiv = document.getElementById('backend-error') as HTMLDivElement | null;
-        const errorText = document.getElementById('backend-error-text') as HTMLSpanElement | null;
-        if (!errorDiv || !errorText) return;
-        this.displayBackendError(errorDiv, errorText, message);
+
+    private hideFormErrorBanner(): void {
+        const formErrorDiv = document.querySelector('.affiliate-form__error') as HTMLDivElement;
+        if (!formErrorDiv) return;
+        formErrorDiv.hidden = true;
     }
+
+
+    private showBackendError(message: string): void {
+        const backendErrorDiv = document.querySelector('.affiliate-form__backend-error') as HTMLDivElement;
+        const backendErrorText = document.querySelector('.affiliate-form__backend-error-text') as HTMLSpanElement;
+        if (!backendErrorDiv || !backendErrorText) return;
+        this.displayBackendError(backendErrorDiv, backendErrorText, message);
+    }
+
 
     private displayBackendError(errorDiv: HTMLDivElement, errorText: HTMLSpanElement, message: string): void {
         errorText.textContent = message;
@@ -149,59 +91,47 @@ class AffiliateRegistrationController {
         errorDiv.classList.add('visible');
     }
 
+
     private hideBackendError(): void {
-        const errorDiv = document.getElementById('backend-error') as HTMLDivElement | null;
-        if (!errorDiv) return;
-        errorDiv.hidden = true;
-        errorDiv.classList.remove('visible');
+        const backendErrorDiv = document.querySelector('.affiliate-form__backend-error') as HTMLDivElement;
+        if (!backendErrorDiv) return;
+        backendErrorDiv.hidden = true;
+        backendErrorDiv.classList.remove('visible');
     }
 
-    private showAffiliateError(message: string): void {
-        if (!this.affiliateError) return;
-        this.setAffiliateErrorText(message);
-        this.affiliateError.hidden = false;
-        this.affiliateError.classList.add('visible');
-        this.scheduleAffiliateErrorHide();
+
+    private openSuccessModal(): void {
+        const modalOverlay = this.getModalOverlay();
+        modalOverlay.hidden = false;
+        document.body.classList.add('body--no-scroll');
+        const modalCloseBtn = document.querySelector('.affiliate-modal__close-button') as HTMLButtonElement;
+        modalCloseBtn.focus();
+        this.activateFocusTrap(modalOverlay);
     }
 
-    private setAffiliateErrorText(message: string): void {
-        const errorText = this.affiliateError!.querySelector('.feedback-message__text') as HTMLSpanElement | null;
-        if (errorText) errorText.textContent = message;
+
+    private activateFocusTrap(modalOverlay: HTMLDivElement): void {
+        const modalElement = modalOverlay.querySelector('.affiliate-modal') as HTMLElement | null;
+        if (modalElement) { this.releaseTrap = this.setupFocusTrap(modalElement); }
     }
 
-    private scheduleAffiliateErrorHide(): void {
-        window.setTimeout(() => { this.hideAffiliateError(); }, 5000);
-    }
 
-    private hideAffiliateError(): void {
-        if (!this.affiliateError) return;
-        this.affiliateError.hidden = true;
-        this.affiliateError.classList.remove('visible');
-    }
-
-    private openModalWindow(): void {
-        this.modalOverlay.hidden = false;
-        document.body.style.overflow = 'hidden';
-        this.modalCloseBtn.focus();
-        this.activateFocusTrap();
-    }
-
-    private activateFocusTrap(): void {
-        const modalElement = this.modalOverlay.querySelector('.modal') as HTMLElement | null;
-        if (modalElement) {
-            this.releaseTrap = this.setupFocusTrap(modalElement);
-        }
-    }
-
-    private closeModalWindow(): void {
-        this.modalOverlay.hidden = true;
-        document.body.style.overflow = '';
+    private closeModal(): void {
+        const modalOverlay = this.getModalOverlay();
+        modalOverlay.hidden = true;
+        document.body.classList.remove('body--no-scroll');
         this.releaseTrap?.();
         this.releaseTrap = null;
     }
 
+
+    private getModalOverlay(): HTMLDivElement {
+        return document.querySelector('.affiliate-modal__overlay') as HTMLDivElement;
+    }
+
+
     private setupFocusTrap(modalElement: HTMLElement): () => void {
-        const focusable = this.getFocusableElements(modalElement);
+        const focusable = modalElement.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])') as NodeListOf<HTMLElement>;
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
         const handleKeydown = (event: KeyboardEvent): void => this.handleFocusTrapKeydown(event, first, last);
@@ -209,11 +139,6 @@ class AffiliateRegistrationController {
         return (): void => modalElement.removeEventListener('keydown', handleKeydown);
     }
 
-    private getFocusableElements(modalElement: HTMLElement): NodeListOf<HTMLElement> {
-        return modalElement.querySelectorAll(
-            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        ) as NodeListOf<HTMLElement>;
-    }
 
     private handleFocusTrapKeydown(event: KeyboardEvent, first: HTMLElement, last: HTMLElement): void {
         if (event.key !== 'Tab') return;
@@ -223,121 +148,198 @@ class AffiliateRegistrationController {
         (event.shiftKey ? last : first).focus();
     }
 
-    private getCsrfToken(): string {
-        const csrfElement = document.querySelector('[name=csrfmiddlewaretoken]') as HTMLInputElement | null;
-        return csrfElement?.value || '';
+
+    private registerAffiliate(liquidAddress: string, couponCode: string, promotionDescription: string): Promise<Response> {
+
+        const csrfToken = document.querySelector<HTMLInputElement>('[name=csrfmiddlewaretoken]')!.value;
+        const payload = {liquid_address: liquidAddress, coupon: couponCode.toUpperCase().replace(/\\s/g, ''), promotion_description: promotionDescription};
+
+        return fetch('/api/v1/affiliates/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+            body: JSON.stringify(payload),
+        });
     }
 
-    private async validateExistingAffiliation(csrfToken: string): Promise<Response> {
-        return await fetch('/api/v1/affiliates/validate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken, }, credentials: 'same-origin', });
-    }
-
-    private navigateToAffiliateDashboard(): void {
-        window.location.href = '/affiliate/dashboard/';
-    }
 
     private getLiquidAddressValue(): string {
-        const input = document.getElementById('liquid-address') as HTMLInputElement | null;
-        return input?.value.trim() || '';
+        return (document.querySelector('.affiliate-form__input--liquid') as HTMLInputElement)!.value.trim();
     }
+
 
     private getCouponValue(): string {
-        const input = document.getElementById('coupon') as HTMLInputElement | null;
-        return input?.value.trim() || '';
+        return (document.querySelector('.affiliate-form__input--coupon') as HTMLInputElement)!.value.trim();
     }
 
-    private getDescriptionValue(): string {
-        const input = document.getElementById('description') as HTMLTextAreaElement | null;
-        return input?.value.trim() || '';
+
+    private getPromotionDescriptionValue(): string {
+        return (document.querySelector('.affiliate-form__input--promotion') as HTMLTextAreaElement)!.value.trim();
     }
+
 
     private getTermsChecked(): boolean {
-        const input = document.getElementById('terms') as HTMLInputElement | null;
-        return input?.checked || false;
+        return (document.querySelector('.affiliate-form__checkbox--terms') as HTMLInputElement)!.checked;
     }
 
-    private areRequiredFieldsFilled(liquid: string, coupon: string, description: string): boolean {
-        return liquid !== '' && coupon !== '' && description !== '';
+
+    private validateRegistrationFields(liquidAddress: string, couponCode: string, promotionDescription: string, termsAccepted: boolean): { field: string; message: string } | null {
+
+        if (!liquidAddress) {
+            return { field: 'liquid_address', message: 'Endereço Liquid Network é obrigatório.' };
+        }
+
+        if (!liquidAddress.toLowerCase().startsWith('lq1')) {
+            return { field: 'liquid_address', message: 'O endereço deve começar com lq1.' };
+        }
+
+        if (liquidAddress.length !== AffiliateRegister.liquidAddressLength) {
+            return { field: 'liquid_address', message: 'O endereço Liquid deve ter exatamente 100 caracteres.' };
+        }
+
+        if (!couponCode) {
+            return { field: 'coupon', message: 'Um cupom é obrigatório.' };
+        }
+
+        if (couponCode.length < AffiliateRegister.couponMinLength || couponCode.length > AffiliateRegister.couponMaxLength) {
+            return { field: 'coupon', message: 'O cupom deve ter entre 5 e 15 caracteres.' };
+        }
+
+        if (!promotionDescription) {
+            return { field: 'promotion_description', message: 'Obrigatório: Onde e como será feita a divulgação?' };
+        }
+
+        if (promotionDescription.length < AffiliateRegister.promotionDescriptionMinLength || promotionDescription.length > AffiliateRegister.promotionDescriptionMaxLength) {
+            return { field: 'promotion_description', message: 'A descrição deve ter entre 100 e 300 caracteres.' };
+        }
+
+        if (!termsAccepted) {
+            return { field: 'terms', message: 'Você precisa aceitar os termos.' };
+        }
+
+        return null;
     }
 
-    private isLiquidAddressValid(address: string): boolean {
-        return address.toLowerCase().startsWith('lq1') && address.replace('liquid:', '').length >= 20;
+
+    private focusField(field: string): void {
+        if (field === 'liquid_address') { (document.querySelector('.affiliate-form__input--liquid') as HTMLElement)!.focus(); return; }
+        if (field === 'coupon') { (document.querySelector('.affiliate-form__input--coupon') as HTMLElement)!.focus(); return; }
+        if (field === 'promotion_description') { (document.querySelector('.affiliate-form__input--promotion') as HTMLElement)!.focus(); return; }
+        if (field === 'terms') { (document.querySelector('.affiliate-form__checkbox--terms') as HTMLElement)!.focus(); }
     }
 
-    private isCouponValid(coupon: string): boolean {
-        return coupon.length >= 3;
-    }
 
-    private isDescriptionValid(description: string): boolean {
-        return description.length >= 10;
-    }
+    private setSubmitButtonLoadingState(isLoading: boolean): void {
 
-    private focusLiquidAddressInput(): void {
-        const input = document.getElementById('liquid-address') as HTMLInputElement | null;
-        input?.focus();
-    }
+        const submitButton = document.querySelector('.affiliate-form__submit-button') as HTMLButtonElement;
 
-    private focusCouponInput(): void {
-        const input = document.getElementById('coupon') as HTMLInputElement | null;
-        input?.focus();
-    }
+        if (submitButton) {
+            submitButton.classList.toggle('button--loading', isLoading);
+            submitButton.disabled = isLoading;
+        }
 
-    private focusDescriptionInput(): void {
-        const input = document.getElementById('description') as HTMLTextAreaElement | null;
-        input?.focus();
-    }
-
-    private focusTermsInput(): void {
-        const input = document.getElementById('terms') as HTMLInputElement | null;
-        input?.focus();
-    }
-
-    private buildRegistrationPayload(liquid: string, coupon: string, description: string): Record<string, string> {
-        return {
-            liquid_address: liquid,
-            coupon: coupon.toUpperCase().replace(/\s/g, ''),
-            promotion_description: description,
-        };
-    }
-
-    private async registerAffiliate(csrfToken: string, payload: Record<string, string>): Promise<Response> {
-        return await fetch('/api/v1/affiliates/register', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken, }, body: JSON.stringify(payload), });
-    }
-
-    private setLoadingState(isLoading: boolean): void {
-        if (!this.submitBtn) return;
-        this.submitBtn.classList.toggle('button--loading', isLoading);
-        this.submitBtn.disabled = isLoading;
-        
-        if (this.btnSpinner) {
-            this.btnSpinner.style.display = isLoading ? 'block' : 'none';
+        const buttonSpinner = submitButton.querySelector('.button__spinner') as HTMLElement | null;
+        if (buttonSpinner) {
+            buttonSpinner.classList.toggle('button__spinner--visible', isLoading);
         }
     }
 
-    private resetFormAndCounters(): void {
-        this.form?.reset();
+
+    private resetFormAndCharacterCounter(): void {
+        (document.querySelector('.affiliate-form') as HTMLFormElement).reset();
         this.updateCharacterCounter();
     }
 
+
     private updateCharacterCounter(): void {
-        if (!this.descriptionInput || !this.charCounter) return;
-        const length = this.descriptionInput.value.length;
-        this.charCounter.textContent = String(length);
-        this.applyCounterValidationClasses(length);
+        const descriptionInput = document.querySelector('.affiliate-form__input--promotion') as HTMLTextAreaElement | null;
+        if (!descriptionInput) return;
+        const charCounter = document.querySelector('.affiliate-form__char-counter-count') as HTMLElement;
+        if (!charCounter) return;
+        const length = descriptionInput.value.length;
+        charCounter.textContent = String(length);
+        this.applyCharacterCounterValidationClasses(length);
     }
 
-    private applyCounterValidationClasses(length: number): void {
-        if (!this.charCounterWrapper) return;
-        const isValid = this.isDescriptionLengthValid(length);
-        this.charCounterWrapper.classList.toggle('form-field__char-counter--valid', isValid);
-        this.charCounterWrapper.classList.toggle('form-field__char-counter--invalid', !isValid);
+
+    private applyCharacterCounterValidationClasses(length: number): void {
+        const charCounter = document.querySelector('.affiliate-form__char-counter-count') as HTMLElement;
+        if (!charCounter) return;
+        const charCounterWrapper = charCounter.closest('.affiliate-form__char-counter') as HTMLElement | null;
+        if (!charCounterWrapper) return;
+        const isValid = this.isPromotionDescriptionLengthValid(length);
+        charCounterWrapper.classList.toggle('form-field__char-counter--valid', isValid);
+        charCounterWrapper.classList.toggle('form-field__char-counter--invalid', !isValid);
     }
 
-    private isDescriptionLengthValid(length: number): boolean {
-        return length >= 10;
+
+    private isPromotionDescriptionLengthValid(length: number): boolean {
+        return length >= AffiliateRegister.promotionDescriptionMinLength;
     }
 }
 
+
+class AffiliateDashboard {
+
+    constructor() { this.setupEventListeners(); }
+
+    public async handleOpenPanelClick(event: MouseEvent): Promise<void> { event.preventDefault();
+        const response = await this.validateExistingAffiliation();
+        if (response.ok) { this.navigateToAffiliateDashboardPage(); return; }
+        this.showNotRegisteredError('Você ainda não está registrado como afiliado. Complete seu cadastro abaixo.');
+    }
+
+
+    private setupEventListeners(): void {
+        const openPanelButton = document.querySelector('.affiliate-hero__open-button') as HTMLAnchorElement | null;
+        openPanelButton?.addEventListener('click', (event: MouseEvent) => { this.handleOpenPanelClick(event); });
+    }
+
+
+    private validateExistingAffiliation(): Promise<Response> {
+        const csrfToken = document.querySelector<HTMLInputElement>('[name=csrfmiddlewaretoken]')!.value;
+        return fetch('/api/v1/affiliates/validate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+            credentials: 'same-origin',
+        });
+    }
+
+
+    private navigateToAffiliateDashboardPage(): void {
+        window.location.href = '/affiliate/dashboard/';
+    }
+
+
+    private showNotRegisteredError(message: string): void {
+        const affiliateError = document.querySelector('.affiliate-hero__error') as HTMLDivElement | null;
+        if (!affiliateError) return;
+        this.setNotRegisteredErrorText(affiliateError, message);
+        affiliateError.hidden = false;
+        affiliateError.classList.add('visible');
+        this.scheduleNotRegisteredErrorHide(affiliateError);
+    }
+
+
+    private setNotRegisteredErrorText(affiliateError: HTMLDivElement, message: string): void {
+        const errorText = affiliateError.querySelector('.feedback-message__text') as HTMLSpanElement;
+        if (!errorText) return;
+        errorText.textContent = message;
+    }
+
+
+    private scheduleNotRegisteredErrorHide(affiliateError: HTMLDivElement): void {
+        window.setTimeout(() => { this.hideNotRegisteredError(affiliateError); }, 5000);
+    }
+
+
+    private hideNotRegisteredError(affiliateError: HTMLDivElement): void {
+        affiliateError.hidden = true;
+        affiliateError.classList.remove('visible');
+    }
+}
+
+
 document.addEventListener('DOMContentLoaded', (): void => {
-    new AffiliateRegistrationController();
+    new AffiliateRegister();
+    new AffiliateDashboard();
 });

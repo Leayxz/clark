@@ -645,6 +645,11 @@ body {
     margin-bottom: 0;
 }
 
+.affiliate-form__checkbox--terms {
+    width: auto;
+    margin-right: 8px;
+}
+
 .form-field__label {
     display: block;
     font-size: 14px;
@@ -686,6 +691,17 @@ body {
     text-transform: uppercase;
 }
 
+.affiliate-form__input--liquid {
+    font-family: var(--mono);
+}
+
+.affiliate-form__input--promotion {
+    resize: vertical;
+    min-height: 80px;
+    font-family: var(--math);
+    line-height: 1.5;
+}
+
 .form-field__input::placeholder {
     color: var(--dim);
     opacity: 1;
@@ -708,7 +724,7 @@ body {
 }
 
 .form-field__input:-webkit-autofill {
-    -webkit-text-fill-color: var(--text) !important;
+    -webkit-text-fill-color: var(--text);
     transition: background-color 9999s ease-out 0s;
 }
 
@@ -727,12 +743,8 @@ body {
     font-variant-numeric: tabular-nums;
 }
 
-.form-field__char-counter--valid {
-    color: var(--up);
-}
-
-.form-field__char-counter--invalid {
-    color: var(--down);
+.affiliate-form__error {
+    margin: 0 0 16px 0;
 }
 
 .affiliate-form__error-text {
@@ -749,6 +761,18 @@ body {
     font-family: var(--mono);
     font-size: 12px;
     font-variant-numeric: tabular-nums;
+}
+
+.affiliate-form__char-counter {
+    display: flex;
+    justify-content: flex-end;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.hidden {
+    display: none;
 }
 
 .feedback-message {
@@ -773,6 +797,10 @@ body {
 
 .affiliate-hero__error.feedback-message--error {
     margin: -3% 0% -3% 0%;
+}
+
+.affiliate-hero__open-button {
+    width: auto;
 }
 
 .affiliate-form__backend-error.feedback-message--error {
@@ -816,6 +844,10 @@ body {
 .affiliate-form__actions {
     margin-top: 5%;
     text-align: center;
+}
+
+.affiliate-form__submit-button {
+    width: 100%;
 }
 
 .button.button--primary {
@@ -936,7 +968,7 @@ body {
     transition: transform .2s ease-out;
 }
 
-.modal__icon {
+.affiliate-modal__icon {
     width: 56px;
     height: 56px;
     border-radius: 50%;
@@ -948,19 +980,10 @@ body {
     margin: 0 auto 24px;
 }
 
-.modal__icon svg {
+.affiliate-modal__icon svg {
     width: 28px;
     height: 28px;
     stroke: var(--up);
-}
-
-.modal__title {
-    font-family: var(--math);
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--text);
-    margin: 0 0 12px 0;
-    text-wrap: balance;
 }
 
 .affiliate-modal__title {
@@ -969,16 +992,6 @@ body {
     font-weight: 600;
     color: var(--text);
     margin: 0 0 12px 0;
-    text-wrap: balance;
-}
-
-.modal__description {
-    font-family: var(--math);
-    font-size: 14px;
-    font-weight: 400;
-    color: var(--muted);
-    line-height: 1.6;
-    margin: 0 0 32px 0;
     text-wrap: balance;
 }
 
@@ -992,7 +1005,7 @@ body {
     text-wrap: balance;
 }
 
-.modal__button {
+.affiliate-modal__close-button {
     width: auto;
     padding: 14px 48px;
 }
@@ -1052,8 +1065,8 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
-        animation: none !important;
-        transition: none !important;
+        animation: none;
+        transition: none;
     }
 }
 
@@ -1080,16 +1093,6 @@ body {
 
     .clark-main::after {
         opacity: 0.02;
-    }
-
-    .modal-overlay {
-        background: rgba(22, 24, 28, .72);
-    }
-
-    .modal {
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12),
-                    0 16px 48px rgba(22, 24, 28, .25),
-                    0 0 0 1px rgba(31, 158, 99, .08);
     }
 
     .affiliate-product__image {

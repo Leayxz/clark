@@ -1,5 +1,5 @@
-import redis, json
-from uuid import UUID
+import redis
+
 from django.utils import timezone
 from datetime import datetime, timedelta
 
@@ -8,12 +8,10 @@ from source.affiliate.models import Affiliate
 from ..authentication.models import User
 from ..constants import AffiliateTier, PaymentStatus
 from ..dtos import DeflowExchangeDTO
-from ..events import Channel, InvoiceEvent
-from .interfaces import PaymentProtocol
 from .models import Invoice
 
 
-class PaymentRepository(PaymentProtocol):
+class PaymentRepository:
 
     def __init__(self, cache_client: redis.Redis) -> None:
         self._cache_client = cache_client
@@ -22,14 +20,13 @@ class PaymentRepository(PaymentProtocol):
         return False
 
     def validate_coupon(self, coupon_code: str) -> bool:
-        if coupon_code == "TESTE":
-            return True
         return Affiliate.objects.filter(coupon_code=coupon_code).exists()
 
     def get_total_active_users_with_coupon(self, coupon_code: str):
         return Invoice.objects.filter(payment_status=PaymentStatus.PAID, coupon_code=coupon_code).count()
 
     def get_commission_rate(self, coupon_code: str) -> int:
+
         paying_users = (
             Invoice.objects
             .filter(coupon_code=coupon_code, payment_status__in=[PaymentStatus.PAID, PaymentStatus.PROCESSED])
@@ -44,7 +41,8 @@ class PaymentRepository(PaymentProtocol):
 
         return AffiliateTier.BRONZE
 
-    def save_invoice(self, user_id: UUID, invoice: DeflowExchangeDTO) -> None:
+    def save_invoice(self, user_id: str, invoice: DeflowExchangeDTO) -> None:
+
         expires_at = datetime.now(timezone.utc) + timedelta(days=30)
 
         Invoice.objects.create(
@@ -60,12 +58,7 @@ class PaymentRepository(PaymentProtocol):
         )
 
 
-    def publish_event(self) -> None:
-        payload = {"type": InvoiceEvent.VALIDATION}
-        self._cache_client.publish(Channel.INVOICE, json.dumps(payload))
-
-
-    def get_paid_or_processed_invoice(self, user_id: UUID) -> bool:
+    def get_paid_or_processed_invoice(self, user_id: str) -> bool:
 
         paid_or_processed = (
             Invoice.objects
@@ -78,6 +71,14 @@ class PaymentRepository(PaymentProtocol):
         return True if paid_or_processed else False
 
 
-    def has_active_trial(self, user_id: UUID) -> bool:
+    def get_invoice_by_id(self, deposit_id: str) -> Invoice | None:
+        return Invoice.objects.filter(deposit_id=deposit_id).first()
+
+
+    def update_invoice_status(self, deposit_id: str, status: str) -> None:
+        Invoice.objects.filter(deposit_id=deposit_id).update(payment_status=status)
+
+
+    def has_active_trial(self, user_id: str) -> bool:
         trial_ends_at = (User.objects.filter(id=user_id).values_list("trial_ends_at", flat=True).first())
         return True if trial_ends_at is not None and trial_ends_at > timezone.now() else False

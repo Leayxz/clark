@@ -18,11 +18,11 @@ from .serializers import AffiliateRegisterSerializer
 def register_affiliate(request):
 
     serializer = AffiliateRegisterSerializer(data=request.data)
-    if not serializer.is_valid(): return Response({"error": Error.INVALID_INPUT.value}, status=status.HTTP_400_BAD_REQUEST)
-    affiliate = AffiliateDTO(**cast(dict[str, Any], serializer.validated_data))
+    if not serializer.is_valid(): return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-    result = affiliate_service.register_new_affiliate(user_id=UUID(request.subject), affiliate=affiliate)
-    if result is not None: return Response({"error": result.value}, status=ERROR_CODE_MAPPING.get(result, status.HTTP_400_BAD_REQUEST))
+    affiliate = AffiliateDTO(**cast(dict[str, Any], serializer.validated_data))
+    registered = affiliate_service.register_new_affiliate(user_id=UUID(request.subject), affiliate=affiliate)
+    if registered is not None: return Response({"error": registered.value}, status=ERROR_CODE_MAPPING.get(registered, status.HTTP_400_BAD_REQUEST))
 
     return Response(status=status.HTTP_201_CREATED)
 

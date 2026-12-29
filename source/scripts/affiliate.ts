@@ -152,7 +152,7 @@ class AffiliateRegister {
     private registerAffiliate(liquidAddress: string, couponCode: string, promotionDescription: string): Promise<Response> {
 
         const csrfToken = document.querySelector<HTMLInputElement>('[name=csrfmiddlewaretoken]')!.value;
-        const payload = {liquid_address: liquidAddress, coupon: couponCode.toUpperCase().replace(/\\s/g, ''), promotion_description: promotionDescription};
+        const payload = {liquid_address: liquidAddress, coupon: couponCode, promotion_description: promotionDescription};
 
         return fetch('/api/v1/affiliates/register', {
             method: 'POST',
@@ -168,7 +168,7 @@ class AffiliateRegister {
 
 
     private getCouponValue(): string {
-        return (document.querySelector('.affiliate-form__input--coupon') as HTMLInputElement)!.value.trim();
+        return (document.querySelector('.affiliate-form__input--coupon') as HTMLInputElement)!.value.trim().toUpperCase().replace(/\s/g, '');
     }
 
 

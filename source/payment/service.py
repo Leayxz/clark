@@ -48,11 +48,16 @@ class PaymentService:
         return hmac.compare_digest(expected, received_signature)
 
 
-    def process_deflow_event(self, webhook: DeflowWebhookDTO) -> None:
+    def process_deflow_event(self, webhook: DeflowWebhookDTO, event_id: str) -> None:
+
+        if self._repository.get_webhook_event(event_id):
+            return
 
         invoice = self._repository.get_invoice_by_id(webhook.deposit_id)
+
         if invoice and webhook.event == "deposit.approved":
             self._repository.update_invoice_status(invoice.deposit_id, PaymentStatus.PAID)
+            self._repository.save_webhook_event(event_id, webhook.deposit_id, webhook.event)
 
 
     def polling_has_active_payment(self, user_id: str) -> bool:

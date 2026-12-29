@@ -1,32 +1,69 @@
-import os, lwk
+import hmac, os, time, lwk, hashlib
 
 from decimal import Decimal
 from typing import Any
 from dotenv import load_dotenv
 
 from ..affiliate.repository import AffiliatePayoutRepository
-from ..constants import Automation, Liquid
-from ..dtos import DeflowExchangeDTO, PaymentDTO
+from ..constants import Automation, Liquid, PaymentStatus
+from ..configurations import DeflowExchange
+from ..dtos import DeflowExchangeDTO, PaymentDTO, DeflowWebhookDTO
 from ..errors import Error
-from .interfaces import PaymentProtocol
+from .repository import PaymentRepository
 from .providers.deflowexchange import DeflowExchangeProvider
 
 
 class PaymentService:
 
-    def __init__(self, repository: PaymentProtocol, provider: DeflowExchangeProvider) -> None:
+    def __init__(self, repository: PaymentRepository, provider: DeflowExchangeProvider) -> None:
         self._repository = repository
         self._provider = provider
+
 
     def validate_coupon(self, coupon_code: str) -> bool:
         return self._repository.validate_coupon(coupon_code)
 
+
     def ensure_user_has_automation_access(self, user_id: str) -> bool:
-        if self._repository.get_paid_or_processed_invoice(user_id): return True        
+        if self._repository.get_paid_or_processed_invoice(user_id): return True
         if self._repository.has_active_trial(user_id): return True
         return False
 
+
+    def verify_webhook_signature(self, raw_body: bytes, signature_header: str) -> bool:
+
+        if not signature_header or not DeflowExchange.WEBHOOK_SECRET:
+            return False
+
+        timestamp, signature = signature_header.split(",")
+        timestamp = int(timestamp.split("=")[1])
+        received_signature = signature.split("=")[1]
+
+        if abs(int(time.time()) - timestamp) > 300:
+            return False
+
+        message = f"{timestamp}.".encode("utf-8") + raw_body
+        expected = hmac.new(DeflowExchange.WEBHOOK_SECRET.encode(), message, hashlib.sha256).hexdigest()
+
+        return hmac.compare_digest(expected, received_signature)
+
+
+    def process_deflow_event(self, webhook: DeflowWebhookDTO) -> None:
+
+        invoice = self._repository.get_invoice_by_id(webhook.deposit_id)
+        if invoice and webhook.event == "deposit.approved":
+            self._repository.update_invoice_status(invoice.deposit_id, PaymentStatus.PAID)
+
+
+    def polling_has_active_payment(self, user_id: str) -> bool:
+        return self._repository.get_paid_or_processed_invoice(user_id)
+
+
     def generate_payment_invoice_pix(self, user_id: str, payment: PaymentDTO) -> DeflowExchangeDTO | Error:
+
+        if self._repository.get_paid_or_processed_invoice(user_id):
+            return Error.PAYMENT_ALREADY_ACTIVE
+
         coupon_applied = self._validate_coupon_for_discount(payment.coupon_code)
         amount_in_brl = self._apply_discount(coupon_applied)
 
@@ -36,25 +73,27 @@ class PaymentService:
         commission_rate = self._repository.get_commission_rate(payment.coupon_code)
         commission_amount = self._calculate_commission(amount_in_brl, commission_rate)
         self._apply_commission_to_invoice(invoice, payment.coupon_code, commission_rate, commission_amount)
-
         self._repository.save_invoice(user_id, invoice)
-        self._repository.publish_event()
 
         return invoice
 
+
     def _calculate_commission(self, amount_in_brl: Decimal, rate: int) -> Decimal:
         return amount_in_brl * Decimal(rate) / Decimal(100)
+
 
     def _apply_commission_to_invoice(self, invoice: DeflowExchangeDTO, coupon_code: str, rate: int, commission_amount: Decimal) -> None:
         invoice.coupon = coupon_code
         invoice.affiliate_commission_rate = rate
         invoice.affiliate_commission_amount = commission_amount
 
+
     def _validate_coupon_for_discount(self, coupon_code: str) -> bool:
         return bool(coupon_code and self._repository.validate_coupon(coupon_code))
 
+
     def _apply_discount(self, coupon_applied: bool) -> Decimal:
-        return Automation.DISCOUNT_PRICE_IN_BRL if coupon_applied else Automation.FULL_PRICE_IN_BRL
+        return Automation.DISCOUNTED_PRICE_IN_BRL if coupon_applied else Automation.FULL_PRICE_IN_BRL
 
 
 class AffiliatePayoutService:
@@ -68,8 +107,6 @@ class AffiliatePayoutService:
 
     def pay_pending_commissions(self, mainnet: bool = True) -> list[str]:
 
-
-        """Pays affiliate commissions for invoices PAID for more than 7 days."""
         pending = self._affiliate_repository.get_invoices_ready_for_payout()
 
         if not pending: return []

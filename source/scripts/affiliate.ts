@@ -12,10 +12,10 @@ class AffiliateRegister {
 
     public async handleFormSubmit(event: SubmitEvent): Promise<void> { event.preventDefault();
 
-        const liquidAddress = this.getLiquidAddressValue();
-        const couponCode = this.getCouponValue();
-        const promotionDescription = this.getPromotionDescriptionValue();
-        const termsAccepted = this.getTermsChecked();
+        const liquidAddress = (document.querySelector('.affiliate-form__input--liquid') as HTMLInputElement)!.value.trim();
+        const couponCode = (document.querySelector('.affiliate-form__input--coupon') as HTMLInputElement)!.value.trim().toUpperCase().replace(/\s/g, '');
+        const promotionDescription = (document.querySelector('.affiliate-form__input--promotion') as HTMLTextAreaElement)!.value.trim();
+        const termsAccepted = (document.querySelector('.affiliate-form__checkbox--terms') as HTMLInputElement)!.checked;
         const fieldError = this.validateRegistrationFields(liquidAddress, couponCode, promotionDescription, termsAccepted);
 
         if (fieldError) {
@@ -159,26 +159,6 @@ class AffiliateRegister {
             headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
             body: JSON.stringify(payload),
         });
-    }
-
-
-    private getLiquidAddressValue(): string {
-        return (document.querySelector('.affiliate-form__input--liquid') as HTMLInputElement)!.value.trim();
-    }
-
-
-    private getCouponValue(): string {
-        return (document.querySelector('.affiliate-form__input--coupon') as HTMLInputElement)!.value.trim().toUpperCase().replace(/\s/g, '');
-    }
-
-
-    private getPromotionDescriptionValue(): string {
-        return (document.querySelector('.affiliate-form__input--promotion') as HTMLTextAreaElement)!.value.trim();
-    }
-
-
-    private getTermsChecked(): boolean {
-        return (document.querySelector('.affiliate-form__checkbox--terms') as HTMLInputElement)!.checked;
     }
 
 

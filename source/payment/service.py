@@ -53,6 +53,9 @@ class PaymentService:
         if self._repository.get_webhook_event(event_id):
             return
 
+        # CHECK:
+        # confirmar se o webhook.deposit_id é igual ao invoice.deposit_id
+        # se for, posso remover essa linha pela busca do invoice
         invoice = self._repository.get_invoice_by_id(webhook.deposit_id)
 
         if invoice and webhook.event == "deposit.approved":

@@ -15,6 +15,7 @@ class Telegram:
         self._chat_id = TelegramKeys.CHAT_ID
         self._repository = repository
 
+
     async def send_buy_message(self, price: Decimal, open_positions_count: int) -> None:
 
         message = (
@@ -25,15 +26,16 @@ class Telegram:
 
         await asyncio.to_thread(self._telebot.send_message, self._chat_id, message)
 
-    async def send_sell_message(self, profit: Decimal, open_positions_count: int, user_id: UUID) -> None:
 
-        daily = await self._repository.get_closed_orders_today(user_id)
+    async def send_sell_message(self, profit: int, open_positions_count: int, user_id: UUID) -> None:
+
+        closed_orders_today = await self._repository.get_closed_orders_today(user_id)
 
         message = (
             f"🟡 Nova Ordem Vendida\n\n"
             f"Lucro Líquido: {profit}\n"
             f"Ordens Abertas: {open_positions_count}\n"
-            f"💰 Ordens Fechadas Hoje: {daily}"
+            f"💰 Ordens Fechadas Hoje: {closed_orders_today}"
         )
 
         await asyncio.to_thread(self._telebot.send_message, self._chat_id, message)

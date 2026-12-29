@@ -42,7 +42,7 @@ class ValidateCupom {
 
 
     private async send_coupon_validation_request(): Promise<Response> {
-        const coupon_code = (document.getElementById("coupon_input") as HTMLInputElement)!.value.trim();
+        const coupon_code = (document.getElementById("coupon_input") as HTMLInputElement)!.value.trim().toUpperCase();
         const csrf_token = document.querySelector<HTMLInputElement>("[name=csrfmiddlewaretoken]")!.value;
         const headers = { 'Content-Type': 'application/json', 'x-csrftoken': csrf_token };
         return await fetch('/api/v1/coupon/validate', { method: 'POST', credentials: "include", headers, body: JSON.stringify({ coupon_code }) });
@@ -226,7 +226,7 @@ class PaymentModal {
         const cpf_error_element = document.getElementById("cpf_error") as HTMLElement | null;
         const cpf_error_text_element = document.getElementById("cpf_error_text") as HTMLElement | null;
         if (!cpf_error_element || !cpf_error_text_element) return;
-        document.getElementById("cpf_error_text")!.textContent = "CPF é obrigatório. Digite pelo menos 11 números.";
+        document.getElementById("cpf_error_text")!.textContent = "CPF/CNPJ é obrigatório. Digite pelo menos 11 números.";
         document.getElementById("cpf_error")!.classList.add("cpf-field__error--visible");
     }
 
@@ -302,7 +302,7 @@ class PaymentModal {
         const csrf_token = document.querySelector<HTMLInputElement>("[name=csrfmiddlewaretoken]")!.value;
         const URL = "/api/v1/payment/create/pix";
         const headers = { "content-type": "application/json", "x-csrftoken": csrf_token };
-        const coupon_code = (document.getElementById("coupon_input") as HTMLInputElement)!.value.trim();
+        const coupon_code = (document.getElementById("coupon_input") as HTMLInputElement)!.value.trim().toUpperCase();
         const cpf_input = (document.getElementById("cpf_input") as HTMLInputElement)!.value.trim();
         const body = JSON.stringify({ coupon_code, payer_tax_number: cpf_input });
         return await fetch(URL, { method: "POST", credentials: "include", headers, body });

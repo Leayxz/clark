@@ -131,7 +131,7 @@
                 <span class="coupon__label" id="coupon-label">Cupom de afiliado</span>
 
                 <span class="coupon__row">
-                    <input class="coupon__input" type="text" id="coupon_input" name="coupon" autocomplete="off" spellcheck="false" placeholder="Cupom">
+                    <input class="coupon__input" type="text" id="coupon_input" name="coupon" autocomplete="off" spellcheck="false" placeholder="Cupom" minlength="5" maxlength="10">
 
                     <button class="coupon__button" type="button" id="coupon_button">
                         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>             
@@ -215,7 +215,7 @@
 
     <div id="payment-modal" class="payment-modal" data-state="waiting" data-variant="pix" aria-hidden="true">
         <div class="payment-modal__content" role="dialog" aria-modal="true" aria-labelledby="titulo_forma_pagamento">
-            
+
             <button class="payment-modal__close" id="payment-modal-close-button" type="button" aria-label="Fechar">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </button>

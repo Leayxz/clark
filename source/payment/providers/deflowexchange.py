@@ -1,7 +1,7 @@
 import uuid
+
 import requests
 from decimal import Decimal
-from uuid import UUID
 
 from ..interfaces import DeflowExchangeProtocol
 from ...configurations import DeflowExchange
@@ -13,8 +13,7 @@ from ...telemetry.logging import logger
 
 class DeflowExchangeProvider(DeflowExchangeProtocol):
 
-    def create_deposit_pix(self, user_id: UUID, amount: Decimal, payment: PaymentDTO) -> DeflowExchangeDTO | Error:
-        # Leia seção Fluxo Create Deposit Pix em /payment/readme.md
+    def create_deposit_pix(self, user_id: str, amount: Decimal, payment: PaymentDTO) -> DeflowExchangeDTO | Error:
 
         with tracer.start_as_current_span("provider.deflow.create_deposit_pix"):
 
@@ -71,35 +70,4 @@ class DeflowExchangeProvider(DeflowExchangeProtocol):
 
             except Exception as e:
                 logger.error("❌ Erro inesperado no provedor PIX", extra={"user_id": str(user_id), "error": str(e)}, exc_info=True)
-                return Error.DEFLOW_ERROR
-
-    def check_payment_status(self, payment_id: str) -> str | Error:
-
-        with tracer.start_as_current_span("provider.deflow.check_payment_status"):
-            try:
-                headers = {
-                    "Authorization": f"Bearer {DeflowExchange.API_KEY}",
-                    "X-DF-Secret": DeflowExchange.API_SECRET,
-                }
-
-                if DeflowExchange.API_PASSPHRASE:
-                    headers["X-DF-Passphrase"] = DeflowExchange.API_PASSPHRASE
-
-                response = requests.get(
-                    url=f"{DeflowExchange.API_URL}/v1/deposit-status/{payment_id}",
-                    headers=headers,
-                    timeout=30,
-                )
-
-                if response.status_code >= 400:
-                    error_message = response.json().get("message", "Erro desconhecido.")
-                    logger.error("❌ Falha ao verificar status", extra={"payment_id": payment_id, "error": error_message}, exc_info=True)
-                    return Error.DEFLOW_ERROR
-
-                data = response.json()
-                logger.info("💊 Status verificado", extra={"payment_id": payment_id, "status": data["data"]["status"]})
-                return data["data"]["status"]
-
-            except Exception as e:
-                logger.error("❌ Erro inesperado na verificação de status", extra={"payment_id": payment_id, "error": str(e)}, exc_info=True)
                 return Error.DEFLOW_ERROR

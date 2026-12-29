@@ -113,12 +113,7 @@ main { max-width: 1100px; margin-inline: auto; padding-inline: 24px; }
 .plan__pricing {display: flex;flex-direction: column;margin-top: 7%;align-items: center;}
 .plan__amount {font-family: var(--math);font-weight: 700;font-size: 70px;letter-spacing: -.02em;margin: -3% 0% -5% 5%;}
 .plan__period { font-family: var(--math); font-weight: 500; font-size: 14px; letter-spacing: -.01em; color: var(--text-muted); background: rgba(255,255,255,.08); padding: 2px 8px; border-radius: 4px; margin-left: 6px; }
-.plan__coupon-row { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; }
-.plan__discount-row { display: flex; align-items: baseline; gap: 8px; }
 .plan__amount--discount {font-family: var(--math);font-weight: 600;font-size: 90px;color: var(--up);opacity: 0.8;}
-.plan__amount-coupon { font-family: var(--math); font-weight: 700; font-size: 33px; letter-spacing: -.02em; color: var(--text); }
-.plan__coupon-text { font-family: var(--math); font-weight: 700; font-size: 33px; letter-spacing: -.02em; color: var(--text); }
-.plan__meta { color: var(--text-muted); font-size: clamp(.83rem, .80rem + .15vw, .94rem); margin: 8px 0 0; }
 .plan__trust {
     display: flex;
     flex-direction: column;
@@ -433,7 +428,6 @@ main { max-width: 1100px; margin-inline: auto; padding-inline: 24px; }
 .payment-method__text { display: flex; flex-direction: column; gap: 2px; }
 .payment-method__text strong { font-weight: 600; }
 .payment-method__price { font-family: var(--math); font-weight: 600; font-size: clamp(1rem, .95rem + .25vw, 1.13rem); color: var(--text); }
-.payment-method__sats { font-family: var(--math); font-weight: 600; color: var(--up); }
 .payment-method__hint { color: var(--text-muted); font-size: clamp(.83rem, .80rem + .15vw, .94rem); }
 
 .cpf-field__label { font-size: clamp(.83rem, .80rem + .15vw, .94rem); color: var(--text-muted); }
@@ -630,7 +624,6 @@ main { max-width: 1100px; margin-inline: auto; padding-inline: 24px; }
 .payment-modal__row-val { font-family: var(--math); font-weight: 700; font-size: 18px; letter-spacing: -.02em; }
 .payment-modal__row--total { border-top: var(--border); padding-top: 8px; margin-top: 4px; }
 .payment-modal__row-val--up {color: var(--up);font-size: 15px;}
-.payment-modal__item-price.is-struck { color: var(--text-muted); text-decoration: line-through; font-weight: 500; }
 
 .payment-modal__feedback {
     padding: 2% 0% 2% 0%;
@@ -672,9 +665,6 @@ main { max-width: 1100px; margin-inline: auto; padding-inline: 24px; }
 .payment-modal[data-state="paid"]      .payment-modal__state--paid,
 .payment-modal[data-state="expired"]  .payment-modal__state--expired { display: flex; }
 
-.payment-modal__sats {display: flex;flex-direction: column;align-items: center;margin: 0% 0% -10% 0%;}
-.payment-modal__sats-val { font-family: var(--math); font-weight: 700; font-size: clamp(1.3rem, 1.05rem + 1.2vw, 1.7rem); color: var(--up); letter-spacing: -.02em; }
-
 .payment-modal__qr {
     display: flex;
     align-items: center;
@@ -700,7 +690,6 @@ main { max-width: 1100px; margin-inline: auto; padding-inline: 24px; }
 }
 
 .payment-modal__code {width: 100%;display: flex;text-align: left;background: var(--bg);border: var(--border);border-radius: 8px;padding: 0% 5%;height: 11%;}
-.payment-modal__code-label {color: var(--text-muted);font-size: 11px;margin-top: 2%;}
 .payment-modal__code-val {
     font-family: var(--mono);
     font-size: 10px;
@@ -725,7 +714,6 @@ main { max-width: 1100px; margin-inline: auto; padding-inline: 24px; }
 .payment-modal__copy svg { width: 14px; height: 14px; }
 .payment-modal__copy:hover { border-color: var(--hairline-strong); }
 .payment-modal__copy:focus-visible { outline: 2px solid var(--up); outline-offset: 2px; }
-.payment-modal__copy--copied { color: var(--up); border-color: var(--up-faint); }
 @media (hover: hover) { .payment-modal__copy:hover { transform: translateY(-2px); } }
 
 .payment-modal__status { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 11px; margin: 0; }
@@ -742,9 +730,6 @@ main { max-width: 1100px; margin-inline: auto; padding-inline: 24px; }
 
 .payment-modal__expired-title { font-family: var(--math); font-weight: 600; font-size: clamp(1.15rem, 1rem + .6vw, 1.4rem); margin: 0; }
 .payment-modal__expired-text { color: var(--text-muted); font-size: 11px; margin: 0; }
-.payment-modal__expired-state .button { width: 100%; }
-
-.payment-modal[data-variant="pix"] .payment-modal__sats { display: none; }
 
 @media (max-width: 560px) {
   .payment-modal__layout { grid-template-columns: 1fr; }

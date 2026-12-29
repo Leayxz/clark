@@ -20,3 +20,13 @@ class Invoice(models.Model):
 
     class Meta:
         db_table = "invoices"
+
+
+class WebhookEvent(models.Model):
+    event_id = models.CharField(max_length=100, unique=True, db_index=True)
+    deposit_id = models.CharField(max_length=30)
+    event_type = models.CharField(max_length=50)
+    processed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "webhook_events"

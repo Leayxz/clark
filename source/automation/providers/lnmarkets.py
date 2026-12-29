@@ -235,8 +235,6 @@ class LNMClient(ExchangeClient):
                     )
                 )
 
-                print(order)
-
             open_order = OpenOrderDTO(
                 order_id=str(order.id),
                 entry_price=Decimal(order.entry_price or 0),

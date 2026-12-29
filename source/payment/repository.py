@@ -8,7 +8,7 @@ from source.affiliate.models import Affiliate
 from ..authentication.models import User
 from ..constants import AffiliateTier, PaymentStatus
 from ..dtos import DeflowExchangeDTO
-from .models import Invoice
+from .models import Invoice, WebhookEvent
 
 
 class PaymentRepository:
@@ -82,3 +82,11 @@ class PaymentRepository:
     def has_active_trial(self, user_id: str) -> bool:
         trial_ends_at = (User.objects.filter(id=user_id).values_list("trial_ends_at", flat=True).first())
         return True if trial_ends_at is not None and trial_ends_at > timezone.now() else False
+
+
+    def get_webhook_event(self, event_id: str) -> WebhookEvent | None:
+        return WebhookEvent.objects.filter(event_id=event_id).first()
+
+
+    def save_webhook_event(self, event_id: str, deposit_id: str, event_type: str) -> None:
+        WebhookEvent.objects.create(event_id=event_id, deposit_id=deposit_id, event_type=event_type)

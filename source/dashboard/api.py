@@ -1,5 +1,4 @@
 from typing import cast
-from uuid import UUID
 
 from rest_framework import status
 from rest_framework.decorators import api_view
@@ -16,7 +15,7 @@ from ..telemetry.tracing import tracer
 def overview(request):
 
     with tracer.start_as_current_span("overview"):
-        overview = dashboard_service.overview("blofin", UUID(request.subject))
+        overview = dashboard_service.overview(request.subject)
 
     return Response({
         "btc_usd_price": overview.btc_usd_price,
@@ -35,8 +34,8 @@ def overview(request):
 def get_sidebar_data(request):
 
     with tracer.start_as_current_span("get_sidebar_data"):
-        exchange = request.query_params.get("exchange", "blofin")
-        sidebar = dashboard_service.get_sidebar_data(exchange, UUID(request.subject))
+        exchange = request.query_params.get("exchange", "lnmarkets")
+        sidebar = dashboard_service.get_sidebar_data(exchange, request.subject)
 
     return Response({
         "last_operation": sidebar.last_operation,
@@ -56,7 +55,7 @@ def overview_period(request):
         if not serializer.is_valid(): return Response(serializer.errors, status.HTTP_400_BAD_REQUEST)
 
         period = cast(dict, serializer.validated_data)["period"]
-        overview_period = dashboard_service.overview_period("blofin", UUID(request.subject), period)
+        overview_period = dashboard_service.overview_period(request.subject, period)
 
     return Response({
         "btc_usd_price": overview_period.btc_usd_price,
@@ -75,6 +74,6 @@ def update_goal_target(request):
         if not serializer.is_valid(): return Response({"error": "Goal Sats inválido"}, status.HTTP_400_BAD_REQUEST)
 
         goal_sats = cast(dict, serializer.validated_data)["goal_target"]
-        dashboard_service.update_goal("blofin", UUID(request.subject), goal_sats)
+        dashboard_service.update_goal(request.subject, goal_sats)
 
         return Response(status=status.HTTP_204_NO_CONTENT)

@@ -13,6 +13,7 @@ class NotifierRepository:
 
     def __init__(self, client: redis.Redis) -> None:
         self._client = client
+        self._THIRTY_DAYS_IN_SECONDS = 60 * 60 * 24 * 30
 
 
     def get_notifier(self, user_id: UUID) -> NotifierDTO:
@@ -21,4 +22,4 @@ class NotifierRepository:
 
 
     def save_notifier(self, user_id: UUID, notifier: NotifierDTO) -> None:
-        self._client.set(f"{CacheKeys.NOTIFIER_TELEGRAM}:{user_id}", json.dumps(asdict(notifier)), CacheKeys.THIRTY_DAYS_IN_SECONDS)
+        self._client.set(f"{CacheKeys.NOTIFIER_TELEGRAM}:{user_id}", json.dumps(asdict(notifier)), self._THIRTY_DAYS_IN_SECONDS)

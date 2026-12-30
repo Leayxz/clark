@@ -4,12 +4,6 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-class APILNMarkets:
-    API_KEY = os.environ["API_KEY"]
-    API_SECRET = os.environ["API_SECRET"]
-    API_PASSPHRASE = os.environ["API_PASSPHRASE"]
-
-
 class Authentication:
     AUTHORIZATION_SECRET_KEY = os.environ["AUTHORIZATION_SECRET_KEY"]
 
@@ -21,6 +15,7 @@ class TelegramKeys:
 
 class DeflowExchange:
     API_URL = os.environ.get("DEFLOW_API_URL", "https://api.deflow.exchange")
-    API_KEY = os.environ.get("DEFLOW_ID_KEY", "")
-    API_SECRET = os.environ.get("DEFLOW_SECRET", "")
-    API_PASSPHRASE = os.environ.get("DEFLOW_PASSWORD", "")
+    API_KEY = os.environ.get("DEFLOW_ID_KEY")
+    API_SECRET = os.environ.get("DEFLOW_SECRET")
+    API_PASSPHRASE = os.environ.get("DEFLOW_PASSWORD")
+    WEBHOOK_SECRET = os.environ.get("DEFLOW_WEBHOOK_SECRET")

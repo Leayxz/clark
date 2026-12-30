@@ -218,7 +218,7 @@ class PaymentModal {
 
     private validate_coupon_length(): boolean {
         const coupon_code = (document.getElementById("coupon_input") as HTMLInputElement)!.value.trim();
-        return coupon_code.length === 0 || (coupon_code.length >= 6 && coupon_code.length <= 10);
+        return coupon_code.length === 0 || (coupon_code.length >= 5 && coupon_code.length <= 10);
     }
 
 

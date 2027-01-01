@@ -1,0 +1,12 @@
+<aside class="premium-float-card" aria-label="Automações ativas">
+    <span class="premium-float-card__dot" aria-hidden="true"></span>
+    <span class="premium-float-card__count" id="active-automations-count"></span>
+    <span class="premium-float-card__label">automações ativas</span>
+</aside>
+
+<script>
+    fetch("/api/social-proof/")
+        .then(response => response.json())
+        .then(data => { document.getElementById("active-automations-count").textContent = data.active_automations })
+        .catch(() => {});
+</script>

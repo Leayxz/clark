@@ -5,7 +5,7 @@
 </aside>
 
 <script>
-    fetch("/api/social-proof/")
+    fetch("/api/socialproof/")
         .then(response => response.json())
         .then(data => { document.getElementById("active-automations-count").textContent = data.active_automations })
         .catch(() => {});

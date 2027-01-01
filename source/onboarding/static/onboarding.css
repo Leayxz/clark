@@ -532,13 +532,6 @@ button, input {
     margin: 0 0 16px;
 }
 
-.trust__title {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 22px;
-    margin: 0 0 24px 0;
-    color: var(--text);
-}
-
 .trust {
     display: grid;
     grid-template-columns: 380px 1fr;
@@ -687,7 +680,7 @@ button, input {
 .pricing {
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
-    background: var(--section-alt);
+    background: var(--bg);
 }
 
 .pricing__summary {
@@ -767,6 +760,7 @@ button, input {
 .footer {
     border-top: 1px solid var(--border);
     padding: 35px 0;
+    background: var(--section-alt);
 }
 
 .footer__content {

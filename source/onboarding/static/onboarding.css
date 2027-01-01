@@ -608,6 +608,20 @@ button, input {
   flex-shrink: 0;
 }
 
+.capital-warning__title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 22px;
+  margin: 32px 0 16px;
+  color: var(--text);
+}
+
+.capital-warning__text {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0 0 16px;
+}
+
 .metrics {
   display: grid;
   gap: 16px;

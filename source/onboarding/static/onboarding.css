@@ -52,6 +52,12 @@ button, input {
   grid-template-columns: repeat(2, 1fr);
 }
 
+@media (max-width: 640px) {
+  .grid--2-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
 .list {
   list-style: none;
   margin: 0;
@@ -274,6 +280,8 @@ button, input {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  flex: 1;
+  min-width: 0;
 }
 
 .card > .card__title {
@@ -837,5 +845,153 @@ button, input {
 
   .pricing__price--current {
     font-size: 49px;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    width: min(var(--container), calc(100% - 24px));
+  }
+
+  .section {
+    padding: 60px 0;
+  }
+
+  .hero {
+    padding: 80px 0 70px;
+  }
+
+  .hero__title {
+    font-size: clamp(32px, 10vw, 56px);
+  }
+
+  .hero__description {
+    font-size: 16px;
+    max-width: 100%;
+  }
+
+  .section__title {
+    font-size: clamp(28px, 6vw, 38px);
+  }
+
+  .card {
+    padding: 20px;
+    gap: 16px;
+  }
+
+  .card__number {
+    font-size: 32px;
+  }
+
+  .card__title {
+    font-size: 17px;
+  }
+
+  .card__description {
+    font-size: 13px;
+  }
+
+  .parameter {
+    grid-template-columns: 1fr;
+    padding: 14px 16px;
+  }
+
+  .parameter__label {
+    font-size: 13px;
+  }
+
+  .parameter__value {
+    font-size: 13px;
+  }
+
+  .metric {
+    grid-template-columns: 1fr;
+    padding: 14px 16px;
+    gap: 8px;
+  }
+
+  .metric__value {
+    white-space: normal;
+    text-align: left;
+    font-size: 17px;
+  }
+
+  .metric__label {
+    font-size: 13px;
+  }
+
+  .numbers__container > .grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .numbers__side--left,
+  .numbers__side--right {
+    padding: 0;
+  }
+
+  .numbers__percentage-value {
+    font-size: 64px;
+  }
+
+  .numbers__disclaimer {
+    width: 100%;
+    padding: 14px;
+    font-size: 12px;
+  }
+
+  .metrics {
+    gap: 12px;
+  }
+
+  .pricing > .grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .pricing__price--current {
+    font-size: 56px;
+  }
+
+  .pricing__price--original {
+    font-size: 24px;
+  }
+
+  .pricing__explanation p {
+    font-size: 13px;
+  }
+
+  .pricing__benefits .button {
+    width: 100%;
+  }
+
+  .footer__content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .footer__nav {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .footer__copyright {
+    margin-top: 16px;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+}
+
+@media (max-width: 480px) {
+  .header__actions {
+    gap: 8px;
+  }
+
+  .header__btn {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 13px;
   }
 }

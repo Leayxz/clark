@@ -2,503 +2,533 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#050505">
-  <meta name="description" content="Proteja seu poder de compra da desvalorização do real. Conheça o Clark, uma automação de compra e venda de Bitcoin com controle na sua própria conta.">
-  <title>Clark — Seu dinheiro não precisa ficar parado no real</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="theme-color" content="#050505">
+        <meta name="description" content="Proteja seu poder de compra da desvalorização do real. Conheça o Clark, uma automação de compra e venda de Bitcoin com controle na sua própria conta.">
+        <title>Clark — Seu dinheiro não precisa ficar parado no real</title>
+        <link rel="stylesheet" href="{% static 'onboarding.css' %}">
+        <link rel="stylesheet" href="{% static 'active_automations.css' %}">
+        <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
+    </head>
 
-  <link rel="stylesheet" href="{% static 'onboarding.css' %}">
-  <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
-</head>
+    <body>
+        {% include "active_automations.html" %}
 
-<body>
+        <header class="header">
+            <div class="container header__nav">
 
-  {% include "active_automations.html" %}
-  <header class="header-top-bar">
-    <div class="container header-nav">
-      <a href="#" class="logo">clark<span>.</span></a>
-      <a href="#pricing-section" class="header-nav-link">Conheça o Clark</a>
-    </div>
-  </header>
+                <a href="#" class="header__brand">clark<span>.</span></a>
 
-  <main>
-
-    <!-- HERO -->
-    <section class="hero">
-      <div class="container">
-
-        <div class="hero-main-content">
-
-            <div class="section-eyebrow">SAIA DA MOEDA FRACA</div>
-
-            <h1>
-                O real perde valor todos os dias. <span>O Clark compra e vende Bitcoin por você.</span>
-            </h1>
-
-          <p class="hero-description-text">
-            Você não precisa ser trader nem entender de gráficos.
-            Ative a automação: o Clark compra nas quedas, vende nas altas e busca rentabilidade em cada operação, acumulando em Bitcoin,
-            moeda escassa que você troca por dólar quando quiser. Seu dinheiro fica na sua conta, você acompanha cada operação e pausa quando quiser.
-          </p>
-
-          <a href="#pricing-section" class="button"> Começar agora → </a>
-          <p class="hero-disclaimer-note"> Sem custódia. Sem promessa de lucro. 7 dias grátis, sem cartão. </p>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- OBJEÇÕES -->
-    <section class="section section--alt">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-eyebrow">Antes de começar</div>
-          <h2>Você provavelmente tem algumas dúvidas.</h2>
-        </div>
-      </div>
-    </section>
-
-    <!-- O QUE É O CLARK -->
-    <section class="section section--base">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-eyebrow">O que é</div>
-          <h2>O Clark é uma automação que compra e vende Bitcoin por você.</h2>
-          <p>Simples, sem custódia, a 1x de alavancagem. Você conecta a exchange, define o valor e ativa.</p>
-        </div>
-
-        <div class="what-is-clark-grid">
-          <article class="what-is-clark-card">
-            <h3>Automação, não trading</h3>
-            <p>O Clark opera 24/7 seguindo uma grade de 0,7%. Compra na queda, vende na alta. Você não decide quando comprar ou vender — a estratégia executa.</p>
-          </article>
-
-          <article class="what-is-clark-card">
-            <h3>Seu dinheiro na sua conta</h3>
-            <p>Sem custódia. O Clark usa uma API key para enviar ordens à exchange. Os fundos nunca saem da sua conta. Você acompanha cada operação e pausa quando quiser.</p>
-          </article>
-
-          <article class="what-is-clark-card">
-            <h3>Exposição 1x — sobrevivência primeiro</h3>
-            <p>Alavancagem 1x significa liquidação só em torno de 50% de queda. O objetivo é manter o capital operando, não arriscar tudo em uma tacada.</p>
-          </article>
-
-          <article class="what-is-clark-card">
-            <h3>Resultado líquido, sempre</h3>
-            <p>Cada operação mostra: preço de entrada, preço de saída, taxas, funding e lucro líquido. Sem surpresa, sem jargão.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- PARA QUEM? O QUE MUDA? -->
-    <section class="section section--alt">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-eyebrow">PARA QUEM? O QUE MUDA?</div>
-          <h2>Se você quer sair do real e acumular Bitcoin em dólar, o Clark faz o trabalho.</h2>
-          <p>Não precisa ser trader. Não precisa estudar. A automação opera, você acompanha.</p>
-        </div>
-
-        <div class="target-audience-grid">
-          <article class="target-audience-card">
-            <h3>Para quem é</h3>
-            <ul class="target-audience-feature-list">
-              <li>Entende que o real perde valor e quer uma alternativa.</li>
-              <li>Não quer ser trader nem passar horas em gráficos.</li>
-              <li>Não conhece análise técnica e não precisa conhecer.</li>
-              <li>Quer simplicidade: ativa, acompanha, pausa quando quiser.</li>
-              <li>Assume que Bitcoin tem risco e preço pode cair.</li>
-            </ul>
-          </article>
-
-          <article class="target-audience-card">
-            <h3>O que muda na sua vida</h3>
-            <ul class="target-audience-feature-list">
-              <li>Seu dinheiro deixa de ficar parado no real.</li>
-              <li>Passam a operar Bitcoin automaticamente, cotado em dólar.</li>
-              <li>Cada compra e venda é explicada: por quê, taxas, resultado líquido.</li>
-              <li>Histórico completo de operações no painel.</li>
-              <li>Você controla: pausa a automação quando quiser.</li>
-            </ul>
-          </article>
-        </div>
-
-        <div class="profit-mechanism-explanation">
-          <h3>É assim que você ganha dinheiro</h3>
-          <p>O Clark compra Bitcoin a um preço, vende com um percentual de lucro definido, e repete isso dezenas de vezes por dia. Cada ciclo fecha com lucro líquido — taxas e funding já descontados — e o resultado é reinvestido automaticamente, aumentando o tamanho das operações seguintes. O lucro cresce pelo <strong>capital aportado</strong>, não por alavancagem: a 1x, sem risco de liquidação próxima, o composto faz o trabalho pesado.</p>
-
-          <div class="profit-mechanism-grid">
-            <article class="profit-mechanism-card">
-              <h4>Compra → Venda com lucro</h4>
-              <p>Alvo de 0,7% líquido por operação (0,82% bruto menos 0,12% taxas). Fecha a posição, realiza o ganho, libera margem para a próxima.</p>
-            </article>
-
-            <article class="profit-mechanism-card">
-              <h4>Reinvestimento automático</h4>
-              <p>Lucro de cada ciclo volta para o caixa da automação. Operações seguintes ficam maiores, gerando mais lucro absoluto — juros compostos na prática.</p>
-            </article>
-
-            <article class="profit-mechanism-card">
-              <h4>Dezenas de ciclos por mês</h4>
-              <p>Grid de 0,7% captura movimentos naturais do Bitcoin. Em mercado lateral ou tendência, há oportunidades de compra e venda constantes, 24/7.</p>
-            </article>
-
-            <article class="profit-mechanism-card">
-              <h4>Capital, não alavancagem</h4>
-              <p>O lucro escala com o valor que você aporta. A 1x, não há funding pesado nem liquidação próxima. Mais capital = operações maiores = mais resultado, mesmo risco.</p>
-            </article>
-          </div>
-
-          <hr class="real-numbers-divider" aria-hidden="true">
-
-          <h3 class="real-numbers-title">Números reais. Dinheiro real</h3>
-
-          <div class="real-numbers-container">
-            <div class="real-numbers-grid">
-              <div class="real-numbers__left">
-                <div class="real-numbers__percentage">
-                  <span class="real-numbers__percentage-value">31,3%</span>
-                  <span class="real-numbers__percentage-label">sobre o capital no período</span>
+                <div class="header__actions">
+                    <a href="/login" class="header__btn header__btn--ghost">Entrar</a>
+                    <a href="/register" class="header__btn header__btn--primary">Cadastrar</a>
                 </div>
-                <p class="real-numbers__disclaimer">Resultados passados não garantem resultados futuros. Não há promessa de rentabilidade nem de repetição deste resultado.</p>
-              </div>
 
-              <div class="real-numbers__right">
-                <dl class="real-numbers__metrics">
-                  <div class="real-numbers__metric">
-                    <dt class="real-numbers__metric-label">Média por operação</dt>
-                    <dd class="real-numbers__metric-value">7,2 sats</dd>
-                  </div>
-                  <div class="real-numbers__metric">
-                    <dt class="real-numbers__metric-label">Período</dt>
-                    <dd class="real-numbers__metric-value">30 dias</dd>
-                  </div>
-                  <div class="real-numbers__metric">
-                    <dt class="real-numbers__metric-label">Resultado</dt>
-                    <dd class="real-numbers__metric-value">+840 sats (US$ 0,68)</dd>
-                  </div>
-                  <div class="real-numbers__metric">
-                    <dt class="real-numbers__metric-label">Capital do teste</dt>
-                    <dd class="real-numbers__metric-value">2.684 sats (US$ 2,18)</dd>
-                  </div>
-                  <div class="real-numbers__metric">
-                    <dt class="real-numbers__metric-label">Operações fechadas</dt>
-                    <dd class="real-numbers__metric-value">116</dd>
-                  </div>
-                </dl>
-              </div>
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
+        </header>
 
-    <!-- O CAMINHO COMPLETO ATÉ A LIBERDADE -->
-    <section class="section section--base" data-section="setup">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-eyebrow">O caminho completo até a liberdade</div>
-          <h2>Configure uma vez. O Clark opera, você lucra.</h2>
-          <p>Cinco passos diretos. Sem código, sem complexidade.</p>
-        </div>
+        <main>
 
-        <div class="setup-steps-grid">
-          <!-- PASSO 1 -->
-          <article class="setup-step-card">
-            <div class="setup-step-card-header">
-              <span class="setup-step-number">01</span>
-              <h3>Crie sua conta na LNMarkets</h3>
-            </div>
-            <p>A LNMarkets é a exchange onde seus fundos ficam. O Clark só envia ordens via API — sem custódia.</p>
-            <p class="setup-step-external-link">
-              Crie sua conta clicando aqui: 
-              <a href="https://app.lnmarkets.com/pt/sign-up" target="_blank" rel="noopener noreferrer">app.lnmarkets.com/pt/sign-up</a>
-            </p>
-            <p class="setup-step-note">Complete o KYC da exchange quando solicitado. É requisito deles, não do Clark. <strong>LNMarkets pode exigir VPN no Brasil.</strong></p>
-          </article>
+            <section class="hero">
+                <div class="container">
+                    <div class="hero__content">
 
-          <!-- PASSO 2 -->
-          <article class="setup-step-card">
-            <div class="setup-step-card-header">
-              <span class="setup-step-number">02</span>
-              <h3>Gere sua API key</h3>
-            </div>
-            <p>Na área de API da LNMarkets, crie uma chave com <strong>apenas permissões de leitura e trading</strong>. Nunca habilite saque ou transferência.</p>
-            <p class="setup-step-external-link">
-              Gere a chave clicando aqui: 
-              <a href="https://app.lnmarkets.com/pt/api-keys" target="_blank" rel="noopener noreferrer">app.lnmarkets.com/pt/api-keys</a>
-            </p>
-            <p class="setup-step-note">Copie a <strong>API Key</strong> e o <strong>Secret</strong>. Guarde com segurança — não compartilhe.</p>
-          </article>
+                        <div class="section__eyebrow">SAIA DA MOEDA FRACA</div>
 
-          <!-- PASSO 3 -->
-          <article class="setup-step-card">
-            <div class="setup-step-card-header">
-              <span class="setup-step-number">03</span>
-              <h3>Conecte a exchange ao Clark</h3>
-            </div>
-            <p>No painel do Clark, acesse <strong>Conexões</strong> e cole a API Key e o Secret nos campos indicados. Teste a conexão.</p>
-            <p class="setup-step-note">O Clark valida a chave e mostra o saldo disponível. Seus fundos nunca saem da LNMarkets.</p>
-          </article>
+                        <h1 class="hero__title">
+                            O real perde valor todos os dias. <span>O Clark compra e vende Bitcoin por você.</span>
+                        </h1>
 
-          <!-- PASSO 4 -->
-          <article class="setup-step-card">
-            <div class="setup-step-card-header">
-              <span class="setup-step-number">04</span>
-              <h3>Defina seus parâmetros</h3>
-            </div>
-            <div class="setup-step-parameters-list">
-              <div class="setup-step-parameter-row">
-                <strong>Aporte (USD)</strong>
-                <span>Quanto do seu saldo a automação pode usar. Ex.: $500 = ~10 ops de $50 cada.</span>
-              </div>
-              <div class="setup-step-parameter-row">
-                <strong>Alavancagem</strong>
-                <span>Padrão <strong>1x</strong> (liquidação ~50% queda). Máximo 5x — só altere se entende o risco.</span>
-              </div>
-              <div class="setup-step-parameter-row">
-                <strong>Percentual de lucro alvo</strong>
-                <span>Padrão <strong>0,7% líquido</strong> por operação (0,82% bruto − 0,12% taxas). Ajustável.</span>
-              </div>
-              <div class="setup-step-parameter-row">
-                <strong>Variação de compra (grid step)</strong>
-                <span>Padrão <strong>0,7%</strong>. Compra a cada 0,7% de queda; vende a +0,82% da entrada.</span>
-              </div>
-            </div>
-          </article>
+                        <p class="hero__description">
+                        Você não precisa ser trader nem entender de gráficos.
+                        Ative a automação: o Clark compra nas quedas, vende nas altas e busca rentabilidade em cada operação, acumulando em Bitcoin,
+                        moeda escassa que você troca por dólar quando quiser. Seu dinheiro fica na sua conta, você acompanha cada operação e pausa quando quiser.
+                        </p>
 
-          <!-- PASSO 5 - CTA FULL WIDTH -->
-          <article class="setup-step-card setup-step-card--cta">
-            <div class="setup-step-card-header">
-              <span class="setup-step-number">05</span>
-              <h3>Ligue a automação</h3>
-            </div>
-            <p>Revise tudo, confirme e ative. A contagem dos <strong>7 dias grátis</strong> começa agora.</p>
-            <p class="setup-step-cta">
-              <a href="/register">Ativar automação →</a>
-            </p>
-            <p class="setup-step-note">Pausa quando quiser. Acompanha cada operação no painel.</p>
-          </article>
-        </div>
-      </div>
-    </section>
+                        <a href="#pricing-section" class="button button--primary"> Começar agora → </a>
+                        <p class="hero__disclaimer"> Sem custódia. Sem promessa de lucro. 7 dias grátis, sem cartão. </p>
 
-    <!-- SEGURANÇA E CONFIANÇA -->
-    <section class="section section--alt">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-eyebrow">Segurança e Confiança</div>
-          <h2>Seu dinheiro fica na sua conta. O Clark só envia ordens.</h2>
-          <p>Sem custódia, sem KYC no Clark, transparência total. Você controla tudo.</p>
-        </div>
+                    </div>
+                </div>
+            </section>
 
-        <div class="security-points-grid">
-          <article class="security-point-card">
-            <h3>Sem custódia dos fundos pelo Clark</h3>
-            <p>O Clark nunca recebe, guarda ou transfere seu dinheiro. Os fundos ficam na exchange, na sua conta — <strong>a custódia é da exchange</strong>. A API key só autoriza envio de ordens de compra e venda. O risco de custódia (insolvência, hack, congelamento da exchange) é inerente a qualquer exchange e não é controlado pelo Clark.</p>
-          </article>
+            <section class="section section--base">
+                <div class="container">
+                    
+                    <div class="section__header">
+                        <div class="section__eyebrow">O que é</div>
+                        <h2 class="section__title">O Clark é uma automação que compra e vende Bitcoin por você.</h2>
+                        <p class="section__text">Simples, sem custódia, a 1x de alavancagem. Você conecta a exchange, define o valor e ativa.</p>
+                    </div>
 
-          <article class="security-point-card">
-            <h3>Sem KYC no Clark</h3>
-            <p>Não pedimos verificação de identidade. Qualquer KYC é exigido pela exchange no momento da criação da conta, não pelo Clark.</p>
-          </article>
+                    <div>
+                        <div class="grid grid--2-cols">
+                            
+                            <article class="card card--row">
 
-          <article class="security-point-card">
-            <h3>Transparência total</h3>
-            <p>Cada operação mostra: o que foi comprado, vendido, taxas pagas, funding e resultado líquido. Você entende o porquê de cada execução.</p>
-          </article>
+                                <span class="card__number">01</span>
 
-          <article class="security-point-card">
-            <h3>Você controla</h3>
-            <p>Pausa a automação quando quiser. Acompanha todas as operações no painel. O Clark opera, você decide os limites.</p>
-          </article>
+                                <div class="card__body">
+                                    <h3 class="card__title">Automação, não trading</h3>
+                                    <p class="card__description">O Clark opera 24/7 com um intervalo de 0,7% entre compra e venda. Compra na queda, vende na alta. Você não decide quando comprar ou vender — a estratégia executa.</p>
+                                </div>
 
-          <article class="security-point-card">
-            <h3>Sua responsabilidade</h3>
-            <p>A segurança da sua conta na exchange é sua. Ative autenticação de dois fatores (2FA), use senha única e forte, não compartilhe credenciais e cuidado com phishing. O Clark não tem acesso à sua conta na exchange — apenas envia ordens via API. Se sua conta for comprometida, o prejuízo é seu.</p>
-          </article>
-        </div>
+                            </article>
 
-        <div class="security-disclaimer-notice">
-          <p><strong>Importante:</strong> Segurança operacional não elimina riscos de mercado, falhas técnicas ou riscos relacionados à exchange. O preço do Bitcoin oscila — pode subir ou cair significativamente em curtos períodos. Existe risco real de sair com prejuízo e, em cenários extremos, de liquidação da posição. <strong>Risco de custódia:</strong> os fundos ficam na exchange; insolvência, hack ou congelamento da exchange podem causar perda total. O Clark não tem custódia e não responde por falhas da exchange.</p>
-        </div>
+                            <article class="card card--row">
 
-        <div class="risk-mitigation-section">
-          <h3>Não estamos aqui para perder dinheiro</h3>
-          <p>A estratégia do Clark é desenhada para sobrevivência: alavancagem máxima de 5x, mas o padrão e o ideal é sempre <strong>1x</strong>. A 1x, o preço de liquidação fica a aproximadamente <strong>50% de queda</strong> do preço de entrada — uma distância enorme que protege o capital mesmo em correções fortes.</p>
+                                <span class="card__number">02</span>
 
-          <div class="risk-mitigation-grid">
-            <article class="risk-mitigation-card">
-              <h4>Alavancagem 1x por padrão</h4>
-              <p>Liquidação só em torno de 50% de queda. O Clark não força alavancagem maior; 5x é teto explícito e opcional, nunca o padrão.</p>
-            </article>
+                                <div class="card__body">
+                                    <h3 class="card__title">Seu dinheiro na sua conta</h3>
+                                    <p class="card__description">Sem custódia. O Clark usa uma API key para enviar ordens à exchange. Os fundos nunca saem da sua conta. Você acompanha cada operação e pausa quando quiser.</p>
+                                </div>
 
-            <article class="risk-mitigation-card">
-              <h4>Grid conservador de 0,7%</h4>
-              <p>Compras e vendas espaçadas, muitas operações pequenas. Nenhuma operação concentra risco; o capital fica distribuído em múltiplos pontos de entrada.</p>
-            </article>
+                            </article>
 
-            <article class="risk-mitigation-card">
-              <h4>Caixa sempre disponível</h4>
-              <p>O sistema mantém reserva para continuar comprando nas quedas. Não compromete todo o capital de uma vez — opera em frações (ex.: 10 ops = ~10% cada).</p>
-            </article>
+                            <article class="card card--row">
 
-            <article class="risk-mitigation-card">
-              <h4>Sem concentração de preço</h4>
-              <p>Referências de compra/venda são rederivadas a cada ciclo a partir das posições abertas. Evita acumular posições na mesma faixa de preço.</p>
-            </article>
-          </div>
+                                <span class="card__number">03</span>
 
-            <p class="risk-mitigation-note">
-                Nosso objetivo é não perder dinheiro. Perdas devem ser eventos raros e caso ocorram, devem sair do lucro acumulado, nunca do principal.
-                Alavancagem mínima, muitas operações pequenas e diversificação de preço garantem que o capital permaneça intacto para continuar lucrando.
-            </p>
+                                <div class="card__body">
+                                    <h3 class="card__title">Exposição 1x — sobrevivência primeiro</h3>
+                                    <p class="card__description">Alavancagem 1x significa que a posição só é fechada pela exchange se o preço cair cerca de 50%. O objetivo é manter o capital operando, não arriscar tudo em uma tacada.</p>
+                                </div>
 
-        </div>
-      </div>
-    </section>
+                            </article>
 
-    <!-- PREÇO -->
-    <section class="pricing-section section--alt" data-section="pricing-section">
-      <div class="container">
+                            <article class="card card--row">
+                                
+                                <span class="card__number">04</span>
+                                
+                                <div class="card__body">
+                                    <h3 class="card__title">Resultado líquido, sempre</h3>
+                                    <p class="card__description">Cada operação mostra: preço de entrada, preço de saída, taxas, funding e lucro líquido. Sem surpresa, sem jargão.</p>
+                                </div>
 
-        <div class="section-header section-header--center">
-          <div class="section-eyebrow">Sem surpresas</div>
-          <h2>Teste grátis por 7 dias</h2>
-          <p>Ative a automação e aproveite 7 dias grátis. O período de teste começa quando a automação é ativada — não na criação da conta. Sem cartão de crédito. Sem compromisso.</p>
-        </div>
+                            </article>
+                        </div>
+                    </div>
 
-        <div class="pricing-layout">
+                    <hr class="divider" aria-hidden="true">
 
-          <div class="pricing-summary">
+                    <div>
+                        
+                        <h3 class="manifesto__title">Nosso maior diferencial</h3>
+                        
+                        <p class="manifesto__text">
+                        O Clark não quer que você vire trader. Não há copy trading, backtest, drawdown, injeção de margem nem dezenas de telas ou grids complicados.
+                        Enquanto outras ferramentas agrupam funcionalidades que você nunca vai usar, o Clark se importa exclusivamente com uma coisa: <strong> colocar dinheiro no seu bolso.</strong> <br>
+                        </p>
 
-            <div class="pricing-summary-row">
-              <div class="pricing-original-price">R$ 99,90</div>
-              <div class="pricing-price">R$ 59,90</div>
-            </div>
+                    </div>
+                </div>
+            </section>
 
-            <div class="pricing-period">por mês · pagamento via PIX</div>
+            <section class="section section--alt">
+                <div class="container">
+                    
+                    <div class="section__header section__header--wide">
+                        <div class="section__eyebrow">PARA QUEM? O QUE MUDA?</div>
+                        <h2 class="section__title">Se você quer sair do real e acumular Bitcoin em dólar, o Clark faz o trabalho.</h2>
+                        <p class="section__text">Não precisa ser trader. Não precisa estudar. A automação opera, você acompanha.</p>
+                    </div>
 
-            <div class="pricing-founder-tag">Condição fundador · Primeiros 100 usuários</div>
+                    <div class="grid grid--2-cols">
+                        <article class="card">
+                            
+                            <h3 class="card__title">Para quem é</h3>
+                            
+                            <ul class="list list--bullets">
+                                <li>Entende que o real perde valor e quer uma alternativa.</li>
+                                <li>Não quer ser trader nem passar horas em gráficos.</li>
+                                <li>Não conhece análise técnica e não precisa conhecer.</li>
+                                <li>Quer simplicidade: ativa, acompanha, pausa quando quiser.</li>
+                                <li>Assume que Bitcoin tem risco e preço pode cair.</li>
+                            </ul>
 
-            <div class="pricing-explanation">
-                <p>O valor cheio é de <strong>R$ 99,90</strong>, mas você garante o <strong>preço fundador por R$ 59,90</strong> caso seja um dos primerios 100 usuários — benefício válido enquanto estiver ativo, apenas para os primeiros 100 usuários.</p>
-                <p>
-                    Tem cupom de afiliado? Ganhe mais <strong>10% OFF</strong> e pague apenas <strong>R$ 89,91 por mês</strong>.
-                    É um dos fundadores? Melhor ainda! Pague apenas <strong>R$ 53,91 por mês.</strong>
+                        </article>
+
+                        <article class="card">
+                            
+                            <h3 class="card__title">O que muda na sua vida</h3>
+                            
+                            <ul class="list list--bullets">
+                                <li>Seu dinheiro deixa de ficar parado no real.</li>
+                                <li>Passam a operar Bitcoin automaticamente, cotado em dólar.</li>
+                                <li>Cada compra e venda é explicada: por quê, taxas, resultado líquido.</li>
+                                <li>Histórico completo de operações no painel.</li>
+                                <li>Você controla: pausa a automação quando quiser.</li>
+                            </ul>
+
+                        </article>
+                    </div>
+
+                    <div class="mechanism">
+                        
+                        <h3 class="mechanism__title">É assim que você ganha dinheiro</h3>
+
+                        <p class="mechanism__text">
+                            O Clark compra Bitcoin a um preço, vende com um percentual de lucro definido, e repete isso dezenas de vezes por dia. Cada ciclo fecha com lucro líquido — taxas e funding já descontados — e o resultado é reinvestido automaticamente, aumentando o tamanho das operações seguintes. O lucro cresce pelo <strong>capital aportado</strong>, não por alavancagem: a 1x, sem risco de liquidação próxima, o composto faz o trabalho pesado.
+                        </p>
+
+                        <div class="grid grid--2-cols">
+
+                            <article class="card card--mechanism">
+                                <h4 class="card__title">Compra → Venda com lucro</h4>
+                                <p class="card__description">Alvo de 0,7% líquido por operação (0,82% bruto menos 0,12% taxas). Fecha a posição, realiza o ganho, libera margem para a próxima.</p>
+                            </article>
+
+                            <article class="card card--mechanism">
+                                <h4 class="card__title">Reinvestimento automático</h4>
+                                <p class="card__description">Lucro de cada ciclo volta para o caixa da automação. Operações seguintes ficam maiores, gerando mais lucro absoluto — juros compostos na prática.</p>
+                            </article>
+
+                            <article class="card card--mechanism">
+                                <h4 class="card__title">Dezenas de ciclos por mês</h4>
+                                <p class="card__description">Grid de 0,7% captura movimentos naturais do Bitcoin. Em mercado lateral ou tendência, há oportunidades de compra e venda constantes, 24/7.</p>
+                            </article>
+
+                            <article class="card card--mechanism">
+                                <h4 class="card__title">Capital, não alavancagem</h4>
+                                <p class="card__description">O lucro escala com o valor que você aporta. A 1x, não há funding pesado nem liquidação próxima. Mais capital = operações maiores = mais resultado, mesmo risco.</p>
+                            </article>
+                        </div>
+
+                        <hr class="divider" aria-hidden="true">
+
+                        <h3 class="numbers__title">Números reais. Dinheiro real.</h3>
+
+                        <p class="numbers__intro">Em 30 dias de teste com capital baixo, a automação fechou 116 operações de venda lucrativa. Cada saída rendeu cerca de 7,2 sats líquidos, acumulando 840 sats no mês com apenas 2.684 sats de capital de teste, um retorno de 31,3% sobre o valor investido. Pequeno aporte, resultado real e comprovado.</p>
+
+                        <div class="numbers__container">
+                            <div class="grid grid--2-cols">
+                                
+                                <div class="numbers__side numbers__side--left">
+                                    <div class="numbers__percentage">
+                                        <span class="numbers__percentage-value">31,3%</span>
+                                        <span class="numbers__percentage-label">Sobre o pequeno capital de teste no período de 30 dias</span>
+                                    </div>
+                                    <p class="numbers__disclaimer"><svg class="numbers__disclaimer-icon" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg> <span class="numbers__disclaimer-warning">ATENÇÃO:</span> Resultados passados não garantem resultados futuros. Não há promessa de rentabilidade nem de repetição deste resultado.</p>
+                                </div>
+
+                                <div class="numbers__side numbers__side--right">
+                                    <dl class="metrics">
+
+                                        <div class="metric">
+                                            <dt class="metric__label">Média por operação</dt>
+                                            <dd class="metric__value">7,2 sats</dd>
+                                        </div>
+
+                                        <div class="metric">
+                                            <dt class="metric__label">Período</dt>
+                                            <dd class="metric__value">30 dias</dd>
+                                        </div>
+
+                                        <div class="metric">
+                                            <dt class="metric__label">Resultado</dt>
+                                            <dd class="metric__value">+840 sats (US$ 0,68)</dd>
+                                        </div>
+
+                                        <div class="metric">
+                                            <dt class="metric__label">Capital do teste</dt>
+                                            <dd class="metric__value">2.684 sats (US$ 2,18)</dd>
+                                        </div>
+
+                                        <div class="metric">
+                                            <dt class="metric__label">Operações fechadas</dt>
+                                            <dd class="metric__value">116</dd>
+                                        </div>
+
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section section--base" data-section="setup">
+                <div class="container">
+
+                    <div class="section__header">
+                        <div class="section__eyebrow">O caminho completo até a liberdade</div>
+                        <h2 class="section__title">Configure uma vez. O Clark opera, você lucra.</h2>
+                        <p class="section__text">Cinco passos diretos. Sem código, sem complexidade.</p>
+                    </div>
+
+                    <div class="grid grid--2-cols">
+
+                        <article class="card">
+                            
+                            <div class="card__header">
+                                <span class="card__number">01</span>
+                                <h3 class="card__title">Crie sua conta na LNMarkets</h3>
+                            </div>
+                            
+                            <p class="card__description">A LNMarkets é a exchange onde seus fundos ficam. O Clark só envia ordens via API — sem custódia.</p>
+                            
+                            <p class="card__link">
+                                Crie sua conta clicando aqui: 
+                                <a href="https://app.lnmarkets.com/pt/sign-up" target="_blank" rel="noopener noreferrer">app.lnmarkets.com/pt/sign-up</a>
+                            </p>
+
+                            <p class="card__note">Complete o KYC da exchange quando solicitado. É requisito deles, não do Clark. <strong>LNMarkets pode exigir VPN no Brasil.</strong></p>
+
+                        </article>
+
+                        <article class="card">
+                            
+                            <div class="card__header">
+                                <span class="card__number">02</span>
+                                <h3 class="card__title">Gere sua API key</h3>
+                            </div>
+                            
+                            <p class="card__description">Na área de API da LNMarkets, crie uma chave com <strong>apenas permissões de leitura e trading</strong>. Nunca habilite saque ou transferência.</p>
+
+                            <p class="card__link">
+                                Gere a chave clicando aqui: 
+                                <a href="https://app.lnmarkets.com/pt/api-keys" target="_blank" rel="noopener noreferrer">app.lnmarkets.com/pt/api-keys</a>
+                            </p>
+
+                            <p class="card__note">Copie a <strong>API Key</strong> e o <strong>Secret</strong>. Guarde com segurança — não compartilhe.</p>
+
+                        </article>
+
+                        <article class="card">
+                            
+                            <div class="card__header">
+                                <span class="card__number">03</span>
+                                <h3 class="card__title">Conecte a exchange ao Clark</h3>
+                            </div>
+
+                            <p class="card__description">No painel do Clark, acesse <strong>Conexões</strong> e cole a API Key e o Secret nos campos indicados. Teste a conexão.</p>
+                            <p class="card__note">O Clark valida a chave e mostra o saldo disponível. Seus fundos nunca saem da LNMarkets.</p>
+
+                        </article>
+
+                        <article class="card">
+
+                            <div class="card__header">
+                                <span class="card__number">04</span>
+                                <h3 class="card__title">Defina seus parâmetros</h3>
+                            </div>
+
+                            <dl class="parameters">
+
+                                <div class="parameter">
+                                    <strong class="parameter__label">Aporte (USD)</strong>
+                                    <span class="parameter__value">Quanto do seu saldo a automação pode usar. Ex.: $500 = ~10 ops de $50 cada.</span>
+                                </div>
+
+                                <div class="parameter">
+                                    <strong class="parameter__label">Alavancagem</strong>
+                                    <span class="parameter__value">Padrão <strong>1x</strong> (liquidação ~50% queda). Máximo 5x — só altere se entende o risco.</span>
+                                </div>
+
+                                <div class="parameter">
+                                    <strong class="parameter__label">Percentual de lucro alvo</strong>
+                                    <span class="parameter__value">Padrão <strong>0,7% líquido</strong> por operação (0,82% bruto − 0,12% taxas). Ajustável.</span>
+                                </div>
+
+                                <div class="parameter">
+                                    <strong class="parameter__label">Variação de compra (grid step)</strong>
+                                    <span class="parameter__value">Padrão <strong>0,7%</strong>. Compra a cada 0,7% de queda; vende a +0,82% da entrada.</span>
+                                </div>
+
+                            </dl>
+                        </article>
+
+                        <article class="card">
+
+                            <div class="card__header">
+                                <span class="card__number">05</span>
+                                <h3 class="card__title">Ligue a automação</h3>
+                            </div>
+
+                            <p class="card__description">Revise tudo, confirme e ative. A contagem dos <strong>7 dias grátis</strong> começa agora.</p>
+                            
+                            <p class="card__cta">
+                                <a href="/register" class="button button--primary">Ativar automação →</a>
+                            </p>
+
+                            <p class="card__note">Pausa quando quiser. Acompanha cada operação no painel.</p>
+
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section section--alt">
+                <div class="container">
+                    
+                    <div class="section__header">
+                        <div class="section__eyebrow">Segurança e Confiança</div>
+                        <h2 class="section__title">Seu dinheiro fica na sua conta. O Clark só envia ordens.</h2>
+                        <p class="section__text">Sem custódia, sem KYC no Clark, transparência total. Você controla tudo.</p>
+                    </div>
+
+                    <div class="grid grid--2-cols">
+                        
+                        <article class="card">
+                            <h3 class="card__title">Sem custódia dos fundos pelo Clark</h3>
+                            <p class="card__description">O Clark nunca recebe, guarda ou transfere seu dinheiro. Os fundos ficam na exchange, na sua conta — <strong>a custódia é da exchange</strong>. A API key só autoriza envio de ordens de compra e venda. O risco de custódia (insolvência, hack, congelamento da exchange) é inerente a qualquer exchange e não é controlado pelo Clark.</p>
+                        </article>
+
+                        <article class="card">
+                            <h3 class="card__title">Sem KYC no Clark</h3>
+                            <p class="card__description">Não pedimos verificação de identidade. Qualquer KYC é exigido pela exchange no momento da criação da conta, não pelo Clark.</p>
+                        </article>
+
+                        <article class="card">
+                            <h3 class="card__title">Transparência total</h3>
+                            <p class="card__description">Cada operação mostra: o que foi comprado, vendido, taxas pagas, funding e resultado líquido. Você entende o porquê de cada execução.</p>
+                        </article>
+
+                        <article class="card">
+                            <h3 class="card__title">Você controla</h3>
+                            <p class="card__description">Pausa a automação quando quiser. Acompanha todas as operações no painel. O Clark opera, você decide os limites.</p>
+                        </article>
+
+                        <article class="card card--full">
+                            <h3 class="card__title">Sua responsabilidade</h3>
+                            <p class="card__description">A segurança da sua conta na exchange é sua. Ative autenticação de dois fatores (2FA), use senha única e forte, não compartilhe credenciais e cuidado com phishing. O Clark não tem acesso à sua conta na exchange — apenas envia ordens via API. Se sua conta for comprometida, o prejuízo é seu.</p>
+                        </article>
+
+                    </div>
+
+                    <div class="notice">
+                        <p class="notice__text"><strong>Importante:</strong> Segurança operacional não elimina riscos de mercado, falhas técnicas ou riscos relacionados à exchange. O preço do Bitcoin oscila — pode subir ou cair significativamente em curtos períodos. Existe risco real de sair com prejuízo e, em cenários extremos, de liquidação da posição. <strong>Risco de custódia:</strong> os fundos ficam na exchange; insolvência, hack ou congelamento da exchange podem causar perda total. O Clark não tem custódia e não responde por falhas da exchange.</p>
+                    </div>
+
+                    <div class="risk-mitigation">
+
+                        <h3 class="risk-mitigation__title">Não estamos aqui para perder dinheiro</h3>
+
+                        <p class="risk-mitigation__text">
+                            A estratégia do Clark é desenhada para sobrevivência: alavancagem máxima de 5x, mas o padrão e o ideal é sempre <strong>1x</strong>. A 1x, o preço de liquidação fica a aproximadamente <strong>50% de queda</strong> do preço de entrada — uma distância enorme que protege o capital mesmo em correções fortes.
+                        </p>
+
+                        <div class="grid grid--2-cols">
+
+                            <article class="card card--risk">
+                                <h4 class="card__title">Alavancagem 1x por padrão</h4>
+                                <p class="card__description">Liquidação só em torno de 50% de queda. O Clark não força alavancagem maior; 5x é teto explícito e opcional, nunca o padrão.</p>
+                            </article>
+
+                            <article class="card card--risk">
+                                <h4 class="card__title">Grid conservador de 0,7%</h4>
+                                <p class="card__description">Compras e vendas espaçadas, muitas operações pequenas. Nenhuma operação concentra risco; o capital fica distribuído em múltiplos pontos de entrada.</p>
+                            </article>
+
+                            <article class="card card--risk">
+                                <h4 class="card__title">Caixa sempre disponível</h4>
+                                <p class="card__description">O sistema mantém reserva para continuar comprando nas quedas. Não compromete todo o capital de uma vez — opera em frações (ex.: 10 ops = ~10% cada).</p>
+                            </article>
+
+                            <article class="card card--risk">
+                                <h4 class="card__title">Sem concentração de preço</h4>
+                                <p class="card__description">Referências de compra/venda são rederivadas a cada ciclo a partir das posições abertas. Evita acumular posições na mesma faixa de preço.</p>
+                            </article>
+
+                        </div>
+
+                        <p class="risk-mitigation__note">
+                            O Bitcoin é um ativo volátil. Seu preço pode subir ou cair significativamente, inclusive em períodos curtos. Não existe garantia de lucro, proteção contra perdas ou preservação do capital. A automação executa operações conforme sua estratégia, mas não elimina riscos de mercado, liquidez, execução, custos, contraparte ou indisponibilidade da exchange. Resultados anteriores não garantem resultados futuros. A exposição ao Bitcoin também não representa uma conversão garantida de reais em dólares. Avalie sua situação financeira e leia os termos de uso antes de utilizar o serviço. Nosso objetivo é não perder dinheiro. Perdas devem ser eventos raros e caso ocorram, devem sair do lucro acumulado, nunca do principal. Alavancagem mínima, muitas operações pequenas e diversificação de preço garantem que o capital permaneça intacto para continuar lucrando.
+                        </p>
+
+                    </div>
+                </div>
+            </section>
+
+            <section class="section section--alt pricing" data-section="pricing-section">
+                <div class="container">
+
+                    <div class="section__header section__header--center">
+                        <div class="section__eyebrow">Sem surpresas</div>
+                        <h2 class="section__title">Teste grátis por 7 dias</h2>
+                        <p class="section__text">Ative a automação e aproveite 7 dias grátis. O período de teste começa quando a automação é ativada — não na criação da conta. Sem cartão de crédito. Sem compromisso.</p>
+                    </div>
+
+                    <div class="grid grid--2-cols">
+
+                        <div class="pricing__summary">
+
+                            <div class="pricing__row">
+                                <div class="pricing__price--original">R$ 99,90</div>
+                                <div class="pricing__price--current">R$ 59,90</div>
+                            </div>
+
+                            <div class="pricing__period">por mês · pagamento via PIX</div>
+                            <div class="pricing__tag">Condição fundador · Primeiros 100 usuários</div>
+
+                            <div class="pricing__explanation">
+
+                                <p>O valor cheio é de <strong>R$ 99,90</strong>, mas você garante o <strong>preço fundador por R$ 59,90</strong> caso seja um dos primerios 100 usuários — benefício válido enquanto estiver ativo, apenas para os primeiros 100 usuários.</p>
+                                
+                                <p>
+                                    Tem cupom de afiliado? Ganhe mais <strong>10% OFF</strong> e pague apenas <strong>R$ 89,91 por mês</strong>.
+                                    É um dos fundadores? Melhor ainda! Pague apenas <strong>R$ 53,91 por mês.</strong>
+                                </p>
+
+                            </div>
+
+                            <div class="pricing__trial">
+                                <strong class="pricing__trial-highlight">Nada é para sempre:</strong>
+                                <br>
+                                Com 60 dias sem um pagamento confirmado, você perde o benefício e abre vaga para um novo fundador.
+                            </div>
+
+                        </div>
+
+                        <div class="pricing__benefits">
+
+                            <ul class="list list--bullets">
+                                <li>7 dias de teste grátis, iniciados quando você ativa a automação.</li>
+                                <li>R$ 59,90 por mês para os primeiros 100 usuários.</li>
+                                <li>Preço fundador travado enquanto sua assinatura permanecer ativa, conforme as condições.</li>
+                                <li>Mais 10% de desconto com cupom de afiliado válido.</li>
+                                <li>Com cupom, você paga R$ 53,91 por mês.</li>
+                                <li>Pagamento exclusivamente via PIX. Sem cartão de crédito.</li>
+                                <li>Sem renovação automática. Pare quando quiser.</li>
+                            </ul>
+
+                            <a href="/register" class="button button--primary"> Cadastrar Agora </a>
+
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <div class="container">
+
+                <div class="footer__content">
+
+                    <a href="#" class="footer__brand">clark<span>.</span></a>
+
+                    <nav class="footer__nav">
+                        <a href="/termos-de-uso">Termos de uso</a>
+                        <a href="/privacidade">Privacidade</a>
+                        <a href="/suporte">Suporte</a>
+                    </nav>
+
+                </div>
+
+                <p class="footer__copyright">
+                    © <span data-year></span> Clark. Todos os direitos reservados.
+                    Ativos digitais envolvem riscos. Nenhum resultado financeiro é garantido.
                 </p>
+
             </div>
+        </footer>
 
-            <div class="pricing-trial-note">
-              <strong class="pricing-trial-highlight">Nada é para sempre:</strong>
-              <br>
-              Com 60 dias sem um pagamento confirmado, você perde o benefício e abre vaga para um novo fundador.
-            </div>
+        <script type="module" src="{% static 'javascript/onboarding.js' %}"></script>
 
-          </div>
-
-          <div class="pricing-benefits">
-            <ul class="pricing-benefits-list">
-              <li>7 dias de teste grátis, iniciados quando você ativa a automação.</li>
-              <li>R$ 59,90 por mês para os primeiros 100 usuários.</li>
-              <li>Preço fundador travado enquanto sua assinatura permanecer ativa, conforme as condições.</li>
-              <li>Mais 10% de desconto com cupom de afiliado válido.</li>
-              <li>Com cupom, você paga R$ 53,91 por mês.</li>
-              <li>Pagamento exclusivamente via PIX. Sem cartão de crédito.</li>
-              <li>Sem renovação automática. Pare quando quiser.</li>
-            </ul>
-
-            <a href="/register" class="button">
-              Cadastrar Agora
-            </a>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- GLOSSÁRIO -->
-    <section class="section section--base glossary-section">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-eyebrow">Referência rápida</div>
-          <h2>Termos que você vai ver</h2>
-          <p>Entenda os conceitos sem complicação.</p>
-        </div>
-        <div class="glossary-grid">
-          <article class="glossary-term-card">
-            <strong>API key</strong>
-            <p>Chave que autoriza o Clark a operar na sua conta. Sem saque.</p>
-          </article>
-          <article class="glossary-term-card">
-            <strong>Sem custódia</strong>
-            <p>Fundos ficam na LNMarkets. Clark só envia ordens.</p>
-          </article>
-          <article class="glossary-term-card">
-            <strong>Alavancagem 1x</strong>
-            <p>Sem multiplicação de risco. Liquidação só ~50% queda.</p>
-          </article>
-          <article class="glossary-term-card">
-            <strong>Grid 0,7%</strong>
-            <p>Espaçamento entre compras/vendas. Captura volatilidade natural.</p>
-          </article>
-          <article class="glossary-term-card">
-            <strong>Funding</strong>
-            <p>Taxa periódica da exchange (8h). Entra no custo da saída.</p>
-          </article>
-          <article class="glossary-term-card">
-            <strong>Aporte</strong>
-            <p>Capital que a automação usa. Define tamanho das operações.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- AVISO LEGAL -->
-    <section class="legal-disclaimer section--alt">
-      <div class="container">
-        <div class="section-header section-header--legal">
-          <h2>Antes de investir, entenda os riscos.</h2>
-        </div>
-
-        <p>
-          O Bitcoin é um ativo volátil. Seu preço pode subir ou cair significativamente, inclusive em períodos curtos. Não existe garantia de lucro, proteção contra perdas ou preservação do capital. A automação executa operações conforme sua estratégia, mas não elimina riscos de mercado, liquidez, execução, custos, contraparte ou indisponibilidade da exchange. Resultados anteriores não garantem resultados futuros. A exposição ao Bitcoin também não representa uma conversão garantida de reais em dólares. Avalie sua situação financeira e leia os termos de uso antes de utilizar o serviço.
-        </p>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- RODAPÉ -->
-  <footer>
-    <div class="container">
-
-      <div class="footer-main-content">
-        <a href="#" class="logo">clark<span>.</span></a>
-
-        <nav class="footer-navigation-links">
-          <a href="/termos-de-uso">Termos de uso</a>
-          <a href="/privacidade">Privacidade</a>
-          <a href="/suporte">Suporte</a>
-        </nav>
-      </div>
-
-      <p class="footer-copyright">
-        © <span class="current-year" data-year></span> Clark. Todos os direitos reservados.
-        Ativos digitais envolvem riscos. Nenhum resultado financeiro é garantido.
-      </p>
-
-    </div>
-  </footer>
-
-  <script type="module" src="{% static 'javascript/onboarding.js' %}"></script>
-
-</body>
+    </body>
 </html>

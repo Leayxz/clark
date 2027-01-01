@@ -260,104 +260,82 @@
                         <p class="section__text">Cinco passos diretos. Sem código, sem complexidade.</p>
                     </div>
 
-                    <div class="grid grid--2-cols">
+                    <div class="steps">
 
-                        <article class="card">
-                            
+                        <article class="step card">
                             <div class="card__header">
+                                
                                 <span class="card__number">01</span>
-                                <h3 class="card__title">Crie sua conta na LNMarkets</h3>
+                                
+                                <div class="step__content">
+
+                                    <h3 class="card__title">Compre Bitcoin primeiro</h3>
+
+                                    <p class="card__description">
+                                        Antes de qualquer coisa, você precisa ter Bitcoin. Escolha uma carteira como Metamask, SideSwap ou BlueWallet, compre em plataformas como DeflowExchange,
+                                        HPMDepix, SpikeToSpike ou Puroswap, e tenha seu Bitcoin pronto para transferir. Com o Bitcoin comprado e pronto para transferir, você está pronto para o próximo passo.
+                                    </p>
+
+                                </div>
+
                             </div>
-                            
-                            <p class="card__description">A LNMarkets é a exchange onde seus fundos ficam. O Clark só envia ordens via API — sem custódia.</p>
-                            
-                            <p class="card__link">
-                                Crie sua conta clicando aqui: 
-                                <a href="https://app.lnmarkets.com/pt/sign-up" target="_blank" rel="noopener noreferrer">app.lnmarkets.com/pt/sign-up</a>
-                            </p>
-
-                            <p class="card__note">Complete o KYC da exchange quando solicitado. É requisito deles, não do Clark. <strong>LNMarkets pode exigir VPN no Brasil.</strong></p>
-
                         </article>
 
-                        <article class="card">
-                            
+                        <article class="step card">
                             <div class="card__header">
+                                
                                 <span class="card__number">02</span>
-                                <h3 class="card__title">Gere sua API key</h3>
+                                
+                                <div class="step__content">
+
+                                    <h3 class="card__title">Crie sua conta na LNMarkets</h3>
+
+                                    <p class="card__description">
+                                        Faça seu cadastro <a href="https://app.lnmarkets.com/pt/sign-up" target="_blank" rel="noopener noreferrer" class="step__link">app.lnmarkets.com/pt/sign-up</a>.
+                                        A LNMarkets solicita KYC apenas como etapa de segurança para evitar fraudes e pessoas de má intenção — não é um problema, a exchange não faz reporte de dados.
+                                        Transfira seu Bitcoin para a exchange e esteja pronto para conectar ao Clark.
+                                    </p>
+
+                                </div>
                             </div>
-                            
-                            <p class="card__description">Na área de API da LNMarkets, crie uma chave com <strong>apenas permissões de leitura e trading</strong>. Nunca habilite saque ou transferência.</p>
-
-                            <p class="card__link">
-                                Gere a chave clicando aqui: 
-                                <a href="https://app.lnmarkets.com/pt/api-keys" target="_blank" rel="noopener noreferrer">app.lnmarkets.com/pt/api-keys</a>
-                            </p>
-
-                            <p class="card__note">Copie a <strong>API Key</strong> e o <strong>Secret</strong>. Guarde com segurança — não compartilhe.</p>
-
                         </article>
 
-                        <article class="card">
-                            
+                        <article class="step card">
                             <div class="card__header">
                                 <span class="card__number">03</span>
-                                <h3 class="card__title">Conecte a exchange ao Clark</h3>
+                                <div class="step__content">
+                                    <h3 class="card__title">Gere sua chave API e conecte ao Clark</h3>
+                                    <p class="card__description">
+                                        A chave API é a senha que permite ao Clark enviar ordens de compra e venda em seu nome, sem nunca tocar nos seus fundos.
+                                        Gere a sua <a href="https://app.lnmarkets.com/pt/api-keys" target="_blank" rel="noopener noreferrer" class="step__link">app.lnmarkets.com/pt/api-keys</a>.
+                                        Selecione apenas permissões de <strong>leitura e operação</strong> — nunca saque, retirada ou movimentação de recursos.
+                                        Depois, cole a API Key e o Secret no painel do Clark, salve e pronto: o Clark está conectado.
+                                    </p>
+
+                                </div>
                             </div>
-
-                            <p class="card__description">No painel do Clark, acesse <strong>Conexões</strong> e cole a API Key e o Secret nos campos indicados. Teste a conexão.</p>
-                            <p class="card__note">O Clark valida a chave e mostra o saldo disponível. Seus fundos nunca saem da LNMarkets.</p>
-
                         </article>
 
-                        <article class="card">
-
+                        <article class="step card">
                             <div class="card__header">
                                 <span class="card__number">04</span>
-                                <h3 class="card__title">Defina seus parâmetros</h3>
+                                <div class="step__content">
+                                    <h3 class="card__title">Defina seus parâmetros</h3>
+                                    <p class="card__description"><strong>Aporte (USD):</strong> Quanto do seu saldo a automação pode usar. Ex.: $500 = ~10 ops de $50 cada. <strong>Alavancagem:</strong> Padrão <strong>1x</strong> (liquidação ~50% queda). Máximo 5x — só altere se entende o risco. <strong>Percentual de lucro alvo:</strong> Padrão <strong>0,7% líquido</strong> por operação (0,82% bruto − 0,12% taxas). Ajustável. <strong>Variação de compra (grid step):</strong> Padrão <strong>0,7%</strong>. Compra a cada 0,7% de queda; vende a +0,82% da entrada.</p>
+                                </div>
                             </div>
-
-                            <dl class="parameters">
-
-                                <div class="parameter">
-                                    <strong class="parameter__label">Aporte (USD)</strong>
-                                    <span class="parameter__value">Quanto do seu saldo a automação pode usar. Ex.: $500 = ~10 ops de $50 cada.</span>
-                                </div>
-
-                                <div class="parameter">
-                                    <strong class="parameter__label">Alavancagem</strong>
-                                    <span class="parameter__value">Padrão <strong>1x</strong> (liquidação ~50% queda). Máximo 5x — só altere se entende o risco.</span>
-                                </div>
-
-                                <div class="parameter">
-                                    <strong class="parameter__label">Percentual de lucro alvo</strong>
-                                    <span class="parameter__value">Padrão <strong>0,7% líquido</strong> por operação (0,82% bruto − 0,12% taxas). Ajustável.</span>
-                                </div>
-
-                                <div class="parameter">
-                                    <strong class="parameter__label">Variação de compra (grid step)</strong>
-                                    <span class="parameter__value">Padrão <strong>0,7%</strong>. Compra a cada 0,7% de queda; vende a +0,82% da entrada.</span>
-                                </div>
-
-                            </dl>
                         </article>
 
-                        <article class="card">
-
+                        <article class="step card">
                             <div class="card__header">
                                 <span class="card__number">05</span>
-                                <h3 class="card__title">Ligue a automação</h3>
+                                <div class="step__content">
+                                    <h3 class="card__title">Ligue a automação</h3>
+                                    <p class="card__description">Revise tudo, confirme e ative. A contagem dos <strong>7 dias grátis</strong> começa agora. Pausa quando quiser. Acompanha cada operação no painel.</p>
+                                </div>
                             </div>
-
-                            <p class="card__description">Revise tudo, confirme e ative. A contagem dos <strong>7 dias grátis</strong> começa agora.</p>
-                            
-                            <p class="card__cta">
-                                <a href="/register" class="button button--primary">Ativar automação →</a>
-                            </p>
-
-                            <p class="card__note">Pausa quando quiser. Acompanha cada operação no painel.</p>
-
                         </article>
+
                     </div>
                 </div>
             </section>
@@ -467,8 +445,10 @@
 
                             <div class="pricing__explanation">
 
-                                <p>O valor cheio é de <strong>R$ 99,90</strong>, mas você garante o <strong>preço fundador por R$ 59,90</strong> caso seja um dos primerios 100 usuários — benefício válido enquanto estiver ativo, apenas para os primeiros 100 usuários.</p>
-                                
+                                <p>O valor cheio é de <strong>R$ 99,90</strong>, mas você garante o <strong>preço fundador por R$ 59,90</strong>
+                                    caso seja um dos primerios 100 usuários — benefício válido enquanto estiver ativo, apenas para os primeiros 100 usuários.
+                                </p>
+
                                 <p>
                                     Tem cupom de afiliado? Ganhe mais <strong>10% OFF</strong> e pague apenas <strong>R$ 89,91 por mês</strong>.
                                     É um dos fundadores? Melhor ainda! Pague apenas <strong>R$ 53,91 por mês.</strong>

@@ -22,10 +22,6 @@ class PaymentRepository:
         return Affiliate.objects.filter(coupon_code=coupon_code).exists()
 
 
-    def get_total_active_users_with_coupon(self, coupon_code: str):
-        return Invoice.objects.filter(payment_status=PaymentStatus.PAID, coupon_code=coupon_code).count()
-
-
     def get_commission_rate(self, coupon_code: str) -> int:
 
         paying_users = (

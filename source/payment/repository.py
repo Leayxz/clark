@@ -98,7 +98,7 @@ class PaymentRepository:
         )
 
 
-    def set_user_new_founder(self, user_id: str) -> None:
+    def update_user_as_founder(self, user_id: str) -> None:
         expires_at = timezone.now() + timedelta(days=self.FOUNDER_INACTIVITY_DAYS)
         User.objects.filter(id=user_id).update(founder=True, founder_expires_at=expires_at)
 

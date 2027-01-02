@@ -36,8 +36,9 @@ class Period:
 
 
 class Automation:
-    FULL_PRICE_IN_BRL = Decimal("59.90")
-    DISCOUNTED_PRICE_IN_BRL = (FULL_PRICE_IN_BRL * Decimal("0.9")).normalize()
+    FULL_PRICE = Decimal("99.90")
+    FOUNDER_PRICE = Decimal("59.90")
+    DISCOUNTED_PRICE = (FULL_PRICE * Decimal("0.9")).normalize()
     ALL_ACTIVATED_AUTOMATIONS = "all_activated_automations"
 
 
@@ -46,7 +47,7 @@ class Liquid:
     DEPIX_TESTNET = "b61b025cc53a4a6de63c43480defa5e8c4c4e072ef9e0d1b3f2351b6e0610198"
 
 
-class Exchange:     
+class Exchange:
     LNMARKETS = "lnmarkets"
     LNM_ROUNDTRIP_TAX = Decimal("0.0020")
 

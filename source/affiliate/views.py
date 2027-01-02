@@ -7,8 +7,8 @@ from ..constants import Automation
 @authenticated
 def page_affiliate(request):
     return render(request, "affiliate.html", {
-        "full_price": Automation.FULL_PRICE_IN_BRL,
-        "discounted_price": Automation.DISCOUNTED_PRICE_IN_BRL,
+        "full_price": Automation.FULL_PRICE,
+        "discounted_price": Automation.DISCOUNTED_PRICE,
     })
 
 

@@ -102,18 +102,11 @@ class PaymentRepository:
         )
 
 
-    def count_expired_founders(self) -> int:
-        return (
-            User.objects
-            .filter(founder=True, founder_expires_at__lte=timezone.now())
-            .count()
-        )
-
-
     def set_user_new_founder(self, user_id: str) -> None:
         expires_at = timezone.now() + timedelta(days=self.FOUNDER_INACTIVITY_DAYS)
         User.objects.filter(id=user_id).update(founder=True, founder_expires_at=expires_at)
 
 
-    def get_user_by_id(self, user_id: str) -> User | None:
-        return User.objects.filter(id=user_id).first()
+    def get_founder_information(self, user_id: str) -> tuple[bool, datetime | None]:
+        founder_information = User.objects.filter(id=user_id).values_list("founder", "founder_expires_at").first()
+        return founder_information if founder_information else (False, None)

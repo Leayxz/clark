@@ -9,6 +9,8 @@ class User(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     trial_started_at = models.DateTimeField(blank=True, null=True)
     trial_ends_at = models.DateTimeField(blank=True, db_index=True, null=True)
+    founder = models.BooleanField(default=False)
+    founder_expires_at = models.DateTimeField(blank=True, null=True)
 
     class Meta:
         db_table = "user"

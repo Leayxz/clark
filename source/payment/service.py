@@ -30,7 +30,6 @@ class FounderBenefit:
             return Automation.FOUNDER_PRICE
 
         if self._check_founder_eligibility():
-            self._repository.set_user_new_founder(user_id)
             return Automation.FOUNDER_PRICE
 
         return None
@@ -92,6 +91,7 @@ class PaymentService:
         invoice = self._repository.get_invoice_by_id(webhook.deposit_id)
 
         if invoice and webhook.event == "deposit.approved":
+            if invoice.is_founder: self._repository.update_user_as_founder(invoice.user_id)
             self._repository.update_invoice_status(invoice.deposit_id, PaymentStatus.PAID)
             self._repository.save_webhook_event(event_id, webhook.deposit_id, webhook.event)
 

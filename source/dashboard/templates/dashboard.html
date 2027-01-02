@@ -7,7 +7,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Clark — Dashboard</title>
-        <link rel="stylesheet" href="{% static 'active_automations.css' %}">
+        <link rel="stylesheet" href="{% static 'activateds.css' %}">
         <link rel="stylesheet" href="{% static 'dashboard.css' %}">
         <link rel="stylesheet" href="{% static 'sidebar.css' %}">
         <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
@@ -18,7 +18,7 @@
         <div class="clark__application">
             {% csrf_token %}
             {% include "sidebar.html" %}
-            {% include "active_automations.html" %}
+            {% include "activateds.html" %}
 
             <main class="clark__main">
 

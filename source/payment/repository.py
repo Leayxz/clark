@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from source.affiliate.models import Affiliate
 
 from ..authentication.models import User
-from ..constants import AffiliateTier, Automation, PaymentStatus
+from ..constants import AffiliateTier, PaymentStatus
 from ..dtos import DeflowExchangeDTO
 from .models import Invoice, WebhookEvent
 

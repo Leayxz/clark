@@ -39,7 +39,7 @@ class PaymentRepository:
         return AffiliateTier.BRONZE
 
 
-    def save_invoice(self, user_id: str, invoice: DeflowExchangeDTO) -> None:
+    def save_invoice(self, user_id: str, invoice: DeflowExchangeDTO, is_founder: bool) -> None:
 
         expires_at = datetime.now(timezone.utc) + timedelta(days=30)
 
@@ -53,6 +53,7 @@ class PaymentRepository:
             affiliate_commission_rate=invoice.affiliate_commission_rate,
             affiliate_commission_amount=invoice.affiliate_commission_amount,
             expires_at=expires_at,
+            is_founder=is_founder,
         )
 
 

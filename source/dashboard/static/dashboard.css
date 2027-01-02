@@ -647,7 +647,7 @@ body {
     }
 }
 
-.is-loading { position: relative; overflow: hidden; }
+.is-loading { overflow: hidden; }
 .is-loading .clark__hero-value,
 .is-loading .clark__hero-subtitle,
 .is-loading .clark__goal-target,

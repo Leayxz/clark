@@ -1,8 +1,10 @@
 import hmac, os, time, lwk, hashlib
 
+from datetime import datetime
 from decimal import Decimal
 from typing import Any
 from dotenv import load_dotenv
+from django.utils import timezone
 
 from ..affiliate.repository import AffiliatePayoutRepository
 from ..constants import Automation, Liquid, PaymentStatus
@@ -13,11 +15,42 @@ from .repository import PaymentRepository
 from .providers.deflowexchange import DeflowExchangeProvider
 
 
+class FounderBenefit:
+
+    def __init__(self, repository: PaymentRepository) -> None:
+        self._repository = repository
+        self.FOUNDER_USER_LIMIT = 100
+
+
+    def verify_founder_benefit(self, user_id: str) -> Decimal | None:
+
+        founder, founder_expires_at = self._repository.get_founder_information(user_id)
+
+        if founder and self._verify_founder_expiration(founder, founder_expires_at):
+            return Automation.FOUNDER_PRICE
+
+        if self._check_founder_eligibility():
+            self._repository.set_user_new_founder(user_id)
+            return Automation.FOUNDER_PRICE
+
+        return None
+
+
+    def _verify_founder_expiration(self, founder: bool, founder_expires_at: datetime | None) -> bool:
+        return founder and founder_expires_at is not None and founder_expires_at > timezone.now()
+
+
+    def _check_founder_eligibility(self) -> bool:
+        active_founders = self._repository.count_active_founders()
+        return active_founders < self.FOUNDER_USER_LIMIT
+
+
 class PaymentService:
 
-    def __init__(self, repository: PaymentRepository, provider: DeflowExchangeProvider) -> None:
+    def __init__(self, repository: PaymentRepository, provider: DeflowExchangeProvider, founder_benefit: FounderBenefit) -> None:
         self._repository = repository
         self._provider = provider
+        self._founder_benefit = founder_benefit
 
 
     def validate_coupon(self, coupon_code: str) -> bool:
@@ -72,8 +105,10 @@ class PaymentService:
         if self._repository.get_paid_or_processed_invoice(user_id):
             return Error.PAYMENT_ALREADY_ACTIVE
 
+        automation_price = self._founder_benefit.verify_founder_benefit(user_id) or Automation.FULL_PRICE
+
         coupon_applied = self._validate_coupon_for_discount(payment.coupon_code)
-        amount_in_brl = self._apply_discount(coupon_applied)
+        amount_in_brl = self._apply_discount(coupon_applied, automation_price)
 
         invoice = self._provider.create_deposit_pix(user_id, amount_in_brl, payment)
         if isinstance(invoice, Error): return invoice
@@ -100,8 +135,8 @@ class PaymentService:
         return bool(coupon_code and self._repository.validate_coupon(coupon_code))
 
 
-    def _apply_discount(self, coupon_applied: bool) -> Decimal:
-        return Automation.DISCOUNTED_PRICE_IN_BRL if coupon_applied else Automation.FULL_PRICE_IN_BRL
+    def _apply_discount(self, coupon_applied: bool, base_price: Decimal) -> Decimal:
+        return (base_price * Decimal("0.9")).normalize() if coupon_applied else base_price
 
 
 class AffiliatePayoutService:

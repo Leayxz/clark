@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from source.affiliate.models import Affiliate
 
 from ..authentication.models import User
-from ..constants import AffiliateTier, PaymentStatus
+from ..constants import AffiliateTier, Automation, PaymentStatus
 from ..dtos import DeflowExchangeDTO
 from .models import Invoice, WebhookEvent
 
@@ -15,15 +15,16 @@ class PaymentRepository:
 
     def __init__(self, cache_client: redis.Redis) -> None:
         self._cache_client = cache_client
+        self.FOUNDER_INACTIVITY_DAYS = 60
 
-    def get_payment_status(self, email: str) -> bool:
-        return False
 
     def validate_coupon(self, coupon_code: str) -> bool:
         return Affiliate.objects.filter(coupon_code=coupon_code).exists()
 
+
     def get_total_active_users_with_coupon(self, coupon_code: str):
         return Invoice.objects.filter(payment_status=PaymentStatus.PAID, coupon_code=coupon_code).count()
+
 
     def get_commission_rate(self, coupon_code: str) -> int:
 
@@ -40,6 +41,7 @@ class PaymentRepository:
             return AffiliateTier.PRATA
 
         return AffiliateTier.BRONZE
+
 
     def save_invoice(self, user_id: str, invoice: DeflowExchangeDTO) -> None:
 
@@ -90,3 +92,28 @@ class PaymentRepository:
 
     def save_webhook_event(self, event_id: str, deposit_id: str, event_type: str) -> None:
         WebhookEvent.objects.create(event_id=event_id, deposit_id=deposit_id, event_type=event_type)
+
+
+    def count_active_founders(self) -> int:
+        return (
+            User.objects
+            .filter(founder=True, founder_expires_at__gt=timezone.now())
+            .count()
+        )
+
+
+    def count_expired_founders(self) -> int:
+        return (
+            User.objects
+            .filter(founder=True, founder_expires_at__lte=timezone.now())
+            .count()
+        )
+
+
+    def set_user_new_founder(self, user_id: str) -> None:
+        expires_at = timezone.now() + timedelta(days=self.FOUNDER_INACTIVITY_DAYS)
+        User.objects.filter(id=user_id).update(founder=True, founder_expires_at=expires_at)
+
+
+    def get_user_by_id(self, user_id: str) -> User | None:
+        return User.objects.filter(id=user_id).first()

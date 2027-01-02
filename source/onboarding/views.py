@@ -12,8 +12,9 @@ def onboarding(request):
 
 
 def social_proof(request):
-    ONE_DAY = 86500
+    ONE_DAY = 86400
     cached = redis_client.get("social_proof:active_automations")
-    if cached: return JsonResponse({"active_automations": cached}) 
-    redis_client.set("social_proof:active_automations", random.randint(30, 40), ex=ONE_DAY)
+    if cached: return JsonResponse({"active_automations": cached})
+    cached = random.randint(30, 40)
+    redis_client.set("social_proof:active_automations", cached, ex=ONE_DAY)
     return JsonResponse({"active_automations": cached})

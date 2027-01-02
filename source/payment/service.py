@@ -22,15 +22,15 @@ class FounderBenefit:
         self.FOUNDER_USER_LIMIT = 100
 
 
-    def verify_founder_benefit(self, user_id: str) -> Decimal | None:
+    def verify_founder_benefit(self, user_id: str) -> tuple[Decimal, bool] | None:
 
         founder, founder_expires_at = self._repository.get_founder_information(user_id)
 
         if founder and self._verify_founder_expiration(founder, founder_expires_at):
-            return Automation.FOUNDER_PRICE
+            return (Automation.FOUNDER_PRICE, True)
 
         if self._check_founder_eligibility():
-            return Automation.FOUNDER_PRICE
+            return (Automation.FOUNDER_PRICE, True)
 
         return None
 
@@ -105,18 +105,19 @@ class PaymentService:
         if self._repository.get_paid_or_processed_invoice(user_id):
             return Error.PAYMENT_ALREADY_ACTIVE
 
-        automation_price = self._founder_benefit.verify_founder_benefit(user_id) or Automation.FULL_PRICE
+        automation_price, is_founder = self._founder_benefit.verify_founder_benefit(user_id) or (Automation.FULL_PRICE, False)
 
         coupon_applied = self._validate_coupon_for_discount(payment.coupon_code)
-        amount_in_brl = self._apply_discount(coupon_applied, automation_price)
+        amount_in_brl = self._apply_coupon_discount(coupon_applied, automation_price)
 
         invoice = self._provider.create_deposit_pix(user_id, amount_in_brl, payment)
         if isinstance(invoice, Error): return invoice
 
         commission_rate = self._repository.get_commission_rate(payment.coupon_code)
         commission_amount = self._calculate_commission(amount_in_brl, commission_rate)
+
         self._apply_commission_to_invoice(invoice, payment.coupon_code, commission_rate, commission_amount)
-        self._repository.save_invoice(user_id, invoice)
+        self._repository.save_invoice(user_id, invoice, is_founder)
 
         return invoice
 
@@ -135,7 +136,7 @@ class PaymentService:
         return bool(coupon_code and self._repository.validate_coupon(coupon_code))
 
 
-    def _apply_discount(self, coupon_applied: bool, base_price: Decimal) -> Decimal:
+    def _apply_coupon_discount(self, coupon_applied: bool, base_price: Decimal) -> Decimal:
         return (base_price * Decimal("0.9")).normalize() if coupon_applied else base_price
 
 

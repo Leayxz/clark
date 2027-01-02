@@ -22,3 +22,21 @@
 
 .premium-float-card__count { font-weight: 700; color: var(--text); }
 .premium-float-card__label { color: var(--muted); text-transform: uppercase; }
+
+@keyframes dash-shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.premium-float-card.is-loading { overflow: hidden; }
+.premium-float-card.is-loading .premium-float-card__dot,
+.premium-float-card.is-loading .premium-float-card__count,
+.premium-float-card.is-loading .premium-float-card__label { visibility: hidden; }
+.premium-float-card.is-loading::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 50%, transparent 100%);
+    animation: dash-shimmer 1.4s ease-in-out infinite;
+}
